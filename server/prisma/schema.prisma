@@ -1,0 +1,1267 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+model User {
+  id                            String                       @id @default(uuid())
+  email                         String                       @unique
+  passwordHash                  String                       @map("password_hash")
+  fullName                      String                       @map("full_name")
+  phone                         String?
+  avatarUrl                     String?                      @map("avatar_url")
+  role                          Role                         @default(TENANT)
+  isActive                      Boolean                      @default(true) @map("is_active")
+  createdAt                     DateTime                     @default(now()) @map("created_at")
+  updatedAt                     DateTime                     @updatedAt @map("updated_at")
+  isEmailVerified               Boolean                      @default(false) @map("is_email_verified")
+  authVersion                   Int                          @default(0) @map("auth_version")
+  passwordProvenAt              DateTime?                    @map("password_proven_at")
+  passwordProvenVia             String?                      @map("password_proven_via")
+  passwordSetVia                String?                      @map("password_set_via")
+  banReason                     String?                      @map("ban_reason")
+  bannedAt                      DateTime?                    @map("banned_at")
+  agentAppointments             Appointment[]                @relation("AgentAppointments")
+  landlordAppointments          Appointment[]                @relation("LandlordAppointments")
+  tenantAppointments            Appointment[]                @relation("TenantAppointments")
+  auditLogs                     AuditLog[]
+  blacklistedEntries            Blacklist[]
+  commissions                   Commission[]
+  requestedContractRenewals     ContractRenewalRequest[]     @relation("RenewalRequester")
+  respondedContractRenewals     ContractRenewalRequest[]     @relation("RenewalResponder")
+  requestedContractTerminations ContractTerminationRequest[] @relation("TerminationRequester")
+  reviewedContractTerminations  ContractTerminationRequest[] @relation("TerminationReviewer")
+  contractsAsAgent              Contract[]                   @relation("AgentContracts")
+  contractsAsTenant             Contract[]                   @relation("TenantContracts")
+  conversationMembers           ConversationMember[]
+  emailVerificationCodes        EmailVerificationCode[]
+  favorites                     Favorite[]
+  invoices                      Invoice[]
+  reviewedKycSubmissions        KycSubmission[]              @relation("KycReviewer")
+  kycSubmission                 KycSubmission?
+  landlordMaintenanceRequests   MaintenanceRequest[]         @relation("LandlordMaintenanceRequests")
+  maintenanceRequests           MaintenanceRequest[]         @relation("TenantMaintenanceRequests")
+  maintenanceTaskApplications   MaintenanceTaskApplication[] @relation("StaffTaskApplications")
+  offersProposed                MaintenanceTaskOffer[]       @relation("OfferProposer")
+  offersResponded               MaintenanceTaskOffer[]       @relation("OfferResponder")
+  assignedMaintenanceTasks      MaintenanceTask[]            @relation("AssignedMaintenanceTasks")
+  maintenanceTasks              MaintenanceTask[]            @relation("LandlordMaintenanceTasks")
+  sentMessages                  Message[]                    @relation("SentMessages")
+  notifications                 Notification[]
+  passwordResetTokens           PasswordResetToken[]
+  posts                         Post[]
+  properties                    Property[]
+  refreshTokens                 RefreshToken[]
+  landlordRentalRequests        RentalRequest[]              @relation("LandlordRentalRequests")
+  rentalRequests                RentalRequest[]
+  reports                       Report[]
+  disputesResolved              Report[]                     @relation("DisputeResolver")
+  reviews                       Review[]
+  occupancyDeclarationsMade     RoomOccupancyDeclaration[]   @relation("DeclaredOccupancyDeclarations")
+  occupancyDeclarations         RoomOccupancyDeclaration[]   @relation("TenantOccupancyDeclarations")
+  occupancyDeclarationsVerified RoomOccupancyDeclaration[]   @relation("VerifiedOccupancyDeclarations")
+  receivedRoommateInvitations   RoommateInvitation[]         @relation("ReceivedRoommateInvitations")
+  sentRoommateInvitations       RoommateInvitation[]         @relation("SentRoommateInvitations")
+  roommatePreference            RoommatePreference?
+  landlordStaff                 StaffMembership[]            @relation("StaffLandlord")
+  staffMemberships              StaffMembership[]            @relation("StaffUser")
+  staffProfile                  StaffProfile?
+  supportTickets                SupportTicket[]
+  lifestyleAnswers              UserLifestyleAnswer[]
+  profile                       UserProfile?
+
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@map("refresh_tokens")
+}
+
+model EmailVerificationCode {
+  id          String     @id @default(uuid())
+  userId      String     @map("user_id")
+  codeHash    String     @map("code_hash")
+  expiresAt   DateTime   @map("expires_at")
+  usedAt      DateTime?  @map("used_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  attempts    Int        @default(0)
+  hmacVersion Int?       @map("hmac_version")
+  maxAttempts Int        @default(5) @map("max_attempts")
+  purpose     OtpPurpose @default(SIGNUP_VERIFY)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt, expiresAt])
+  @@map("email_verification_codes")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?  @map("user_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model ContentFilterKeyword {
+  id        String   @id @default(uuid())
+  keyword   String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("content_filter_keywords")
+}
+
+model KycSubmission {
+  id               String    @id @default(uuid())
+  userId           String    @unique @map("user_id")
+  idNumber         String    @map("id_number")
+  permanentAddress String    @map("permanent_address")
+  frontIdUrl       String?   @map("front_id_url")
+  backIdUrl        String?   @map("back_id_url")
+  status           KycStatus @default(PENDING)
+  rejectionReason  String?   @map("rejection_reason")
+  reviewedById     String?   @map("reviewed_by_id")
+  reviewedAt       DateTime? @map("reviewed_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  idNumberHash     String?   @unique @map("id_number_hash")
+  reviewedBy       User?     @relation("KycReviewer", fields: [reviewedById], references: [id])
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("kyc_submissions")
+}
+
+model SupportTicket {
+  id          String              @id @default(uuid())
+  userId      String?             @map("user_id")
+  roomId      String?             @map("room_id")
+  category    String
+  subject     String
+  description String
+  status      SupportTicketStatus @default(OPEN)
+  priority    MaintenancePriority @default(MEDIUM)
+  adminReply  String?             @map("admin_reply")
+  resolvedAt  DateTime?           @map("resolved_at")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+  guestEmail  String?             @map("guest_email")
+  guestName   String?             @map("guest_name")
+  guestPhone  String?             @map("guest_phone")
+  room        Room?               @relation(fields: [roomId], references: [id])
+  user        User?               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@map("support_tickets")
+}
+
+model Blacklist {
+  id          String        @id @default(uuid())
+  type        BlacklistType
+  value       String        @unique
+  reason      String?
+  createdById String?       @map("created_by_id")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  createdBy   User?         @relation(fields: [createdById], references: [id])
+
+  @@index([type, value])
+  @@map("blacklists")
+}
+
+model MaintenanceRequest {
+  id              String                    @id @default(uuid())
+  tenantId        String                    @map("tenant_id")
+  landlordId      String                    @map("landlord_id")
+  roomId          String                    @map("room_id")
+  title           String
+  description     String
+  priority        MaintenancePriority       @default(MEDIUM)
+  status          MaintenanceStatus         @default(PENDING)
+  resolvedAt      DateTime?                 @map("resolved_at")
+  createdAt       DateTime                  @default(now()) @map("created_at")
+  updatedAt       DateTime                  @updatedAt @map("updated_at")
+  category        ServiceCategory?
+  triageNote      String?                   @map("triage_note")
+  triageStatus    MaintenanceTriageStatus   @default(PENDING) @map("triage_status")
+  triageUpdatedAt DateTime?                 @map("triage_updated_at")
+  images          MaintenanceRequestImage[]
+  landlord        User                      @relation("LandlordMaintenanceRequests", fields: [landlordId], references: [id], onDelete: Cascade)
+  room            Room                      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  tenant          User                      @relation("TenantMaintenanceRequests", fields: [tenantId], references: [id], onDelete: Cascade)
+  tasks           MaintenanceTask[]
+
+  @@index([tenantId, status])
+  @@index([landlordId, status])
+  @@index([landlordId, triageStatus])
+  @@map("maintenance_requests")
+}
+
+model MaintenanceRequestImage {
+  id        String             @id @default(uuid())
+  requestId String             @map("request_id")
+  imageUrl  String             @map("image_url")
+  createdAt DateTime           @default(now()) @map("created_at")
+  request   MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("maintenance_request_images")
+}
+
+model RentalRequest {
+  id              String              @id @default(uuid())
+  tenantId        String              @map("tenant_id")
+  landlordId      String              @map("landlord_id")
+  roomId          String              @map("room_id")
+  moveInDate      DateTime            @map("move_in_date")
+  leaseTermMonths Int                 @map("lease_term_months")
+  occupantsCount  Int                 @default(1) @map("occupants_count")
+  note            String?
+  status          RentalRequestStatus @default(SUBMITTED)
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+  postId          String?
+  landlord        User                @relation("LandlordRentalRequests", fields: [landlordId], references: [id], onDelete: Cascade)
+  post            Post?               @relation(fields: [postId], references: [id])
+  room            Room                @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  tenant          User                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@index([landlordId, status])
+  @@map("rental_requests")
+}
+
+model RoommateInvitation {
+  id          String           @id @default(uuid())
+  senderId    String           @map("sender_id")
+  recipientId String           @map("recipient_id")
+  postId      String?          @map("post_id")
+  message     String?
+  status      InvitationStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  roomId      String?          @map("room_id")
+  post        Post?            @relation(fields: [postId], references: [id])
+  recipient   User             @relation("ReceivedRoommateInvitations", fields: [recipientId], references: [id], onDelete: Cascade)
+  room        Room?            @relation(fields: [roomId], references: [id])
+  sender      User             @relation("SentRoommateInvitations", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, recipientId])
+  @@index([recipientId, status])
+  @@map("roommate_invitations")
+}
+
+model UserProfile {
+  id               String    @id @default(uuid())
+  userId           String    @unique @map("user_id")
+  gender           String?
+  dob              DateTime?
+  bio              String?
+  occupation       String?   @map("occupation")
+  emergencyContact String?   @map("emergency_contact")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model StaffMembership {
+  id          String            @id @default(uuid())
+  landlordId  String            @map("landlord_id")
+  userId      String            @map("user_id")
+  permissions StaffPermission[]
+  isActive    Boolean           @default(true) @map("is_active")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+  landlord    User              @relation("StaffLandlord", fields: [landlordId], references: [id], onDelete: Cascade)
+  user        User              @relation("StaffUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([landlordId, userId])
+  @@index([landlordId, isActive])
+  @@map("staff_memberships")
+}
+
+model StaffProfile {
+  id             String       @id @default(uuid())
+  userId         String       @unique @map("user_id")
+  description    String?
+  serviceAddress String?      @map("service_address")
+  latitude       Float?
+  longitude      Float?
+  priceMin       Decimal?     @map("price_min") @db.Decimal(12, 2)
+  priceMax       Decimal?     @map("price_max") @db.Decimal(12, 2)
+  isAvailable    Boolean      @default(true) @map("is_available")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills         StaffSkill[]
+
+  @@index([isAvailable])
+  @@map("staff_profiles")
+}
+
+model StaffSkill {
+  staffProfileId String          @map("staff_profile_id")
+  category       ServiceCategory
+  createdAt      DateTime        @default(now()) @map("created_at")
+  staffProfile   StaffProfile    @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+
+  @@id([staffProfileId, category])
+  @@index([category])
+  @@map("staff_skills")
+}
+
+model Property {
+  id                String            @id @default(uuid())
+  landlordId        String            @map("landlord_id")
+  name              String
+  address           String
+  province          String
+  district          String
+  ward              String
+  description       String?
+  rules             String?
+  createdAt         DateTime          @default(now()) @map("created_at")
+  latitude          Float?
+  longitude         Float?
+  maintenanceTasks  MaintenanceTask[]
+  posts             Post[]
+  landlord          User              @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+  propertyAmenities PropertyAmenity[]
+  images            PropertyImage[]
+  rooms             Room[]
+
+  @@map("properties")
+}
+
+model PropertyAmenity {
+  propertyId String   @map("property_id")
+  amenityId  String   @map("amenity_id")
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+  @@map("property_amenities")
+}
+
+model PropertyImage {
+  id         String   @id @default(uuid())
+  propertyId String   @map("property_id")
+  imageUrl   String   @map("image_url")
+  isPrimary  Boolean  @default(false) @map("is_primary")
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("property_images")
+}
+
+model Room {
+  id                    String                     @id @default(uuid())
+  propertyId            String                     @map("property_id")
+  roomTypeId            String?                    @map("room_type_id")
+  roomNumber            String                     @map("room_number")
+  priceMonthly          Decimal                    @map("price_monthly") @db.Decimal(10, 2)
+  priceYearly           Decimal?                   @map("price_yearly") @db.Decimal(10, 2)
+  depositAmount         Decimal                    @default(0) @map("deposit_amount") @db.Decimal(10, 2)
+  area                  Float
+  maxOccupants          Int                        @default(2) @map("max_occupants")
+  status                RoomStatus                 @default(AVAILABLE)
+  createdAt             DateTime                   @default(now()) @map("created_at")
+  electricityRate       Decimal?                   @map("electricity_rate") @db.Decimal(10, 2)
+  internetFee           Decimal?                   @map("internet_fee") @db.Decimal(10, 2)
+  parkingFee            Decimal?                   @map("parking_fee") @db.Decimal(10, 2)
+  serviceFee            Decimal?                   @map("service_fee") @db.Decimal(10, 2)
+  waterRate             Decimal?                   @map("water_rate") @db.Decimal(10, 2)
+  bedType               String?                    @map("bed_type")
+  balconyDirection      String?                    @map("balcony_direction")
+  floor                 Int?                       @map("floor")
+  waterBillingType      String?                    @default("BY_OCCUPANT") @map("water_billing_type")
+  appointments          Appointment[]
+  contracts             Contract[]
+  invoices              Invoice[]
+  maintenanceRequests   MaintenanceRequest[]
+  maintenanceTasks      MaintenanceTask[]
+  meterReadings         MeterReading[]
+  posts                 Post[]
+  rentalRequests        RentalRequest[]
+  roomAmenities         RoomAmenity[]
+  roomType              RoomType?                  @relation(fields: [roomTypeId], references: [id], onDelete: SetNull)
+  occupancyDeclarations RoomOccupancyDeclaration[]
+  roommateInvitations   RoommateInvitation[]
+  property              Property                   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  supportTickets        SupportTicket[]
+
+  @@index([status])
+  @@map("rooms")
+}
+
+model Amenity {
+  id         String            @id @default(uuid())
+  name       String            @unique
+  iconUrl    String?           @map("icon_url")
+  properties PropertyAmenity[]
+  rooms      RoomAmenity[]
+
+  @@map("amenities")
+}
+
+model RoomType {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  rooms     Room[]
+
+  @@map("room_types")
+}
+
+model RoomAmenity {
+  roomId    String  @map("room_id")
+  amenityId String  @map("amenity_id")
+  amenity   Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+  room      Room    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, amenityId])
+  @@map("room_amenities")
+}
+
+model Post {
+  id                  String               @id @default(uuid())
+  authorId            String               @map("author_id")
+  propertyId          String?              @map("property_id")
+  roomId              String?              @map("room_id")
+  title               String
+  description         String
+  price               Decimal?             @db.Decimal(10, 2)
+  postType            PostType             @map("post_type")
+  status              PostStatus           @default(PENDING)
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  expiredAt           DateTime?            @map("expired_at")
+  viewCount           Int                  @default(0) @map("view_count")
+  appointments        Appointment[]
+  favorites           Favorite[]
+  images              PostImage[]
+  author              User                 @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  property            Property?            @relation(fields: [propertyId], references: [id])
+  room                Room?                @relation(fields: [roomId], references: [id])
+  rentalRequests      RentalRequest[]
+  roommateInvitations RoommateInvitation[]
+
+  @@index([status, postType])
+  @@index([authorId])
+  @@map("posts")
+}
+
+model PostImage {
+  id        String  @id @default(uuid())
+  postId    String  @map("post_id")
+  imageUrl  String  @map("image_url")
+  isPrimary Boolean @default(false) @map("is_primary")
+  post      Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("post_images")
+}
+
+model Favorite {
+  userId    String   @map("user_id")
+  postId    String   @map("post_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@map("favorites")
+}
+
+model LifestyleQuestion {
+  id           String                @id @default(uuid())
+  questionText String                @map("question_text")
+  category     String
+  weight       Int                   @default(1)
+  options      LifestyleOption[]
+  answers      UserLifestyleAnswer[]
+
+  @@map("lifestyle_questions")
+}
+
+model LifestyleOption {
+  id         String                @id @default(uuid())
+  questionId String                @map("question_id")
+  optionText String                @map("option_text")
+  scoreValue Int                   @default(0) @map("score_value")
+  question   LifestyleQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers    UserLifestyleAnswer[]
+
+  @@map("lifestyle_options")
+}
+
+model UserLifestyleAnswer {
+  id         String            @id @default(uuid())
+  userId     String            @map("user_id")
+  questionId String            @map("question_id")
+  optionId   String            @map("option_id")
+  option     LifestyleOption   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  question   LifestyleQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@map("user_lifestyle_answers")
+}
+
+model RoommatePreference {
+  id                   String    @id @default(uuid())
+  userId               String    @unique @map("user_id")
+  budgetMin            Decimal?  @map("budget_min") @db.Decimal(10, 2)
+  budgetMax            Decimal?  @map("budget_max") @db.Decimal(10, 2)
+  preferredGender      String?   @map("preferred_gender")
+  preferredProvince    String?   @map("preferred_province")
+  preferredDistrict    String?   @map("preferred_district")
+  preferredWard        String?   @map("preferred_ward")
+  smokingAllowed       Boolean?  @map("smoking_allowed")
+  petAllowed           Boolean?  @map("pet_allowed")
+  cleanlinessLevel     Int?      @map("cleanliness_level")
+  sleepSchedule        String?   @map("sleep_schedule")
+  occupationPreference String?   @map("occupation_preference")
+  note                 String?
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  currentAddress       String?   @map("current_address")
+  currentArea          Decimal?  @map("current_area") @db.Decimal(8, 2)
+  currentDistrict      String?   @map("current_district")
+  currentOccupants     Int?      @map("current_occupants")
+  currentProvince      String?   @map("current_province")
+  currentRent          Decimal?  @map("current_rent") @db.Decimal(10, 2)
+  currentWard          String?   @map("current_ward")
+  hasRoom              Boolean?  @map("has_room")
+  moveInDate           DateTime? @map("move_in_date")
+  roommateSlots        Int?      @map("roommate_slots")
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("roommate_preferences")
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  tenantId        String            @map("tenant_id")
+  landlordId      String            @map("landlord_id")
+  agentId         String?           @map("agent_id")
+  roomId          String?           @map("room_id")
+  appointmentTime DateTime          @map("appointment_time")
+  note            String?
+  status          AppointmentStatus @default(PENDING)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  postId          String?           @map("post_id")
+  agent           User?             @relation("AgentAppointments", fields: [agentId], references: [id])
+  landlord        User              @relation("LandlordAppointments", fields: [landlordId], references: [id], onDelete: Cascade)
+  post            Post?             @relation(fields: [postId], references: [id])
+  room            Room?             @relation(fields: [roomId], references: [id])
+  tenant          User              @relation("TenantAppointments", fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([landlordId])
+  @@map("appointments")
+}
+
+model Contract {
+  id                    String                       @id @default(uuid())
+  roomId                String                       @map("room_id")
+  tenantId              String                       @map("tenant_id")
+  agentId               String?                      @map("agent_id")
+  startDate             DateTime                     @map("start_date")
+  endDate               DateTime?                    @map("end_date")
+  depositPaid           Decimal                      @map("deposit_paid") @db.Decimal(10, 2)
+  monthlyRent           Decimal                      @map("monthly_rent") @db.Decimal(10, 2)
+  terms                 String?
+  status                ContractStatus               @default(ACTIVE)
+  createdAt             DateTime                     @default(now()) @map("created_at")
+  landlordSignedAt      DateTime?                    @map("landlord_signed_at")
+  tenantSignedAt        DateTime?                    @map("tenant_signed_at")
+  expiryNotified        Boolean                      @default(false) @map("expiry_notified")
+  originalTenantId      String?                      @map("original_tenant_id")
+  suspendedReason       String?                      @map("suspended_reason")
+  commissions           Commission[]
+  renewalRequests       ContractRenewalRequest[]
+  terminationRequests   ContractTerminationRequest[]
+  agent                 User?                        @relation("AgentContracts", fields: [agentId], references: [id])
+  room                  Room                         @relation(fields: [roomId], references: [id])
+  tenant                User                         @relation("TenantContracts", fields: [tenantId], references: [id])
+  occupancyDeclarations RoomOccupancyDeclaration[]
+
+  @@map("contracts")
+}
+
+model ContractTerminationRequest {
+  id                     String                          @id @default(uuid())
+  contractId             String                          @map("contract_id")
+  requestedById          String                          @map("requested_by_id")
+  initiatorRole          Role                            @map("initiator_role")
+  reason                 ContractTerminationReason
+  details                String
+  requestedEffectiveDate DateTime?                       @map("requested_effective_date")
+  status                 ContractTerminationStatus       @default(PENDING)
+  depositRefundRequired  Boolean                         @default(false) @map("deposit_refund_required")
+  depositRefundAmount    Decimal?                        @map("deposit_refund_amount") @db.Decimal(10, 2)
+  refundStatus           DepositRefundStatus             @default(NOT_REQUIRED) @map("refund_status")
+  refundPaidAt           DateTime?                       @map("refund_paid_at")
+  reviewedById           String?                         @map("reviewed_by_id")
+  reviewedAt             DateTime?                       @map("reviewed_at")
+  reviewNote             String?                         @map("review_note")
+  createdAt              DateTime                        @default(now()) @map("created_at")
+  updatedAt              DateTime                        @updatedAt @map("updated_at")
+  landlordSignedAt       DateTime?                       @map("landlord_signed_at")
+  tenantSignedAt         DateTime?                       @map("tenant_signed_at")
+  attachments            ContractTerminationAttachment[]
+  contract               Contract                        @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  requestedBy            User                            @relation("TerminationRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  reviewedBy             User?                           @relation("TerminationReviewer", fields: [reviewedById], references: [id])
+
+  @@index([contractId, status])
+  @@index([status, createdAt])
+  @@map("contract_termination_requests")
+}
+
+model ContractTerminationAttachment {
+  id        String                     @id @default(uuid())
+  requestId String                     @map("request_id")
+  fileRef   String                     @map("file_ref")
+  mimeType  String                     @map("mime_type")
+  byteSize  Int                        @map("byte_size")
+  createdAt DateTime                   @default(now()) @map("created_at")
+  request   ContractTerminationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("contract_termination_attachments")
+}
+
+model ContractRenewalRequest {
+  id                  String                @id @default(uuid())
+  contractId          String                @map("contract_id")
+  requestedById       String                @map("requested_by_id")
+  proposedEndDate     DateTime?             @map("proposed_end_date")
+  proposedMonthlyRent Decimal?              @map("proposed_monthly_rent") @db.Decimal(10, 2)
+  note                String?
+  status              ContractRenewalStatus @default(PENDING)
+  respondedById       String?               @map("responded_by_id")
+  respondedAt         DateTime?             @map("responded_at")
+  responseNote        String?               @map("response_note")
+  createdAt           DateTime              @default(now()) @map("created_at")
+  updatedAt           DateTime              @updatedAt @map("updated_at")
+  contract            Contract              @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  requestedBy         User                  @relation("RenewalRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  respondedBy         User?                 @relation("RenewalResponder", fields: [respondedById], references: [id])
+
+  @@index([contractId, status])
+  @@index([status, createdAt])
+  @@map("contract_renewal_requests")
+}
+
+model Commission {
+  id         String           @id @default(uuid())
+  contractId String           @map("contract_id")
+  agentId    String           @map("agent_id")
+  amount     Decimal          @db.Decimal(10, 2)
+  note       String?
+  status     CommissionStatus @default(PENDING)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  agent      User             @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  contract   Contract         @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@map("commissions")
+}
+
+model MeterReading {
+  id               String   @id @default(uuid())
+  roomId           String   @map("room_id")
+  month            Int
+  year             Int
+  electricityStart Int      @map("electricity_start")
+  electricityEnd   Int      @map("electricity_end")
+  waterStart       Int      @map("water_start")
+  waterEnd         Int      @map("water_end")
+  recordedAt       DateTime @default(now()) @map("recorded_at")
+  room             Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, month, year])
+  @@map("meter_readings")
+}
+
+model Invoice {
+  id                     String                    @id @default(uuid())
+  roomId                 String                    @map("room_id")
+  tenantId               String                    @map("tenant_id")
+  month                  Int
+  year                   Int
+  roomFee                Decimal                   @map("room_fee") @db.Decimal(10, 2)
+  electricityFee         Decimal                   @map("electricity_fee") @db.Decimal(10, 2)
+  waterFee               Decimal                   @map("water_fee") @db.Decimal(10, 2)
+  otherFee               Decimal                   @default(0) @map("other_fee") @db.Decimal(10, 2)
+  totalAmount            Decimal                   @map("total_amount") @db.Decimal(10, 2)
+  status                 InvoiceStatus             @default(UNPAID)
+  dueDate                DateTime                  @map("due_date")
+  paidAt                 DateTime?                 @map("paid_at")
+  createdAt              DateTime                  @default(now()) @map("created_at")
+  electricityStart       Int?                      @map("electricity_start")
+  electricityEnd         Int?                      @map("electricity_end")
+  electricityConsumption Int?                      @map("electricity_consumption")
+  waterConsumption       Int?                      @map("water_consumption")
+  waterOccupants         Int?                      @map("water_occupants")
+  electricityUnitPrice   Decimal?                  @map("electricity_unit_price") @db.Decimal(12, 2)
+  waterUnitPrice         Decimal?                  @map("water_unit_price") @db.Decimal(12, 2)
+  occupancyDeclarationId String?                   @map("occupancy_declaration_id")
+  internetFee            Decimal                   @default(0) @map("internet_fee") @db.Decimal(10, 2)
+  serviceFee             Decimal                   @default(0) @map("service_fee") @db.Decimal(10, 2)
+  parkingFee             Decimal                   @default(0) @map("parking_fee") @db.Decimal(10, 2)
+  occupancyDeclaration   RoomOccupancyDeclaration? @relation(fields: [occupancyDeclarationId], references: [id])
+  room                   Room                      @relation(fields: [roomId], references: [id])
+  tenant                 User                      @relation(fields: [tenantId], references: [id])
+
+  @@unique([roomId, month, year])
+  @@index([occupancyDeclarationId])
+  @@map("invoices")
+}
+
+model RoomOccupancyDeclaration {
+  id              String                     @id @default(uuid())
+  roomId          String                     @map("room_id")
+  tenantId        String                     @map("tenant_id")
+  contractId      String?                    @map("contract_id")
+  occupants       Int
+  status          OccupancyDeclarationStatus @default(PENDING)
+  declaredById    String                     @map("declared_by_id")
+  declaredAt      DateTime                   @default(now()) @map("declared_at")
+  verifiedById    String?                    @map("verified_by_id")
+  verifiedAt      DateTime?                  @map("verified_at")
+  rejectionReason String?                    @map("rejection_reason")
+  supersededAt    DateTime?                  @map("superseded_at")
+  createdAt       DateTime                   @default(now()) @map("created_at")
+  invoices        Invoice[]
+  contract        Contract?                  @relation(fields: [contractId], references: [id])
+  declaredBy      User                       @relation("DeclaredOccupancyDeclarations", fields: [declaredById], references: [id], onDelete: Cascade)
+  room            Room                       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  tenant          User                       @relation("TenantOccupancyDeclarations", fields: [tenantId], references: [id], onDelete: Cascade)
+  verifiedBy      User?                      @relation("VerifiedOccupancyDeclarations", fields: [verifiedById], references: [id])
+
+  @@index([roomId, tenantId, verifiedAt])
+  @@index([status, declaredAt])
+  @@map("room_occupancy_declarations")
+}
+
+model Conversation {
+  id        String               @id @default(uuid())
+  createdAt DateTime             @default(now()) @map("created_at")
+  updatedAt DateTime             @updatedAt @map("updated_at")
+  taskId    String?              @map("task_id")
+  members   ConversationMember[]
+  task      MaintenanceTask?     @relation(fields: [taskId], references: [id])
+  messages  Message[]
+
+  @@index([taskId])
+  @@map("conversations")
+}
+
+model ConversationMember {
+  conversationId String       @map("conversation_id")
+  userId         String       @map("user_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@map("conversation_members")
+}
+
+model Message {
+  id              String       @id @default(uuid())
+  conversationId  String       @map("conversation_id")
+  senderId        String       @map("sender_id")
+  content         String
+  isRead          Boolean      @default(false) @map("is_read")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  messageType     MessageType  @default(TEXT) @map("message_type")
+  clientMessageId String?      @map("client_message_id")
+  attachmentRef   String?      @map("attachment_ref")
+  attachmentMime  String?      @map("attachment_mime")
+  attachmentBytes Int?         @map("attachment_bytes")
+  attachmentName  String?      @map("attachment_name")
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender          User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, clientMessageId])
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model Report {
+  id           String             @id @default(uuid())
+  reporterId   String             @map("reporter_id")
+  targetType   String             @map("target_type")
+  targetId     String             @map("target_id")
+  reason       String
+  status       String             @default("PENDING")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  category     DisputeCategory    @default(OTHER)
+  taskId       String?            @map("task_id")
+  resolution   String?
+  resolvedById String?            @map("resolved_by_id")
+  resolvedAt   DateTime?          @map("resolved_at")
+  updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at")
+  attachments  ReportAttachment[]
+  reporter     User               @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy   User?              @relation("DisputeResolver", fields: [resolvedById], references: [id])
+  task         MaintenanceTask?   @relation(fields: [taskId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([reporterId, createdAt])
+  @@index([taskId])
+  @@map("reports")
+}
+
+model ReportAttachment {
+  id        String   @id @default(uuid())
+  reportId  String   @map("report_id")
+  fileRef   String   @map("file_ref")
+  mimeType  String   @map("mime_type")
+  byteSize  Int      @map("byte_size")
+  createdAt DateTime @default(now()) @map("created_at")
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@map("report_attachments")
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String           @map("user_id")
+  title       String
+  content     String
+  type        NotificationType
+  isRead      Boolean          @default(false) @map("is_read")
+  referenceId String?          @map("reference_id")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  readAt      DateTime?        @map("read_at")
+  dedupeKey   String?          @unique @map("dedupe_key")
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model Review {
+  id         String           @id @default(uuid())
+  reviewerId String           @map("reviewer_id")
+  targetType ReviewTargetType @map("target_type")
+  targetId   String           @map("target_id")
+  rating     Int
+  comment    String?
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+  reviewer   User             @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewerId, targetType, targetId])
+  @@index([targetType, targetId])
+  @@map("reviews")
+}
+
+model MaintenanceTask {
+  id                     String                       @id @default(uuid())
+  landlordId             String                       @map("landlord_id")
+  propertyId             String                       @map("property_id")
+  roomId                 String?                      @map("room_id")
+  title                  String
+  description            String
+  category               ServiceCategory
+  address                String
+  latitude               Float?
+  longitude              Float?
+  budgetMin              Decimal?                     @map("budget_min") @db.Decimal(12, 2)
+  budgetMax              Decimal?                     @map("budget_max") @db.Decimal(12, 2)
+  urgency                MaintenancePriority          @default(MEDIUM)
+  preferredStartAt       DateTime?                    @map("preferred_start_at")
+  preferredEndAt         DateTime?                    @map("preferred_end_at")
+  additionalInstructions String?                      @map("additional_instructions")
+  status                 MaintenanceTaskStatus        @default(OPEN)
+  assignedStaffId        String?                      @map("assigned_staff_id")
+  assignedApplicationId  String?                      @unique @map("assigned_application_id")
+  assignedAt             DateTime?                    @map("assigned_at")
+  createdAt              DateTime                     @default(now()) @map("created_at")
+  updatedAt              DateTime                     @updatedAt @map("updated_at")
+  sourceIssueId          String                       @map("source_issue_id")
+  agreedAmount           Decimal?                     @map("agreed_amount") @db.Decimal(12, 2)
+  agreedAt               DateTime?                    @map("agreed_at")
+  negotiationVersion     Int                          @default(0) @map("negotiation_version")
+  startedAt              DateTime?                    @map("started_at")
+  completionSubmittedAt  DateTime?                    @map("completion_submitted_at")
+  completionNote         String?                      @map("completion_note")
+  completionReviewedAt   DateTime?                    @map("completion_reviewed_at")
+  completionReviewNote   String?                      @map("completion_review_note")
+  completionAttempts     Int                          @default(0) @map("completion_attempts")
+  conversations          Conversation[]
+  applications           MaintenanceTaskApplication[]
+  images                 MaintenanceTaskImage[]
+  offers                 MaintenanceTaskOffer[]
+  skills                 MaintenanceTaskSkill[]
+  assignedApplication    MaintenanceTaskApplication?  @relation("AssignedApplication", fields: [assignedApplicationId], references: [id])
+  assignedStaff          User?                        @relation("AssignedMaintenanceTasks", fields: [assignedStaffId], references: [id])
+  landlord               User                         @relation("LandlordMaintenanceTasks", fields: [landlordId], references: [id], onDelete: Cascade)
+  property               Property                     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  room                   Room?                        @relation(fields: [roomId], references: [id])
+  sourceIssue            MaintenanceRequest           @relation(fields: [sourceIssueId], references: [id], onDelete: Cascade)
+  reports                Report[]
+
+  @@index([status, category])
+  @@index([status, urgency])
+  @@index([landlordId, status])
+  @@index([assignedStaffId, status])
+  @@index([sourceIssueId])
+  @@map("maintenance_tasks")
+}
+
+model MaintenanceTaskSkill {
+  taskId    String          @map("task_id")
+  category  ServiceCategory
+  createdAt DateTime        @default(now()) @map("created_at")
+  task      MaintenanceTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, category])
+  @@index([category])
+  @@map("maintenance_task_skills")
+}
+
+model MaintenanceTaskImage {
+  id        String                   @id @default(uuid())
+  taskId    String                   @map("task_id")
+  imageUrl  String                   @map("image_url")
+  createdAt DateTime                 @default(now()) @map("created_at")
+  kind      MaintenanceTaskImageKind @default(TASK)
+  task      MaintenanceTask          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, kind])
+  @@map("maintenance_task_images")
+}
+
+model MaintenanceTaskApplication {
+  id             String                       @id @default(uuid())
+  taskId         String                       @map("task_id")
+  staffId        String                       @map("staff_id")
+  message        String?
+  status         MaintenanceApplicationStatus @default(PENDING)
+  reviewedAt     DateTime?                    @map("reviewed_at")
+  createdAt      DateTime                     @default(now()) @map("created_at")
+  updatedAt      DateTime                     @updatedAt @map("updated_at")
+  proposedAmount Decimal?                     @map("proposed_amount") @db.Decimal(12, 2)
+  staff          User                         @relation("StaffTaskApplications", fields: [staffId], references: [id], onDelete: Cascade)
+  task           MaintenanceTask              @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  assignedTask   MaintenanceTask?             @relation("AssignedApplication")
+
+  @@unique([taskId, staffId])
+  @@index([taskId, status])
+  @@index([staffId, status])
+  @@map("maintenance_task_applications")
+}
+
+model MaintenanceTaskOffer {
+  id             String                 @id @default(uuid())
+  taskId         String                 @map("task_id")
+  version        Int
+  proposedById   String                 @map("proposed_by_id")
+  proposedByRole MaintenanceOfferActor  @map("proposed_by_role")
+  amount         Decimal                @db.Decimal(12, 2)
+  note           String?
+  status         MaintenanceOfferStatus @default(PENDING)
+  respondedById  String?                @map("responded_by_id")
+  respondedAt    DateTime?              @map("responded_at")
+  responseNote   String?                @map("response_note")
+  createdAt      DateTime               @default(now()) @map("created_at")
+  proposedBy     User                   @relation("OfferProposer", fields: [proposedById], references: [id], onDelete: Cascade)
+  respondedBy    User?                  @relation("OfferResponder", fields: [respondedById], references: [id])
+  task           MaintenanceTask        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, version])
+  @@index([taskId, status])
+  @@map("maintenance_task_offers")
+}
+
+enum Role {
+  ADMIN
+  LANDLORD
+  TENANT
+  AGENT
+  STAFF
+}
+
+enum ServiceCategory {
+  ELECTRICAL
+  PLUMBING
+  WATER_LEAK
+  FURNITURE
+  AIR_CONDITIONER
+  PAINTING
+  CLEANING
+  GENERAL_MAINTENANCE
+}
+
+enum RoomStatus {
+  AVAILABLE
+  RENTED
+  MAINTENANCE
+}
+
+enum PostType {
+  RENT_OUT
+  FIND_ROOM
+  FIND_ROOMMATE
+}
+
+enum PostStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CLOSED
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum ContractStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  TERMINATED
+  SUSPENDED
+}
+
+enum ContractTerminationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ContractTerminationReason {
+  TENANT_MOVED_OUT
+  TENANT_VIOLATION
+  LANDLORD_VIOLATION
+  MUTUAL_AGREEMENT
+  OTHER
+}
+
+enum DepositRefundStatus {
+  NOT_REQUIRED
+  PENDING
+  PAID
+}
+
+enum ContractRenewalStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  CANCELLED
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum MaintenanceStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenanceTriageStatus {
+  PENDING
+  REVIEWED
+  NEEDS_INFO
+  REJECTED
+}
+
+enum BlacklistType {
+  PHONE
+  EMAIL
+}
+
+enum MaintenanceTaskStatus {
+  OPEN
+  ASSIGNED
+  CANCELLED
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+}
+
+enum MaintenanceTaskImageKind {
+  TASK
+  COMPLETION
+}
+
+enum MaintenanceApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum RentalRequestStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+  CONTRACT_READY
+  SIGNED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+enum KycStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum StaffPermission {
+  PROPERTIES_ROOMS
+  MAINTENANCE
+  INVOICES
+  APPOINTMENTS
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAID
+}
+
+enum CommissionStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum OtpPurpose {
+  SIGNUP_VERIFY
+  LOGIN_STEP_UP
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+}
+
+enum NotificationType {
+  APPOINTMENT
+  POST_APPROVED
+  POST_REJECTED
+  INVOICE
+  MESSAGE
+  CONTRACT
+  COMMISSION
+  SYSTEM
+  TASK
+  OFFER
+  REVIEW
+  DISPUTE
+  OCCUPANCY
+  CONTRACT_TERMINATION
+  CONTRACT_RENEWAL
+  POST_PENDING
+  SUPPORT_TICKET
+  RENTAL_REQUEST
+  MAINTENANCE_REQUEST
+  ROOMMATE_INVITATION
+  KYC
+}
+
+enum ReviewTargetType {
+  POST
+  USER
+  ROOM
+  TASK
+}
+
+enum MaintenanceOfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  SUPERSEDED
+  WITHDRAWN
+}
+
+enum MaintenanceOfferActor {
+  LANDLORD
+  STAFF
+}
+
+enum DisputeCategory {
+  WORK_QUALITY
+  NO_SHOW
+  PRICE_DISPUTE
+  SAFETY
+  HARASSMENT
+  FRAUD
+  PROPERTY_DAMAGE
+  OTHER
+}
+
+enum OccupancyDeclarationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUPERSEDED
+}

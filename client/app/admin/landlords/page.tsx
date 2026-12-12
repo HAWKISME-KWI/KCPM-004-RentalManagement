@@ -1,0 +1,69 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { BadgeCheck } from "lucide-react";
+import { apiClient } from "@/lib/api";
+import { Avatar } from "@/components/ui/avatar";
+import { User } from "@/types/models";
+
+export default function AdminLandlordsPage() {
+  const [landlords, setLandlords] = React.useState<User[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    apiClient.adminGovernance.getUsers({ role: "LANDLORD" })
+      .then(setLandlords)
+      .catch(() => setLandlords([]))
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[12px] text-[#74817b]">Tài khoản & KYC</p>
+          <h1 className="text-[26px] font-semibold text-[#203c37] mt-0.5">Quản lý Chủ trọ</h1>
+          <p className="text-[14px] text-[#74817b] mt-0.5">Danh sách các đối tác chủ cơ sở và tình trạng xác thực danh tính.</p>
+        </div>
+        <Link
+          href="/admin/landlords/kyc"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] bg-[#15594f] text-white text-[13px] font-medium hover:bg-[#124b42] transition-colors shadow-sm self-start"
+        >
+          <BadgeCheck className="size-4" />
+          <span>Hồ sơ chờ duyệt KYC</span>
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {!isLoading && landlords.map((l) => (
+          <div key={l.id} className="rounded-[12px] border border-[#e2e7e1] bg-white p-5 shadow-xs flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <Avatar
+                  src={l.avatarUrl}
+                  alt={l.fullName}
+                  className="size-10 rounded-full border border-[#e2e7e1] object-cover"
+                />
+                <span
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                    l.isActive ? "bg-[#eaf2ed] text-[#15594f]" : "bg-[#fbeae6] text-[#a4422c]"
+                  }`}
+                >
+                  {l.isActive ? "Đang hoạt động" : "Đã khóa"}
+                </span>
+              </div>
+              <h3 className="text-[16px] font-semibold text-[#203c37] mt-3">{l.fullName}</h3>
+              <p className="text-[12px] text-[#74817b] mt-0.5">{l.email} • {l.phone ?? "Chưa cập nhật"}</p>
+
+              <div className="mt-4 pt-3 border-t border-[#e2e7e1] flex items-center justify-between text-[12px] text-[#203c37]">
+                <span>Chủ trọ trên hệ thống</span>
+                <span className="font-semibold text-[#15594f]">ID: {l.id.slice(0, 8)}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
