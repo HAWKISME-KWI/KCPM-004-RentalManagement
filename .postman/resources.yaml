@@ -4,11 +4,9 @@ workspace:
 localResources:
   collections:
     - ../docs/_Postman/collections/RENTALMANAGEMENT-KCPM API
-  environments: []
-
-# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+  environments:
+    - ../docs/_Postman/environments/RENTALMANAGEMENT-LOCAL.environment.yaml
 
 cloudResources:
   collections:
     ../docs/_Postman/collections/RENTALMANAGEMENT-KCPM API: 53c150eb-a575-449b-ab8e-f53536ebbdea
-    ../postman/collections/RENTALMANAGEMENT-KCPM API: b265ec51-21b9-4965-b093-333509048fd2
