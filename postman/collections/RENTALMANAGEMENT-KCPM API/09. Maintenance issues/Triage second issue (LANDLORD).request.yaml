@@ -1,0 +1,24 @@
+$kind: http-request
+description: Tiếp nhận sự cố thứ hai trước khi tạo task.
+url: "{{baseUrl}}/api/v1/maintenance/{{cancelIssueId}}/triage"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "triageStatus": "REVIEWED",
+      "triageNote": "Đã kiểm tra, tạo việc thay bóng đèn."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 3000

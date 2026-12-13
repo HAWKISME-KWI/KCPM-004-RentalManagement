@@ -1,0 +1,11 @@
+$kind: http-request
+description: Tải ảnh bằng chứng chấm dứt hợp đồng; server kiểm tra quan hệ hợp đồng.
+url: "{{baseUrl}}/api/v1/contract-termination-attachments/{{terminationAttachmentId}}?token={{attachmentToken}}"
+method: GET
+headers:
+  Accept: image/*
+queryParams:
+  token: "{{attachmentToken}}"
+auth:
+  type: noauth
+order: 5000

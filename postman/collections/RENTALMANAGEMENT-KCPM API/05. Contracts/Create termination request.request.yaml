@@ -1,0 +1,40 @@
+$kind: http-request
+description: Gửi yêu cầu chấm dứt kèm ảnh BẮT BUỘC. Tenant không được dùng TENANT_MOVED_OUT/TENANT_VIOLATION (chỉ chủ trọ). Test lưu id vào terminationRequestId.
+url: "{{baseUrl}}/api/v1/contracts/{{contractId}}/termination-requests"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: reason
+      value: MUTUAL_AGREEMENT
+      description: TENANT_MOVED_OUT | TENANT_VIOLATION | LANDLORD_VIOLATION | MUTUAL_AGREEMENT | OTHER. TENANT chỉ được dùng LANDLORD_VIOLATION/MUTUAL_AGREEMENT/OTHER; TENANT_MOVED_OUT và TENANT_VIOLATION chỉ LANDLORD gửi.
+    - type: text
+      key: details
+      value: Tôi chuyển công tác nên cần chấm dứt hợp đồng trước hạn, đề nghị hoàn cọc theo thoả thuận.
+      description: Tối thiểu 20 ký tự
+    - type: text
+      key: requestedEffectiveDate
+      value: "{{terminationEffectiveDate}}"
+      description: Không được ở quá khứ
+    - type: file
+      key: images
+      src:
+        - ""
+      description: BẮT BUỘC ít nhất 1 ảnh bằng chứng; service trả 400 nếu files rỗng (tối đa 5)
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('terminationRequestId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 6000

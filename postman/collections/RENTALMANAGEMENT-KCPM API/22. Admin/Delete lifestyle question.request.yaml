@@ -1,0 +1,17 @@
+$kind: http-request
+description: Xoá câu hỏi (destructive). Sau khi chạy, matchingQuestionId không còn dùng cho Submit answers.
+url: "{{baseUrl}}/api/v1/admin/lifestyle-questions/{{matchingQuestionId}}"
+method: DELETE
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 19000

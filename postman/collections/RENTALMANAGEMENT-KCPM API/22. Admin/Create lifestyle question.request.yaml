@@ -1,0 +1,40 @@
+$kind: http-request
+description: Tạo câu hỏi + 2-10 lựa chọn. Test tự lưu matchingQuestionId và matchingOptionId (option đầu tiên).
+url: "{{baseUrl}}/api/v1/admin/lifestyle-questions"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "questionText": "Bạn thích không gian sống như thế nào?",
+      "category": "LIFESTYLE",
+      "weight": 2,
+      "options": [
+        {
+          "optionText": "Yên tĩnh, riêng tư",
+          "scoreValue": 80
+        },
+        {
+          "optionText": "Năng động, nhiều hoạt động",
+          "scoreValue": 40
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var question = data.question || data;
+      if (question.id) { pm.environment.set('matchingQuestionId', question.id); }
+      var options = question.options || question.lifestyleOptions || [];
+      if (options.length && options[0].id) { pm.environment.set('matchingOptionId', options[0].id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 17000

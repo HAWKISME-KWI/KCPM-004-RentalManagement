@@ -22,7 +22,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/health"
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
             },
             "description": "Kiểm tra server đang chạy.",
             "auth": {
@@ -55,7 +61,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api-docs"
+              "raw": "{{baseUrl}}/api-docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api-docs"
+              ]
             },
             "description": "Giao diện Swagger. Mở bằng trình duyệt hoặc Postman (trả HTML).",
             "auth": {
@@ -78,6 +90,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/socket.io?EIO=4&transport=polling",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "socket.io"
+              ],
               "query": [
                 {
                   "key": "EIO",
@@ -116,7 +134,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/register"
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
             },
             "description": "Đăng ký tài khoản mới. Email phải chưa tồn tại; server gửi OTP xác minh email. Test lưu lại email vừa đăng ký vào biến registeredEmail.",
             "body": {
@@ -159,7 +186,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             },
             "description": "Seed account ADMIN. Tự lưu adminToken, adminRefreshToken, adminId.",
             "body": {
@@ -205,7 +241,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             },
             "description": "Seed account LANDLORD. Tự lưu landlordToken, landlordRefreshToken, landlordId.",
             "body": {
@@ -251,7 +296,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             },
             "description": "Seed account TENANT. Tự lưu tenantToken, tenantRefreshToken, tenantId.",
             "body": {
@@ -297,7 +351,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             },
             "description": "Tài khoản TENANT thứ hai (tenant02). Dùng làm người nhận lời mời ở ghép và có token riêng. Tự lưu tenant02Token, tenant02RefreshToken, tenant02Id.",
             "body": {
@@ -343,7 +406,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             },
             "description": "Seed account STAFF (staff01). Tự lưu staffToken, staffRefreshToken, staffId.",
             "body": {
@@ -389,7 +461,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/refresh"
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
             },
             "description": "Đổi refresh token lấy access token mới. Test cập nhật adminToken + adminRefreshToken (token rotation).",
             "body": {
@@ -433,7 +514,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/logout"
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
             },
             "description": "Thu hồi refresh token và trả 204 No Content. Sau khi chạy, adminRefreshToken không dùng lại được; access token hiện tại vẫn dùng được đến khi hết hạn.",
             "body": {
@@ -475,7 +565,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/forgot-password"
+              "raw": "{{baseUrl}}/api/v1/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ]
             },
             "description": "Gửi email hướng dẫn đặt lại mật khẩu (cần cấu hình SMTP/Resend trong .env). Server LUÔN trả 202 dù email có tồn tại hay không.",
             "body": {
@@ -517,7 +616,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/reset-password"
+              "raw": "{{baseUrl}}/api/v1/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "reset-password"
+              ]
             },
             "description": "Dùng token nhận từ email (gán vào biến resetToken). Token trống/sai/hết hạn trả 400 nên test chấp nhận cả 200 và 400. Destructive: đổi mật khẩu tài khoản.",
             "body": {
@@ -560,7 +668,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/verify-email"
+              "raw": "{{baseUrl}}/api/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-email"
+              ]
             },
             "description": "Xác minh email bằng OTP 6 số gửi tới registeredEmail. OTP đúng trả 200 kèm passwordSetupGrant (test tự lưu vào passwordSetupToken cho request Set password); OTP sai/hết hạn trả 400.",
             "body": {
@@ -608,7 +725,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/password/set"
+              "raw": "{{baseUrl}}/api/v1/auth/password/set",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "password",
+                "set"
+              ]
             },
             "description": "Đặt mật khẩu bằng password-setup grant (chỉ có sau khi verify email thành công). Grant trống/hết hạn trả 400 nên test chấp nhận cả 200 và 400.",
             "body": {
@@ -651,7 +778,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/resend-verification"
+              "raw": "{{baseUrl}}/api/v1/auth/resend-verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "resend-verification"
+              ]
             },
             "description": "Gửi lại OTP xác minh email.",
             "body": {
@@ -693,7 +829,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/google"
+              "raw": "{{baseUrl}}/api/v1/auth/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "google"
+              ]
             },
             "description": "Chuyển hướng tới Google. Trong Postman nên bật \"Automatically follow redirects\" = off để xem Location.",
             "auth": {
@@ -716,6 +861,16 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/google/callback?code={{googleCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "google",
+                "callback"
+              ],
               "query": [
                 {
                   "key": "code",
@@ -743,7 +898,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/me"
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
             },
             "description": "Thông tin tài khoản đang đăng nhập.",
             "auth": {
@@ -790,7 +954,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/profile"
+              "raw": "{{baseUrl}}/api/v1/users/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "profile"
+              ]
             },
             "description": "Cập nhật hồ sơ. Có thể bỏ trống field không muốn đổi; file avatar là tuỳ chọn.",
             "body": {
@@ -877,7 +1050,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/kyc"
+              "raw": "{{baseUrl}}/api/v1/users/kyc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "kyc"
+              ]
             },
             "description": "Trạng thái KYC hiện tại của chính mình (null nếu chưa nộp).",
             "auth": {
@@ -917,7 +1099,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/kyc"
+              "raw": "{{baseUrl}}/api/v1/users/kyc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "kyc"
+              ]
             },
             "description": "Nộp KYC. Bắt buộc chọn cả frontId và backId trước khi gửi; server kiểm tra chữ ký tệp ảnh. Trả 200 (không phải 201) và lưu kycId.",
             "body": {
@@ -989,7 +1180,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/kyc/{{kycId}}/status"
+              "raw": "{{baseUrl}}/api/v1/admin/kyc/{{kycId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kyc",
+                "{{kycId}}",
+                "status"
+              ]
             },
             "description": "Duyệt ngay hồ sơ KYC của tenant vì các luồng sau đều bắt buộc KYC APPROVED: tạo hợp đồng, đăng FIND_ROOMMATE, gửi lời mời ở ghép. Chỉ hồ sơ PENDING mới đổi được.",
             "body": {
@@ -1038,7 +1240,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/kyc"
+              "raw": "{{baseUrl}}/api/v1/users/kyc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "kyc"
+              ]
             },
             "description": "KYC riêng cho tài khoản STAFF. Bắt buộc chọn cả 2 ảnh. Trả 200 và lưu staffKycId.",
             "body": {
@@ -1110,7 +1321,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/kyc/{{staffKycId}}/status"
+              "raw": "{{baseUrl}}/api/v1/admin/kyc/{{staffKycId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kyc",
+                "{{staffKycId}}",
+                "status"
+              ]
             },
             "description": "Duyệt KYC của thợ. Bắt buộc trước khi thợ ứng tuyển công việc bảo trì (folder 10) vì service kiểm tra KYC APPROVED.",
             "body": {
@@ -1159,7 +1381,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/users/{{tenantId}}/public-profile"
+              "raw": "{{baseUrl}}/api/v1/users/{{tenantId}}/public-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{tenantId}}",
+                "public-profile"
+              ]
             },
             "description": "Trang cá nhân công khai (không có email/SĐT/toạ độ). Mặc định xem tenant seed; thay tenantId bằng user khác nếu cần.",
             "auth": {
@@ -1206,7 +1438,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/properties"
+              "raw": "{{baseUrl}}/api/v1/properties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "properties"
+              ]
             },
             "description": "Tạo nhà trọ mới. Test lưu id vào propertyId.",
             "body": {
@@ -1258,7 +1498,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/properties/my"
+              "raw": "{{baseUrl}}/api/v1/properties/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "properties",
+                "my"
+              ]
             },
             "description": "Danh sách nhà trọ thuộc chủ trọ/nhân viên đang đăng nhập.",
             "auth": {
@@ -1298,7 +1547,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/properties/{{propertyId}}"
+              "raw": "{{baseUrl}}/api/v1/properties/{{propertyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "properties",
+                "{{propertyId}}"
+              ]
             },
             "description": "Chi tiết nhà trọ theo id.",
             "auth": {
@@ -1338,7 +1596,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/properties/{{propertyId}}"
+              "raw": "{{baseUrl}}/api/v1/properties/{{propertyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "properties",
+                "{{propertyId}}"
+              ]
             },
             "description": "Cập nhật một phần nhà trọ. Chỉ gửi field cần đổi.",
             "body": {
@@ -1387,7 +1654,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms/amenities"
+              "raw": "{{baseUrl}}/api/v1/rooms/amenities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms",
+                "amenities"
+              ]
             },
             "description": "Danh mục tiện ích public. Có thể dùng id trả về cho amenityIds khi tạo nhà/phòng.",
             "auth": {
@@ -1420,7 +1696,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms/types"
+              "raw": "{{baseUrl}}/api/v1/rooms/types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms",
+                "types"
+              ]
             },
             "description": "Danh mục loại phòng public.",
             "auth": {
@@ -1453,7 +1738,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms/{{roomId}}"
+              "raw": "{{baseUrl}}/api/v1/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms",
+                "{{roomId}}"
+              ]
             },
             "description": "Chi tiết phòng public.",
             "auth": {
@@ -1486,7 +1780,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms"
+              "raw": "{{baseUrl}}/api/v1/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms"
+              ]
             },
             "description": "Tạo phòng chính trong propertyId. Test lưu id vào roomId. Phòng này dùng cho tin đăng, hợp đồng, hoá đơn, sự cố và occupancy.",
             "body": {
@@ -1538,7 +1840,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms"
+              "raw": "{{baseUrl}}/api/v1/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms"
+              ]
             },
             "description": "Phòng dự phòng còn trống, dùng cho lịch hẹn và yêu cầu thuê ở folder 06-07 để không xung đột với hợp đồng đang hiệu lực của phòng chính. Test lưu spareRoomId; cuối collection sẽ xoá phòng này.",
             "body": {
@@ -1590,7 +1900,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms/{{roomId}}"
+              "raw": "{{baseUrl}}/api/v1/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms",
+                "{{roomId}}"
+              ]
             },
             "description": "Cập nhật một phần phòng (giá, sức chứa, phí...).",
             "body": {
@@ -1639,7 +1958,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms/property/{{propertyId}}"
+              "raw": "{{baseUrl}}/api/v1/rooms/property/{{propertyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms",
+                "property",
+                "{{propertyId}}"
+              ]
             },
             "description": "Danh sách phòng thuộc một nhà trọ.",
             "auth": {
@@ -1687,6 +2016,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/posts?province=Ho%20Chi%20Minh%20City&sortBy=newest&page=1&limit=10&keyword=&minPrice=&maxPrice=&minArea=&maxArea=&district=&ward=&amenityIds=&quickFilters=&roomTypeId=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts"
+              ],
               "query": [
                 {
                   "key": "province",
@@ -1780,6 +2117,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/posts/search?keyword=ph%C3%B2ng&minPrice=1000000&maxPrice=10000000&province=Ho%20Chi%20Minh%20City&sortBy=price_asc&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ],
               "query": [
                 {
                   "key": "keyword",
@@ -1842,7 +2188,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/posts/search"
+              "raw": "{{baseUrl}}/api/v1/posts/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "search"
+              ]
             },
             "description": "Tìm kèm toạ độ + bán kính km (gửi qua body để không lộ vị trí trong URL). lat/lng phải đi cùng nhau.",
             "body": {
@@ -1884,7 +2239,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/posts/my-posts"
+              "raw": "{{baseUrl}}/api/v1/posts/my-posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "my-posts"
+              ]
             },
             "description": "Tin của chủ trọ/nhân viên. Với STAFF có thể thêm ?scope=tenant để xem phạm vi tenant.",
             "auth": {
@@ -1924,7 +2288,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/posts"
+              "raw": "{{baseUrl}}/api/v1/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts"
+              ]
             },
             "description": "Đăng tin cho thuê phòng đã tạo. Server bắt buộc ít nhất 1 ảnh với RENT_OUT ngoài môi trường test. Test lưu id vào postId.",
             "body": {
@@ -2020,7 +2392,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/posts"
+              "raw": "{{baseUrl}}/api/v1/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts"
+              ]
             },
             "description": "TENANT đăng FIND_ROOMMATE; bắt buộc KYC APPROVED (đã duyệt ở folder 02). Không gắn phòng nên không bị đóng khi tạo hợp đồng. Test lưu id vào roommatePostId; duyệt ngay bên dưới để matching và lời mời ở folder 14/15 nhìn thấy tin.",
             "body": {
@@ -2098,7 +2478,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/posts/{{roommatePostId}}/status"
+              "raw": "{{baseUrl}}/api/v1/admin/posts/{{roommatePostId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "posts",
+                "{{roommatePostId}}",
+                "status"
+              ]
             },
             "description": "Duyệt sớm tin ở ghép để GET /matching/posts/:userId và gợi ý bạn ghép phía sau trả dữ liệu. Service chỉ chặn duyệt khi tác giả bị khoá, phòng không AVAILABLE hoặc tin hết hạn; tin này không gắn phòng nên luôn duyệt được.",
             "body": {
@@ -2147,7 +2538,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}"
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}"
+              ]
             },
             "description": "Chi tiết tin đăng. Dùng authenticateOptional: có token sẽ thấy thêm thông tin liên hệ/trạng thái.",
             "auth": {
@@ -2187,7 +2587,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}"
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}"
+              ]
             },
             "description": "Cập nhật một phần tin đăng. Field nào bỏ trống sẽ giữ nguyên (multipart).",
             "body": {
@@ -2257,7 +2666,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts"
+              "raw": "{{baseUrl}}/api/v1/contracts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts"
+              ]
             },
             "description": "Tạo hợp đồng cho roomId + tenantId seed. startDate trong khoảng -30 ngày đến +1 năm; endDate sau startDate và tối đa 5 năm. Test lưu contractId.",
             "body": {
@@ -2309,7 +2726,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/my"
+              "raw": "{{baseUrl}}/api/v1/contracts/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "my"
+              ]
             },
             "description": "Hợp đồng trong phạm vi người dùng. Test tự lưu id hợp đồng đầu tiên vào contractId.",
             "auth": {
@@ -2352,7 +2778,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/sign"
+              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/sign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "{{contractId}}",
+                "sign"
+              ]
             },
             "description": "Tenant ký hợp đồng đang PENDING.",
             "auth": {
@@ -2392,7 +2828,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/status"
+              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "{{contractId}}",
+                "status"
+              ]
             },
             "description": "Chủ trọ/nhân viên APPOINTMENTS cập nhật trạng thái: PENDING | ACTIVE | EXPIRED | TERMINATED.",
             "body": {
@@ -2442,6 +2888,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/contracts/termination-requests?status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "termination-requests"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -2490,7 +2945,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/termination-requests"
+              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/termination-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "{{contractId}}",
+                "termination-requests"
+              ]
             },
             "description": "Gửi yêu cầu chấm dứt kèm ảnh BẮT BUỘC. Tenant không được dùng TENANT_MOVED_OUT/TENANT_VIOLATION (chỉ chủ trọ). Test lưu id vào terminationRequestId.",
             "body": {
@@ -2562,7 +3027,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/review"
+              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "termination-requests",
+                "{{terminationRequestId}}",
+                "review"
+              ]
             },
             "description": "Admin duyệt/từ chối. reviewNote tối thiểu 10 ký tự; refundAmount/effectiveDate tuỳ chọn.",
             "body": {
@@ -2611,7 +3087,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/refund-paid"
+              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/refund-paid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "termination-requests",
+                "{{terminationRequestId}}",
+                "refund-paid"
+              ]
             },
             "description": "Chủ trọ/nhân viên APPOINTMENTS xác nhận đã hoàn cọc.",
             "auth": {
@@ -2651,7 +3138,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/sign"
+              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/sign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "termination-requests",
+                "{{terminationRequestId}}",
+                "sign"
+              ]
             },
             "description": "Các bên ký xác nhận chấm dứt (LANDLORD/TENANT/STAFF/ADMIN).",
             "auth": {
@@ -2692,6 +3190,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/contracts/renewal-requests?status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "renewal-requests"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -2740,7 +3247,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/renewal-requests"
+              "raw": "{{baseUrl}}/api/v1/contracts/{{contractId}}/renewal-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "{{contractId}}",
+                "renewal-requests"
+              ]
             },
             "description": "Một bên đề xuất gia hạn. proposedEndDate = null nghĩa là vô thời hạn. Test lưu renewalRequestId.",
             "body": {
@@ -2792,7 +3309,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/renewal-requests/{{renewalRequestId}}/respond"
+              "raw": "{{baseUrl}}/api/v1/contracts/renewal-requests/{{renewalRequestId}}/respond",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "renewal-requests",
+                "{{renewalRequestId}}",
+                "respond"
+              ]
             },
             "description": "Bên còn lại phản hồi: APPROVED | DECLINED.",
             "body": {
@@ -2848,7 +3376,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/appointments"
+              "raw": "{{baseUrl}}/api/v1/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments"
+              ]
             },
             "description": "Đặt lịch xem phòng dự phòng còn trống. appointmentTime phải cách hiện tại ít nhất 1 giờ và trong 365 ngày; cần roomId hoặc postId. Test lưu appointmentId.",
             "body": {
@@ -2900,7 +3436,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/appointments/my"
+              "raw": "{{baseUrl}}/api/v1/appointments/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "my"
+              ]
             },
             "description": "Danh sách lịch hẹn trong phạm vi. Test lưu lịch hẹn đầu tiên vào appointmentId.",
             "auth": {
@@ -2943,7 +3488,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/status"
+              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "{{appointmentId}}",
+                "status"
+              ]
             },
             "description": "Đổi trạng thái: PENDING | CONFIRMED | CANCELLED | COMPLETED. Chủ trọ/nhân viên APPOINTMENTS hoặc tenant liên quan.",
             "body": {
@@ -2999,7 +3554,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rental-requests"
+              "raw": "{{baseUrl}}/api/v1/rental-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rental-requests"
+              ]
             },
             "description": "moveInDate phải sau hôm nay và trong 365 ngày; leaseTermMonths 1-120. Dùng phòng dự phòng để không trùng hợp đồng ở folder 05. Test lưu rentalRequestId.",
             "body": {
@@ -3051,7 +3614,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rental-requests/my"
+              "raw": "{{baseUrl}}/api/v1/rental-requests/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rental-requests",
+                "my"
+              ]
             },
             "description": "Danh sách yêu cầu thuê trong phạm vi. Test lưu yêu cầu đầu tiên vào rentalRequestId.",
             "auth": {
@@ -3094,7 +3666,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rental-requests/{{rentalRequestId}}/status"
+              "raw": "{{baseUrl}}/api/v1/rental-requests/{{rentalRequestId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rental-requests",
+                "{{rentalRequestId}}",
+                "status"
+              ]
             },
             "description": "Duyệt/từ chối/huỷ/ký: APPROVED | REJECTED | CANCELLED | SIGNED.",
             "body": {
@@ -3150,7 +3732,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations"
+              ]
             },
             "description": "Khai báo số người của hợp đồng đang ACTIVE để hoá đơn có dữ liệu nước. Test lưu occupancyDeclarationId.",
             "body": {
@@ -3202,7 +3792,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/{{occupancyDeclarationId}}/verify"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/{{occupancyDeclarationId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations",
+                "{{occupancyDeclarationId}}",
+                "verify"
+              ]
             },
             "description": "Xác minh khai báo PENDING → VERIFIED. Bắt buộc trước khi Generate invoice vì resolveVerifiedOccupancy bỏ qua PENDING.",
             "auth": {
@@ -3243,6 +3843,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/meter-readings/latest?roomId={{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "meter-readings",
+                "latest"
+              ],
               "query": [
                 {
                   "key": "roomId",
@@ -3288,7 +3897,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/meter-readings"
+              "raw": "{{baseUrl}}/api/v1/meter-readings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "meter-readings"
+              ]
             },
             "description": "month/year là số nguyên nên pre-request dựng lại body từ billingMonth/billingYear; không ghi đè kỳ đã có chỉ số. Chỉ số cuối >= đầu; bỏ start để server lấy từ kỳ trước. Test lưu meterReadingId.",
             "body": {
@@ -3354,6 +3971,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/invoices/preview?roomId={{roomId}}&month={{billingMonth}}&year={{billingYear}}&otherFee=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "preview"
+              ],
               "query": [
                 {
                   "key": "roomId",
@@ -3411,7 +4037,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/invoices/generate"
+              "raw": "{{baseUrl}}/api/v1/invoices/generate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "generate"
+              ]
             },
             "description": "Dựng body số nguyên từ billingMonth/billingYear. Cần hợp đồng ACTIVE, chỉ số điện/nước và khai báo số người VERIFIED của kỳ. Test lưu invoiceId.",
             "body": {
@@ -3476,7 +4111,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/invoices/{{invoiceId}}/pay"
+              "raw": "{{baseUrl}}/api/v1/invoices/{{invoiceId}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "{{invoiceId}}",
+                "pay"
+              ]
             },
             "description": "Xác nhận hoá đơn đã thanh toán.",
             "auth": {
@@ -3516,7 +4161,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/invoices/my"
+              "raw": "{{baseUrl}}/api/v1/invoices/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "my"
+              ]
             },
             "description": "Hoá đơn trong phạm vi. Tenant thấy hoá đơn của mình; landlord thấy của nhà trọ. Test lưu hoá đơn đầu tiên vào invoiceId.",
             "auth": {
@@ -3566,7 +4220,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance"
+              "raw": "{{baseUrl}}/api/v1/maintenance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance"
+              ]
             },
             "description": "Báo sự cố kèm ảnh. Test lưu maintenanceId.",
             "body": {
@@ -3650,7 +4312,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance"
+              "raw": "{{baseUrl}}/api/v1/maintenance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance"
+              ]
             },
             "description": "Sự cố thứ hai chỉ dùng để tạo một task OPEN phục vụ request Cancel task ở folder 10 (service chỉ cho huỷ task OPEN). Test lưu cancelIssueId.",
             "body": {
@@ -3734,7 +4404,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance/{{cancelIssueId}}/triage"
+              "raw": "{{baseUrl}}/api/v1/maintenance/{{cancelIssueId}}/triage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "{{cancelIssueId}}",
+                "triage"
+              ]
             },
             "description": "Tiếp nhận sự cố thứ hai trước khi tạo task.",
             "body": {
@@ -3783,7 +4463,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance/{{cancelIssueId}}/tasks"
+              "raw": "{{baseUrl}}/api/v1/maintenance/{{cancelIssueId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "{{cancelIssueId}}",
+                "tasks"
+              ]
             },
             "description": "Task OPEN thứ hai để folder 10 huỷ sau khi task chính đã COMPLETED. Test lưu cancelTaskId.",
             "body": {
@@ -3891,7 +4581,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance/my"
+              "raw": "{{baseUrl}}/api/v1/maintenance/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "my"
+              ]
             },
             "description": "Phiếu sự cố trong phạm vi. Test lưu phiếu đầu tiên vào maintenanceId.",
             "auth": {
@@ -3934,7 +4633,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}"
+              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "{{maintenanceId}}"
+              ]
             },
             "description": "Chi tiết phiếu sự cố (kèm URL ảnh có token).",
             "auth": {
@@ -3974,7 +4682,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}/triage"
+              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}/triage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "{{maintenanceId}}",
+                "triage"
+              ]
             },
             "description": "Tiếp nhận sự cố: PENDING | REVIEWED | NEEDS_INFO | REJECTED. NEEDS_INFO/REJECTED bắt buộc có triageNote.",
             "body": {
@@ -4023,7 +4741,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}/tasks"
+              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "{{maintenanceId}}",
+                "tasks"
+              ]
             },
             "description": "Chuyển sự cố thành công việc marketplace. Nơi làm việc lấy từ sự cố. Test lưu maintenanceTaskId.",
             "body": {
@@ -4137,7 +4865,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}/status"
+              "raw": "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance",
+                "{{maintenanceId}}",
+                "status"
+              ]
             },
             "description": "Cập nhật trạng thái xử lý: PENDING | IN_PROGRESS | COMPLETED | CANCELLED.",
             "body": {
@@ -4193,7 +4931,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff-marketplace/me"
+              "raw": "{{baseUrl}}/api/v1/staff-marketplace/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff-marketplace",
+                "me"
+              ]
             },
             "description": "Bắt buộc chạy trước khi ứng tuyển: service apply đọc lại staffProfile + skills trong transaction và từ chối nếu hồ sơ chưa có, đang tắt nhận việc hoặc không có kỹ năng khớp (task yêu cầu PLUMBING/ELECTRICAL). Staff KYC đã được duyệt ở folder 02.",
             "body": {
@@ -4242,7 +4989,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff-marketplace/me/availability"
+              "raw": "{{baseUrl}}/api/v1/staff-marketplace/me/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff-marketplace",
+                "me",
+                "availability"
+              ]
             },
             "description": "Bật trạng thái nhận việc ngay trước luồng ứng tuyển để chắc chắn service không chặn vì isAvailable=false.",
             "body": {
@@ -4292,6 +5049,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/maintenance-tasks?category=PLUMBING&skill=PLUMBING&urgency=MEDIUM&sort=newest&page=1&limit=20&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks"
+              ],
               "query": [
                 {
                   "key": "category",
@@ -4361,7 +5126,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/browse"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/browse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "browse"
+              ]
             },
             "description": "Tìm việc gần vị trí thợ. sort=nearest/radiusKm bắt buộc có cặp latitude+longitude.",
             "body": {
@@ -4410,7 +5184,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/applications/mine"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/applications/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "applications",
+                "mine"
+              ]
             },
             "description": "Đơn ứng tuyển của thợ hiện tại. Chạy trước khi apply nên có thể rỗng.",
             "auth": {
@@ -4451,6 +5235,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/maintenance-tasks/assigned?status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "assigned"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -4497,7 +5290,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}"
+              ]
             },
             "description": "Chi tiết công việc khi còn OPEN. Service chỉ cho STAFF xem task OPEN hoặc task mình có đơn/được giao.",
             "auth": {
@@ -4537,7 +5339,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "applications"
+              ]
             },
             "description": "Đơn đầu tiên để test nhánh từ chối. Service yêu cầu task OPEN, staff KYC APPROVED, hồ sơ thợ isAvailable=true và có ít nhất một kỹ năng khớp PLUMBING/ELECTRICAL. Test lưu applicationId.",
             "body": {
@@ -4589,7 +5401,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "applications"
+              ]
             },
             "description": "Chủ trọ xem danh sách đơn. Test lưu đơn đầu tiên vào applicationId.",
             "auth": {
@@ -4632,7 +5454,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications/{{applicationId}}/reject"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications/{{applicationId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "applications",
+                "{{applicationId}}",
+                "reject"
+              ]
             },
             "description": "Từ chối đơn đầu tiên; task vẫn OPEN để thợ ứng tuyển lại (service tái sử dụng bản ghi REJECTED thay vì tạo trùng).",
             "auth": {
@@ -4672,7 +5506,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "applications"
+              ]
             },
             "description": "Đơn PENDING thứ hai để test rút đơn. Test cập nhật applicationId (có thể trùng id bản ghi cũ vì service dùng lại).",
             "body": {
@@ -4724,7 +5568,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications/me"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "applications",
+                "me"
+              ]
             },
             "description": "Rút đơn khi còn PENDING (đơn đã ACCEPTED hoặc task ASSIGNED sẽ bị chặn 409).",
             "auth": {
@@ -4764,7 +5619,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "applications"
+              ]
             },
             "description": "Đơn PENDING cuối cùng; chủ trọ sẽ chấp nhận đơn này. Test lưu applicationId.",
             "body": {
@@ -4816,7 +5681,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "offers"
+              ]
             },
             "description": "Lịch sử thương lượng giá (LANDLORD/STAFF liên quan). Chạy sau khi đã giao việc: chỉ task ASSIGNED/IN_PROGRESS mới thương lượng được, task OPEN trả 409 TASK_NOT_ASSIGNED.",
             "auth": {
@@ -4856,7 +5731,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}"
+              ]
             },
             "description": "Service chỉ cho sửa khi task còn OPEN, nên request này phải chạy TRƯỚC khi accept application. Không gửi latitude/longitude lẻ; phải gửi/xoá cả cặp.",
             "body": {
@@ -4925,7 +5809,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications/{{applicationId}}/accept"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/applications/{{applicationId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "applications",
+                "{{applicationId}}",
+                "accept"
+              ]
             },
             "description": "Giao việc cho đơn PENDING cuối cùng; task OPEN → ASSIGNED. Chỉ sau bước này mới thương lượng giá và bắt đầu công việc.",
             "auth": {
@@ -4965,7 +5861,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "offers"
+              ]
             },
             "description": "Đề xuất giá > 0 khi task ASSIGNED. Test lưu offerId.",
             "body": {
@@ -5017,7 +5923,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers/{{offerId}}/reject"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers/{{offerId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "offers",
+                "{{offerId}}",
+                "reject"
+              ]
             },
             "description": "Từ chối đề xuất #1. Không gửi expectedVersion cố định để tránh 409 khi version đã tăng; service tự kiểm tra offer PENDING.",
             "body": {
@@ -5066,7 +5984,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "offers"
+              ]
             },
             "description": "Đề xuất #2 để test rút đề xuất. Test lưu offerId.",
             "body": {
@@ -5118,7 +6046,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers/{{offerId}}"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers/{{offerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "offers",
+                "{{offerId}}"
+              ]
             },
             "description": "Thợ rút đề xuất PENDING của chính mình; task vẫn ASSIGNED và chưa có agreedAmount.",
             "auth": {
@@ -5158,7 +6097,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "offers"
+              ]
             },
             "description": "Đề xuất cuối cùng sẽ được chủ trọ chấp nhận. Test lưu offerId.",
             "body": {
@@ -5210,7 +6159,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers/{{offerId}}/accept"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers/{{offerId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "offers",
+                "{{offerId}}",
+                "accept"
+              ]
             },
             "description": "Chấp nhận đề xuất của bên kia; service ghi agreedAmount + agreedAt. Chỉ khi có agreedAmount thợ mới start được.",
             "body": {
@@ -5259,7 +6220,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/start"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "start"
+              ]
             },
             "description": "Thợ bắt đầu việc đã được giao và đã có agreedAmount (ASSIGNED → IN_PROGRESS). Chạy sau bước accept offer.",
             "auth": {
@@ -5299,7 +6270,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "completion"
+              ]
             },
             "description": "Nộp nghiệm thu lần 1 để test nhánh chủ trọ từ chối. Server yêu cầu tối thiểu một ảnh; chọn ảnh thật trước khi gửi.",
             "body": {
@@ -5356,7 +6337,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion/reject"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "completion",
+                "reject"
+              ]
             },
             "description": "Yêu cầu làm lại; reason tối thiểu 10 ký tự. Task quay lại trạng thái làm việc để thợ nộp lại.",
             "body": {
@@ -5405,7 +6397,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "completion"
+              ]
             },
             "description": "Nộp lại nghiệm thu sau khi bị từ chối; chọn ảnh thật lần nữa.",
             "body": {
@@ -5462,7 +6464,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion/confirm"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{maintenanceTaskId}}",
+                "completion",
+                "confirm"
+              ]
             },
             "description": "Chủ trọ xác nhận nghiệm thu (SUBMITTED → COMPLETED).",
             "body": {
@@ -5512,6 +6525,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/maintenance-tasks/mine?status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "mine"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -5561,7 +6583,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{cancelTaskId}}/cancel"
+              "raw": "{{baseUrl}}/api/v1/maintenance-tasks/{{cancelTaskId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "{{cancelTaskId}}",
+                "cancel"
+              ]
             },
             "description": "Huỷ task thứ hai khi còn OPEN. Service chỉ cho cancel task OPEN — không dùng maintenanceTaskId vì task chính đã COMPLETED và sẽ trả 409 TASK_NOT_OPEN. Task thứ hai được tạo ở folder 09.",
             "auth": {
@@ -5602,6 +6634,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/maintenance-tasks/assigned?status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-tasks",
+                "assigned"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -5658,7 +6699,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff-marketplace/me"
+              "raw": "{{baseUrl}}/api/v1/staff-marketplace/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff-marketplace",
+                "me"
+              ]
             },
             "description": "Hồ sơ marketplace của thợ hiện tại.",
             "auth": {
@@ -5698,7 +6748,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff-marketplace/browse"
+              "raw": "{{baseUrl}}/api/v1/staff-marketplace/browse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff-marketplace",
+                "browse"
+              ]
             },
             "description": "Tìm thợ gần nhà trọ. sort=nearest/radiusKm cần cặp toạ độ. LANDLORD/ADMIN.",
             "body": {
@@ -5748,6 +6807,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/staff-marketplace?category=PLUMBING&isAvailable=true&sort=newest&page=1&limit=20&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff-marketplace"
+              ],
               "query": [
                 {
                   "key": "category",
@@ -5813,7 +6880,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff-marketplace/{{staffId}}"
+              "raw": "{{baseUrl}}/api/v1/staff-marketplace/{{staffId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff-marketplace",
+                "{{staffId}}"
+              ]
             },
             "description": "Hồ sơ công khai của thợ. Dùng staffId seed (sau khi login STAFF).",
             "auth": {
@@ -5860,7 +6936,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff/membership/me"
+              "raw": "{{baseUrl}}/api/v1/staff/membership/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff",
+                "membership",
+                "me"
+              ]
             },
             "description": "Quyền thành viên hiện tại của nhân viên. Trả null nếu tài khoản không phải nhân viên.",
             "auth": {
@@ -5900,7 +6986,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff"
+              "raw": "{{baseUrl}}/api/v1/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff"
+              ]
             },
             "description": "Danh sách nhân viên thuộc chủ trọ. Test lưu membership đầu tiên vào staffMemberId.",
             "auth": {
@@ -5943,7 +7037,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff"
+              "raw": "{{baseUrl}}/api/v1/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff"
+              ]
             },
             "description": "Mời một tài khoản đã tồn tại làm nhân viên. Service từ chối role LANDLORD và STAFF (thợ marketplace là nhà cung cấp độc lập), nên request dùng biến tenant03Email (tenant03.test@rental.local, role TENANT, seed dev/test tạo sẵn). Quyền: PROPERTIES_ROOMS | MAINTENANCE | INVOICES | APPOINTMENTS. Test lưu staffMemberId.",
             "body": {
@@ -5995,7 +7097,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff/{{staffMemberId}}"
+              "raw": "{{baseUrl}}/api/v1/staff/{{staffMemberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff",
+                "{{staffMemberId}}"
+              ]
             },
             "description": "Cập nhật quyền hoặc bật/tắt nhân viên. Phải có ít nhất một field.",
             "body": {
@@ -6044,7 +7155,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/staff/{{staffMemberId}}"
+              "raw": "{{baseUrl}}/api/v1/staff/{{staffMemberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "staff",
+                "{{staffMemberId}}"
+              ]
             },
             "description": "Thu hồi quyền thành viên (destructive).",
             "auth": {
@@ -6090,7 +7210,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations"
+              ]
             },
             "description": "Khai báo số người ở hiện tại (1-50 và không vượt sức chứa phòng). Test lưu occupancyDeclarationId.",
             "body": {
@@ -6142,7 +7270,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/my"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations",
+                "my"
+              ]
             },
             "description": "Lịch sử khai báo của chính mình. Test lưu bản đầu tiên vào occupancyDeclarationId.",
             "auth": {
@@ -6185,7 +7322,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/room/{{roomId}}"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/room/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations",
+                "room",
+                "{{roomId}}"
+              ]
             },
             "description": "Lịch sử và trạng thái hiện tại của một phòng (chủ trọ hoặc tenant có hợp đồng ACTIVE).",
             "auth": {
@@ -6225,7 +7372,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/pending"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations",
+                "pending"
+              ]
             },
             "description": "Khai báo đang chờ xác minh thuộc nhà trọ của chủ trọ.",
             "auth": {
@@ -6268,7 +7424,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/{{occupancyDeclarationId}}/verify"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/{{occupancyDeclarationId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations",
+                "{{occupancyDeclarationId}}",
+                "verify"
+              ]
             },
             "description": "Xác minh khai báo (PENDING → VERIFIED).",
             "auth": {
@@ -6308,7 +7474,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations"
+              ]
             },
             "description": "Tạo bản khai báo mới thay thế bản đã VERIFIED để test luồng từ chối. Test lưu occupancyDeclarationId.",
             "body": {
@@ -6360,7 +7534,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/{{occupancyDeclarationId}}/reject"
+              "raw": "{{baseUrl}}/api/v1/occupancy-declarations/{{occupancyDeclarationId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "occupancy-declarations",
+                "{{occupancyDeclarationId}}",
+                "reject"
+              ]
             },
             "description": "Từ chối khai báo PENDING; reason tối thiểu 3 ký tự.",
             "body": {
@@ -6416,7 +7600,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/questions"
+              "raw": "{{baseUrl}}/api/v1/matching/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "questions"
+              ]
             },
             "description": "Câu hỏi lifestyle + lựa chọn public. Nếu database đã có câu hỏi, test tự lưu câu hỏi đầu tiên vào matchingQuestionId (kèm option đầu tiên) để dùng cho answers và admin question APIs.",
             "auth": {
@@ -6458,6 +7651,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/matching/posts?province=Ho%20Chi%20Minh%20City&hasRoom=true&smokingAllowed=false&petAllowed=true&minCleanliness=3&sortBy=best_match&limit=60&keyword=&district=&minPrice=&maxPrice=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "posts"
+              ],
               "query": [
                 {
                   "key": "province",
@@ -6543,7 +7745,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/posts/browse"
+              "raw": "{{baseUrl}}/api/v1/matching/posts/browse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "posts",
+                "browse"
+              ]
             },
             "description": "Tìm tin ở ghép kèm giới tính (dữ liệu nhạy cảm nên gửi qua body). minPrice ≤ maxPrice.",
             "body": {
@@ -6592,7 +7804,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/posts/{{tenantId}}"
+              "raw": "{{baseUrl}}/api/v1/matching/posts/{{tenantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "posts",
+                "{{tenantId}}"
+              ]
             },
             "description": "Hồ sơ ở ghép của một user. Mặc định tenant seed; thay bằng user khác nếu cần.",
             "auth": {
@@ -6632,7 +7854,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/answers"
+              "raw": "{{baseUrl}}/api/v1/matching/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "answers"
+              ]
             },
             "description": "Câu trả lời lifestyle của chính mình.",
             "auth": {
@@ -6672,7 +7903,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions"
+              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "lifestyle-questions"
+              ]
             },
             "description": "Dữ liệu mồi cho luồng matching: seed KHÔNG tạo sẵn câu hỏi lifestyle, nên request này (adminToken) tạo 1 câu hỏi + 2 lựa chọn và lưu matchingQuestionId/matchingOptionId cho Submit answers. Folder 22 tạo câu hỏi khác nên câu trả lời ở đây vẫn còn khi folder 22 xoá câu hỏi của nó.",
             "body": {
@@ -6726,7 +7966,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/answers"
+              "raw": "{{baseUrl}}/api/v1/matching/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "answers"
+              ]
             },
             "description": "Gửi 1-100 câu trả lời. Id câu hỏi/lựa chọn do request 'Create lifestyle question (bootstrap)' (hoặc 'Get lifestyle questions') lưu vào matchingQuestionId/matchingOptionId.",
             "body": {
@@ -6775,7 +8024,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/preferences"
+              "raw": "{{baseUrl}}/api/v1/matching/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "preferences"
+              ]
             },
             "description": "Cập nhật tiêu chí ghép phòng. budgetMin ≤ budgetMax; moveInDate không ở quá khứ.",
             "body": {
@@ -6824,7 +8082,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/preferences"
+              "raw": "{{baseUrl}}/api/v1/matching/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "preferences"
+              ]
             },
             "description": "Tiêu chí ghép phòng hiện tại.",
             "auth": {
@@ -6864,7 +8131,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/matching/suggestions"
+              "raw": "{{baseUrl}}/api/v1/matching/suggestions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matching",
+                "suggestions"
+              ]
             },
             "description": "Danh sách bạn ở ghép gợi ý dựa trên answers + preferences.",
             "auth": {
@@ -6911,7 +8187,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roommate-invitations"
+              "raw": "{{baseUrl}}/api/v1/roommate-invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roommate-invitations"
+              ]
             },
             "description": "Gửi lời mời tới tenant02. Không gửi postId để service tự tìm tin ở ghép đang hiệu lực của người nhận; nếu không có, service dùng roomId của người gửi và xác minh người gửi có hợp đồng ACTIVE cho phòng đó. Không được trùng sender/recipient. Test lưu roommateInvitationId.",
             "body": {
@@ -6964,6 +8248,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/roommate-invitations/my?type=received",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roommate-invitations",
+                "my"
+              ],
               "query": [
                 {
                   "key": "type",
@@ -7012,7 +8305,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roommate-invitations/{{roommateInvitationId}}/status"
+              "raw": "{{baseUrl}}/api/v1/roommate-invitations/{{roommateInvitationId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "roommate-invitations",
+                "{{roommateInvitationId}}",
+                "status"
+              ]
             },
             "description": "Người nhận phản hồi ACCEPTED | DECLINED; người gửi chỉ được CANCELLED. Mặc định DECLINED để chạy được ngay vì tenant02 chưa có KYC APPROVED; đổi sang ACCEPTED nếu tenant02 đã được duyệt KYC (service kiểm tra sức chứa và tạo occupancy PENDING).",
             "body": {
@@ -7068,7 +8371,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/chats/conversations"
+              "raw": "{{baseUrl}}/api/v1/chats/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "chats",
+                "conversations"
+              ]
             },
             "description": "Mở hội thoại với landlord seed. Test lưu conversationId.",
             "body": {
@@ -7120,7 +8432,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/chats/conversations"
+              "raw": "{{baseUrl}}/api/v1/chats/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "chats",
+                "conversations"
+              ]
             },
             "description": "Danh sách hội thoại. Test lưu hội thoại đầu tiên vào conversationId.",
             "auth": {
@@ -7164,6 +8485,17 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/chats/conversations/{{conversationId}}/messages?page=1&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "chats",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -7213,7 +8545,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/chats/conversations/{{conversationId}}/messages"
+              "raw": "{{baseUrl}}/api/v1/chats/conversations/{{conversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "chats",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ]
             },
             "description": "Gửi tin nhắn văn bản. content tối đa 5000; clientMessageId 8-80 ký tự dùng chống trùng. Test lưu messageId.",
             "body": {
@@ -7265,7 +8608,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/chats/conversations/{{conversationId}}/read"
+              "raw": "{{baseUrl}}/api/v1/chats/conversations/{{conversationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "chats",
+                "conversations",
+                "{{conversationId}}",
+                "read"
+              ]
             },
             "description": "Đánh dấu đã đọc toàn bộ hội thoại.",
             "auth": {
@@ -7313,6 +8667,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/notifications?unreadOnly=false&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ],
               "query": [
                 {
                   "key": "unreadOnly",
@@ -7365,7 +8727,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/notifications/unread-count"
+              "raw": "{{baseUrl}}/api/v1/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "unread-count"
+              ]
             },
             "description": "Số thông báo chưa đọc.",
             "auth": {
@@ -7405,7 +8776,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}"
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "{{notificationId}}"
+              ]
             },
             "description": "Chi tiết thông báo. notificationId được lưu từ request list ở trên.",
             "auth": {
@@ -7445,7 +8825,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/notifications/read-all"
+              "raw": "{{baseUrl}}/api/v1/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "read-all"
+              ]
             },
             "description": "Đánh dấu tất cả đã đọc.",
             "auth": {
@@ -7485,7 +8874,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read"
+              "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
             },
             "description": "Đánh dấu một thông báo đã đọc.",
             "auth": {
@@ -7532,7 +8931,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reviews/task/{{maintenanceTaskId}}/state"
+              "raw": "{{baseUrl}}/api/v1/reviews/task/{{maintenanceTaskId}}/state",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reviews",
+                "task",
+                "{{maintenanceTaskId}}",
+                "state"
+              ]
             },
             "description": "Trạng thái đánh giá của công việc (đã đánh giá chưa, có được đánh giá không).",
             "auth": {
@@ -7572,7 +8982,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reviews/staff/{{staffId}}/summary"
+              "raw": "{{baseUrl}}/api/v1/reviews/staff/{{staffId}}/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reviews",
+                "staff",
+                "{{staffId}}",
+                "summary"
+              ]
             },
             "description": "Điểm trung bình + số lượng đánh giá của thợ (public).",
             "auth": {
@@ -7605,7 +9026,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reviews/POST/{{postId}}"
+              "raw": "{{baseUrl}}/api/v1/reviews/POST/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reviews",
+                "POST",
+                "{{postId}}"
+              ]
             },
             "description": "Đánh giá công khai của tin đăng. Có thể đổi POST thành USER | ROOM | TASK.",
             "auth": {
@@ -7638,7 +9069,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reviews"
+              "raw": "{{baseUrl}}/api/v1/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reviews"
+              ]
             },
             "description": "Tạo đánh giá rating 1-5. targetType POST | USER | ROOM | TASK; targetId phải tồn tại. Test lưu reviewId.",
             "body": {
@@ -7697,7 +9136,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/favorites"
+              "raw": "{{baseUrl}}/api/v1/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "favorites"
+              ]
             },
             "description": "Danh sách tin yêu thích.",
             "auth": {
@@ -7737,7 +9184,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/favorites/{{postId}}"
+              "raw": "{{baseUrl}}/api/v1/favorites/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "favorites",
+                "{{postId}}"
+              ]
             },
             "description": "Thêm/bỏ tin khỏi yêu thích. Gọi lại lần nữa sẽ đảo trạng thái.",
             "auth": {
@@ -7784,7 +9240,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reports"
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ]
             },
             "description": "Gửi báo cáo. Test lưu reportId.",
             "body": {
@@ -7868,7 +9332,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reports/my"
+              "raw": "{{baseUrl}}/api/v1/reports/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "my"
+              ]
             },
             "description": "Lịch sử báo cáo của chính mình. Test lưu báo cáo đầu tiên vào reportId.",
             "auth": {
@@ -7912,6 +9385,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/reports?status=PENDING&category=FRAUD",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -7964,7 +9445,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/resolve"
+              "raw": "{{baseUrl}}/api/v1/reports/{{reportId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{reportId}}",
+                "resolve"
+              ]
             },
             "description": "Xử lý báo cáo. RESOLVED/REJECTED bắt buộc có resolution ≥ 10 ký tự.",
             "body": {
@@ -8020,7 +9511,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/support/public"
+              "raw": "{{baseUrl}}/api/v1/support/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support",
+                "public"
+              ]
             },
             "description": "Guest gửi yêu cầu (không cần token). guestName/guestEmail/subject/description bắt buộc; guestEmail lấy từ biến môi trường. Test lưu supportTicketId.",
             "body": {
@@ -8065,7 +9565,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/support"
+              "raw": "{{baseUrl}}/api/v1/support",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support"
+              ]
             },
             "description": "Người dùng đăng nhập gửi ticket. category 2-40, subject 3-200, description ≥ 10; priority LOW | MEDIUM | HIGH. Test lưu supportTicketId.",
             "body": {
@@ -8117,7 +9625,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/support/my"
+              "raw": "{{baseUrl}}/api/v1/support/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support",
+                "my"
+              ]
             },
             "description": "Ticket do chính mình gửi. Test lưu ticket đầu tiên vào supportTicketId.",
             "auth": {
@@ -8161,6 +9678,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/support/admin?status=OPEN",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support",
+                "admin"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -8209,7 +9735,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/support/{{supportTicketId}}"
+              "raw": "{{baseUrl}}/api/v1/support/{{supportTicketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support",
+                "{{supportTicketId}}"
+              ]
             },
             "description": "Chi tiết ticket; chỉ chủ ticket hoặc ADMIN được xem.",
             "auth": {
@@ -8249,7 +9784,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/support/{{supportTicketId}}"
+              "raw": "{{baseUrl}}/api/v1/support/{{supportTicketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support",
+                "{{supportTicketId}}"
+              ]
             },
             "description": "Cập nhật trạng thái/phản hồi. Phải có ít nhất status hoặc adminReply.",
             "body": {
@@ -8305,7 +9849,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/posts/pending"
+              "raw": "{{baseUrl}}/api/v1/admin/posts/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "posts",
+                "pending"
+              ]
             },
             "description": "Tin đang chờ duyệt.",
             "auth": {
@@ -8345,7 +9899,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/posts/{{roommatePostId}}/status"
+              "raw": "{{baseUrl}}/api/v1/admin/posts/{{roommatePostId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "posts",
+                "{{roommatePostId}}",
+                "status"
+              ]
             },
             "description": "Đóng tin ở ghép sau khi các folder matching/lời mời đã chạy, đồng thời kiểm tra nhánh REJECTED + reason. Tin không gắn phòng nên không bị chặn bởi trạng thái phòng.",
             "body": {
@@ -8395,6 +9960,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/users?role=TENANT&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ],
               "query": [
                 {
                   "key": "role",
@@ -8444,7 +10018,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/users/{{tenantId}}/status"
+              "raw": "{{baseUrl}}/api/v1/admin/users/{{tenantId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "{{tenantId}}",
+                "status"
+              ]
             },
             "description": "Khoá/mở khoá tài khoản. isActive bắt buộc boolean. Đang để true để không tự khoá tenant dùng cho các request khác.",
             "body": {
@@ -8494,6 +10079,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/kyc?status=APPROVED&role=TENANT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kyc"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -8546,7 +10140,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/kyc/{{kycId}}"
+              "raw": "{{baseUrl}}/api/v1/admin/kyc/{{kycId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "kyc",
+                "{{kycId}}"
+              ]
             },
             "description": "Chi tiết hồ sơ KYC.",
             "auth": {
@@ -8587,6 +10191,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/audit-logs?page=1&limit=50&search=&userId=&startDate=&endDate=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "audit-logs"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -8652,7 +10265,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/content-filter"
+              "raw": "{{baseUrl}}/api/v1/admin/content-filter",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "content-filter"
+              ]
             },
             "description": "Từ khoá bị chặn trong nội dung. Test lưu keyword đầu tiên vào contentFilterId.",
             "auth": {
@@ -8695,7 +10317,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/content-filter"
+              "raw": "{{baseUrl}}/api/v1/admin/content-filter",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "content-filter"
+              ]
             },
             "description": "Thêm từ khoá chặn (chuẩn hoá lowercase). Test lưu contentFilterId.",
             "body": {
@@ -8747,7 +10378,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/content-filter/{{contentFilterId}}"
+              "raw": "{{baseUrl}}/api/v1/admin/content-filter/{{contentFilterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "content-filter",
+                "{{contentFilterId}}"
+              ]
             },
             "description": "Xoá từ khoá chặn.",
             "auth": {
@@ -8787,7 +10428,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/amenities"
+              "raw": "{{baseUrl}}/api/v1/admin/amenities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "amenities"
+              ]
             },
             "description": "Danh mục tiện ích. Test lưu amenity đầu tiên vào amenityId.",
             "auth": {
@@ -8830,7 +10480,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/amenities"
+              "raw": "{{baseUrl}}/api/v1/admin/amenities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "amenities"
+              ]
             },
             "description": "Tạo tiện ích mới. iconUrl tuỳ chọn. Test lưu amenityId.",
             "body": {
@@ -8882,7 +10541,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/amenities/{{amenityId}}"
+              "raw": "{{baseUrl}}/api/v1/admin/amenities/{{amenityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "amenities",
+                "{{amenityId}}"
+              ]
             },
             "description": "Xoá tiện ích (destructive). Chỉ xoá tiện ích không còn được tham chiếu.",
             "auth": {
@@ -8922,7 +10591,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/room-types"
+              "raw": "{{baseUrl}}/api/v1/admin/room-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "room-types"
+              ]
             },
             "description": "Danh mục loại phòng. Test lưu roomType đầu tiên vào roomTypeId.",
             "auth": {
@@ -8965,7 +10643,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/room-types"
+              "raw": "{{baseUrl}}/api/v1/admin/room-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "room-types"
+              ]
             },
             "description": "Tạo loại phòng. Hiện không có API xoá loại phòng. Test lưu roomTypeId.",
             "body": {
@@ -9017,7 +10704,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions"
+              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "lifestyle-questions"
+              ]
             },
             "description": "Toàn bộ câu hỏi lifestyle kèm lựa chọn. Test lưu câu hỏi đầu tiên vào matchingQuestionId (option chưa có).",
             "auth": {
@@ -9060,7 +10756,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions"
+              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "lifestyle-questions"
+              ]
             },
             "description": "Tạo câu hỏi + 2-10 lựa chọn. Test tự lưu matchingQuestionId và matchingOptionId (option đầu tiên).",
             "body": {
@@ -9114,7 +10819,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions/{{matchingQuestionId}}"
+              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions/{{matchingQuestionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "lifestyle-questions",
+                "{{matchingQuestionId}}"
+              ]
             },
             "description": "Cập nhật một phần câu hỏi. Nếu gửi options thì phải gửi đủ 2-10 lựa chọn.",
             "body": {
@@ -9163,7 +10878,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions/{{matchingQuestionId}}"
+              "raw": "{{baseUrl}}/api/v1/admin/lifestyle-questions/{{matchingQuestionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "lifestyle-questions",
+                "{{matchingQuestionId}}"
+              ]
             },
             "description": "Xoá câu hỏi (destructive). Sau khi chạy, matchingQuestionId không còn dùng cho Submit answers.",
             "auth": {
@@ -9204,6 +10929,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/blacklist?type=EMAIL&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "blacklist"
+              ],
               "query": [
                 {
                   "key": "type",
@@ -9256,7 +10990,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/blacklist"
+              "raw": "{{baseUrl}}/api/v1/admin/blacklist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "blacklist"
+              ]
             },
             "description": "Thêm email/số điện thoại vào danh sách đen. type PHONE | EMAIL, value không tồn tại trong bảng blacklist. Test lưu blacklistId.",
             "body": {
@@ -9308,7 +11051,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/blacklist/{{blacklistId}}"
+              "raw": "{{baseUrl}}/api/v1/admin/blacklist/{{blacklistId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "blacklist",
+                "{{blacklistId}}"
+              ]
             },
             "description": "Xoá khỏi danh sách đen.",
             "auth": {
@@ -9355,7 +11108,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/statistics/admin"
+              "raw": "{{baseUrl}}/api/v1/statistics/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "admin"
+              ]
             },
             "description": "Số liệu toàn hệ thống cho admin.",
             "auth": {
@@ -9395,7 +11157,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/statistics/landlord"
+              "raw": "{{baseUrl}}/api/v1/statistics/landlord",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "statistics",
+                "landlord"
+              ]
             },
             "description": "Số liệu theo phạm vi chủ trọ/nhân viên.",
             "auth": {
@@ -9443,6 +11214,16 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/maintenance-images/issue/{{maintenanceImageId}}?token={{attachmentToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-images",
+                "issue",
+                "{{maintenanceImageId}}"
+              ],
               "query": [
                 {
                   "key": "token",
@@ -9471,6 +11252,16 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/maintenance-images/task/{{maintenanceTaskImageId}}?token={{attachmentToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maintenance-images",
+                "task",
+                "{{maintenanceTaskImageId}}"
+              ],
               "query": [
                 {
                   "key": "token",
@@ -9499,6 +11290,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/chat-attachments/{{chatAttachmentId}}?token={{attachmentToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "chat-attachments",
+                "{{chatAttachmentId}}"
+              ],
               "query": [
                 {
                   "key": "token",
@@ -9527,6 +11327,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/report-attachments/{{reportAttachmentId}}?token={{attachmentToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "report-attachments",
+                "{{reportAttachmentId}}"
+              ],
               "query": [
                 {
                   "key": "token",
@@ -9555,6 +11364,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/contract-termination-attachments/{{terminationAttachmentId}}?token={{attachmentToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contract-termination-attachments",
+                "{{terminationAttachmentId}}"
+              ],
               "query": [
                 {
                   "key": "token",
@@ -9589,7 +11407,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/force-terminate"
+              "raw": "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/force-terminate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contracts",
+                "termination-requests",
+                "{{terminationRequestId}}",
+                "force-terminate"
+              ]
             },
             "description": "Cưỡng chế chấm dứt hợp đồng chính; reviewNote tối thiểu 5 ký tự. Đặt cuối collection để không phá các luồng hoá đơn/sự cố/review phía trước. banTarget NONE để không khoá tài khoản seed.",
             "body": {
@@ -9638,7 +11467,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}"
+              "raw": "{{baseUrl}}/api/v1/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "posts",
+                "{{postId}}"
+              ]
             },
             "description": "Xoá tin phòng chính. Service cho phép chủ bài hoặc ADMIN; ảnh liên quan bị xoá theo.",
             "auth": {
@@ -9678,7 +11516,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/posts/{{roommatePostId}}"
+              "raw": "{{baseUrl}}/api/v1/admin/posts/{{roommatePostId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "posts",
+                "{{roommatePostId}}"
+              ]
             },
             "description": "Admin xoá tin ở ghép. Dùng roommatePostId để kiểm tra nhánh quyền ADMIN.",
             "auth": {
@@ -9718,7 +11566,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rental-requests/{{rentalRequestId}}/status"
+              "raw": "{{baseUrl}}/api/v1/rental-requests/{{rentalRequestId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rental-requests",
+                "{{rentalRequestId}}",
+                "status"
+              ]
             },
             "description": "Huỷ yêu cầu thuê đã APPROVED ở folder 07 để phòng dự phòng về AVAILABLE trước khi xoá. Chủ trọ được phép APPROVED → CANCELLED; service tự đưa phòng từ RENTED về AVAILABLE.",
             "body": {
@@ -9767,7 +11625,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/rooms/{{spareRoomId}}"
+              "raw": "{{baseUrl}}/api/v1/rooms/{{spareRoomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "rooms",
+                "{{spareRoomId}}"
+              ]
             },
             "description": "Xoá phòng dự phòng. Phòng này không có hợp đồng/hoá đơn và yêu cầu thuê đã CANCELLED nên xoá được; phòng chính có lịch sử hợp đồng sẽ bị từ chối (đúng nghiệp vụ).",
             "auth": {
@@ -9807,7 +11674,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/change-password"
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-password"
+              ]
             },
             "description": "Đổi mật khẩu tenant sang tenantNewPassword. Service tăng authVersion nên tenantToken cũ bị vô hiệu ngay; request kế tiếp login lại bằng mật khẩu mới.",
             "body": {
@@ -9856,7 +11732,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/login"
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             },
             "description": "Lấy token mới sau khi đổi mật khẩu; tự lưu tenantToken/tenantRefreshToken/tenantId.",
             "body": {
@@ -9902,7 +11787,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/change-password"
+              "raw": "{{baseUrl}}/api/v1/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-password"
+              ]
             },
             "description": "Đổi mật khẩu về defaultPassword để lần chạy sau vẫn đăng nhập được. Token hiện tại bị vô hiệu sau request này; không còn request nào phía sau.",
             "body": {

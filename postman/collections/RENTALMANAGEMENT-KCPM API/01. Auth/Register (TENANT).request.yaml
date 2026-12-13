@@ -1,0 +1,26 @@
+$kind: http-request
+description: Đăng ký tài khoản mới. Email phải chưa tồn tại; server gửi OTP xác minh email. Test lưu lại email vừa đăng ký vào biến registeredEmail.
+url: "{{baseUrl}}/api/v1/auth/register"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "postman.tenant.{{$timestamp}}@rental.local",
+      "password": "TestPassword123!",
+      "fullName": "Postman Tenant",
+      "phone": "0912345678",
+      "role": "TENANT"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      var payload = JSON.parse(pm.request.body.raw);
+      pm.environment.set('registeredEmail', payload.email);
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 1000

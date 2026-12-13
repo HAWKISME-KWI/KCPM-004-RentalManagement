@@ -1,0 +1,11 @@
+$kind: http-request
+description: Tải tệp đính kèm hội thoại cũ (API chat hiện chỉ gửi văn bản, attachment có thể còn từ dữ liệu trước).
+url: "{{baseUrl}}/api/v1/chat-attachments/{{chatAttachmentId}}?token={{attachmentToken}}"
+method: GET
+headers:
+  Accept: image/*
+queryParams:
+  token: "{{attachmentToken}}"
+auth:
+  type: noauth
+order: 3000

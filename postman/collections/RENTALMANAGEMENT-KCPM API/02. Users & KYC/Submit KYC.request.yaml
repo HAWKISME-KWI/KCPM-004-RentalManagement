@@ -1,0 +1,41 @@
+$kind: http-request
+description: Nộp KYC. Bắt buộc chọn cả frontId và backId trước khi gửi; server kiểm tra chữ ký tệp ảnh. Trả 200 (không phải 201) và lưu kycId.
+url: "{{baseUrl}}/api/v1/users/kyc"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: idNumber
+      value: "079200001234"
+      description: CCCD/CMND 9-20 ký tự
+    - type: text
+      key: permanentAddress
+      value: 123 Test Street, District 1, Ho Chi Minh City
+      description: Địa chỉ thường trú
+    - type: file
+      key: frontId
+      src:
+        - ""
+      description: Ảnh mặt trước CCCD (bắt buộc)
+    - type: file
+      key: backId
+      src:
+        - ""
+      description: Ảnh mặt sau CCCD (bắt buộc)
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.kyc && data.kyc.id) || (data.submission && data.submission.id);
+      if (id) { pm.environment.set('kycId', id); }
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 3000

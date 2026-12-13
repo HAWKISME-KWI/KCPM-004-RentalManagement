@@ -1,0 +1,32 @@
+$kind: http-request
+description: Cập nhật một phần tin đăng. Field nào bỏ trống sẽ giữ nguyên (multipart).
+url: "{{baseUrl}}/api/v1/posts/{{postId}}"
+method: PUT
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: Cho thuê phòng Postman (cập nhật)
+      description: Tiêu đề mới
+    - type: text
+      key: description
+      value: Mô tả đã cập nhật từ Postman collection, phòng vẫn còn trống.
+      description: Tối thiểu 10 ký tự
+    - type: text
+      key: price
+      value: "5200000"
+      description: Giá mới
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 9000

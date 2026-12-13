@@ -1,0 +1,3 @@
+$kind: collection
+description: "Lịch hẹn xem phòng: TENANT tạo, các bên đổi trạng thái. Chạy request Login TENANT trước để có token."
+order: 7000

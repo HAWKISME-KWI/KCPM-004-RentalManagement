@@ -1,0 +1,26 @@
+$kind: http-request
+description: Tài khoản TENANT thứ hai (tenant02). Dùng làm người nhận lời mời ở ghép và có token riêng. Tự lưu tenant02Token, tenant02RefreshToken, tenant02Id.
+url: "{{baseUrl}}/api/v1/auth/login"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{tenant02Email}}",
+      "password": "{{defaultPassword}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      if (data.token) { pm.environment.set('tenant02Token', data.token); }
+      if (data.refreshToken) { pm.environment.set('tenant02RefreshToken', data.refreshToken); }
+      if (data.user && data.user.id) { pm.environment.set('tenant02Id', data.user.id); }
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 5000

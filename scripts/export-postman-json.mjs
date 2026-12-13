@@ -289,9 +289,91 @@ function decodeQueryComponent(value) {
   }
 }
 
+function splitPath(pathPart) {
+  return String(pathPart || '')
+    .split('/')
+    .filter(Boolean);
+}
+
+function parseUrlBase(base) {
+  if (!base) {
+    return {};
+  }
+
+  const protocolMatch = /^([a-z][a-z0-9+.-]*):\/\//i.exec(base);
+  const protocol = protocolMatch ? protocolMatch[1].toLowerCase() : undefined;
+  let remainder = protocolMatch ? base.slice(protocolMatch[0].length) : base;
+
+  if (!protocol && remainder.startsWith('//')) {
+    remainder = remainder.slice(2);
+  }
+
+  const variableHost = /^(\{\{[^{}]+\}\})(\/.*)?$/.exec(remainder);
+
+  if (variableHost) {
+    return {
+      ...(protocol ? { protocol } : {}),
+      host: [variableHost[1]],
+      path: splitPath(variableHost[2] || ''),
+    };
+  }
+
+  if (!protocol && remainder.startsWith('/')) {
+    return { path: splitPath(remainder) };
+  }
+
+  const slashIndex = remainder.indexOf('/');
+  const authority =
+    slashIndex === -1 ? remainder : remainder.slice(0, slashIndex);
+  const pathPart = slashIndex === -1 ? '' : remainder.slice(slashIndex);
+
+  if (!authority) {
+    return pathPart ? { path: splitPath(pathPart) } : {};
+  }
+
+  let hostPart = authority;
+  let port;
+
+  if (authority.startsWith('[')) {
+    const closingBracket = authority.indexOf(']');
+
+    if (closingBracket !== -1) {
+      hostPart = authority.slice(0, closingBracket + 1);
+      const portPart = authority.slice(closingBracket + 1);
+
+      if (/^:\d+$/.test(portPart)) {
+        port = portPart.slice(1);
+      }
+    }
+  } else {
+    const portSeparator = authority.lastIndexOf(':');
+
+    if (
+      portSeparator !== -1 &&
+      /^\d+$/.test(authority.slice(portSeparator + 1))
+    ) {
+      hostPart = authority.slice(0, portSeparator);
+      port = authority.slice(portSeparator + 1);
+    }
+  }
+
+  return {
+    ...(protocol ? { protocol } : {}),
+    host: hostPart ? hostPart.split('.') : [],
+    ...(port ? { port } : {}),
+    path: splitPath(pathPart),
+  };
+}
+
 function toUrl(url, queryParams) {
   const rawUrl = typeof url === 'string' ? url : String(url?.raw || '');
-  const [base, existingQuery = ''] = rawUrl.split('?');
+  const hashIndex = rawUrl.indexOf('#');
+  const hash = hashIndex === -1 ? '' : rawUrl.slice(hashIndex);
+  const withoutHash = hashIndex === -1 ? rawUrl : rawUrl.slice(0, hashIndex);
+  const queryIndex = withoutHash.indexOf('?');
+  const base = queryIndex === -1 ? withoutHash : withoutHash.slice(0, queryIndex);
+  const existingQuery =
+    queryIndex === -1 ? '' : withoutHash.slice(queryIndex + 1);
   const params = existingQuery
     .split('&')
     .filter(Boolean)
@@ -322,7 +404,7 @@ function toUrl(url, queryParams) {
   }
 
   if (params.length === 0) {
-    return { raw: base };
+    return { raw: `${base}${hash}`, ...parseUrlBase(base) };
   }
 
   const queryString = params
@@ -335,7 +417,8 @@ function toUrl(url, queryParams) {
     .join('&');
 
   return {
-    raw: `${base}?${queryString}`,
+    raw: `${base}?${queryString}${hash}`,
+    ...parseUrlBase(base),
     query: params.map((param) => ({
       key: param.key,
       value: param.value,

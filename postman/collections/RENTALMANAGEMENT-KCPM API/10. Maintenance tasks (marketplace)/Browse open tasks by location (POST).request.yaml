@@ -1,0 +1,32 @@
+$kind: http-request
+description: Tìm việc gần vị trí thợ. sort=nearest/radiusKm bắt buộc có cặp latitude+longitude.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/browse"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "category": "PLUMBING",
+      "skill": "PLUMBING",
+      "urgency": "MEDIUM",
+      "search": "",
+      "latitude": 10.7769,
+      "longitude": 106.7009,
+      "radiusKm": 10,
+      "sort": "nearest",
+      "page": 1,
+      "limit": 20
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{staffToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 4000
