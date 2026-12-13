@@ -1,0 +1,17 @@
+$kind: http-request
+description: Chi tiết ticket; chỉ chủ ticket hoặc ADMIN được xem.
+url: "{{baseUrl}}/api/v1/support/{{supportTicketId}}"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 5000

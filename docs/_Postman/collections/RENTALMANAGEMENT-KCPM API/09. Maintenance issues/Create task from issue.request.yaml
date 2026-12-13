@@ -1,0 +1,68 @@
+$kind: http-request
+description: Chuyển sự cố thành công việc marketplace. Nơi làm việc lấy từ sự cố. Test lưu maintenanceTaskId.
+url: "{{baseUrl}}/api/v1/maintenance/{{maintenanceId}}/tasks"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: Sửa vòi nước bị rò rỉ
+      description: Tiêu đề 5-200 ký tự (bỏ trống lấy từ sự cố)
+    - type: text
+      key: description
+      value: Cần thợ đến kiểm tra và thay vòi nước bị rò rỉ tại phòng.
+      description: Tối thiểu 20 ký tự nếu gửi
+    - type: text
+      key: category
+      value: PLUMBING
+      description: Danh mục công việc
+    - type: text
+      key: skills
+      value: PLUMBING,ELECTRICAL
+      description: CSV hoặc JSON array
+    - type: text
+      key: budgetMin
+      value: "100000"
+      description: Ngân sách tối thiểu
+    - type: text
+      key: budgetMax
+      value: "500000"
+      description: Ngân sách tối đa
+    - type: text
+      key: urgency
+      value: MEDIUM
+      description: LOW | MEDIUM | HIGH
+    - type: text
+      key: preferredStartAt
+      value: "{{preferredStartAt}}"
+      description: ISO date, không ở quá khứ
+    - type: text
+      key: preferredEndAt
+      value: "{{preferredEndAt}}"
+      description: ISO date, sau start
+    - type: text
+      key: additionalInstructions
+      value: Liên hệ trước khi đến 30 phút.
+      description: Tối đa 2000 ký tự
+    - type: file
+      key: images
+      src:
+        - ""
+      description: Ảnh bổ sung (tuỳ chọn)
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('maintenanceTaskId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 8000

@@ -1,0 +1,172 @@
+[
+  {
+    "case_id": "USER-PROFILE-001",
+    "description": "TENANT xem hồ sơ cá nhân qua /auth/me, không trả field nhạy cảm",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/auth/me",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.email": "tenant.test@rental.local",
+        "data.role": "TENANT"
+      },
+      "json_absent": ["data.passwordHash", "data.authVersion", "data.passwordProvenVia"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "tenant_id": "data.id"
+    }
+  },
+  {
+    "case_id": "USER-PROFILE-002",
+    "description": "Cập nhật nghề nghiệp + bio hợp lệ trả 200 và trả profile mới",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "PUT",
+      "endpoint": "/api/v1/users/profile",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "occupation": "Nhân viên văn phòng",
+        "bio": "Tìm phòng gần trung tâm, giờ giấc tự do"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "message": "Cập nhật hồ sơ thành công",
+        "data.email": "tenant.test@rental.local",
+        "data.profile.occupation": "Nhân viên văn phòng"
+      },
+      "json_absent": ["data.passwordHash"],
+      "validation_errors": [],
+      "database_change": "profile_updated"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-PROFILE-003",
+    "description": "fullName 1 ký tự vi phạm min(2) (400)",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "PUT",
+      "endpoint": "/api/v1/users/profile",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "fullName": "A"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["fullName"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-PROFILE-004",
+    "description": "bio vượt biên 201 ký tự vi phạm max(200) (400)",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "PUT",
+      "endpoint": "/api/v1/users/profile",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "bio": {
+          "generator": "repeat",
+          "character": "b",
+          "length": 201
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["bio"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-PROFILE-005",
+    "description": "Số điện thoại sai định dạng khi cập nhật hồ sơ (400)",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "PUT",
+      "endpoint": "/api/v1/users/profile",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "phone": "12345"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["phone"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-PROFILE-006",
+    "description": "Ngày sinh ở tương lai bị từ chối (400)",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "PUT",
+      "endpoint": "/api/v1/users/profile",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "dob": "2999-01-01"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["dob"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  }
+]

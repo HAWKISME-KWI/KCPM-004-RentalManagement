@@ -1,0 +1,57 @@
+$kind: http-request
+description: "Danh sách tin đã duyệt (public). Schema query là strict: không gửi tham số ngoài danh sách."
+url: "{{baseUrl}}/api/v1/posts?province=Ho Chi Minh City&sortBy=newest&page=1&limit=10"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: keyword
+    value: ""
+    disabled: true
+  - key: minPrice
+    value: ""
+    disabled: true
+  - key: maxPrice
+    value: ""
+    disabled: true
+  - key: minArea
+    value: ""
+    disabled: true
+  - key: maxArea
+    value: ""
+    disabled: true
+  - key: province
+    value: Ho Chi Minh City
+  - key: district
+    value: ""
+    disabled: true
+  - key: ward
+    value: ""
+    disabled: true
+  - key: amenityIds
+    value: ""
+    disabled: true
+    description: CSV id tiện ích
+  - key: quickFilters
+    value: ""
+    disabled: true
+    description: near-university,mezzanine,pet-friendly,free-time,furnished
+  - key: roomTypeId
+    value: ""
+    disabled: true
+  - key: sortBy
+    value: newest
+    description: newest | price_asc | price_desc
+  - key: page
+    value: "1"
+  - key: limit
+    value: "10"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 1000

@@ -1,0 +1,53 @@
+$kind: collection
+description: |-
+  Bộ sưu tập đầy đủ cho backend Express/TypeScript của RENTALMANAGEMENT-KCPM (Postman Collection Format v3.0).
+
+  CÁCH DÙNG NHANH:
+
+  1. Chọn environment "RENTALMANAGEMENT-LOCAL" và kiểm tra baseUrl (mặc định [http://localhost:3000](http://localhost:3000)).
+      
+  2. Chạy lần lượt 5 request Login trong folder "01. Auth" (admin, landlord, tenant, tenant02, staff) để tự điền token và userId.
+      
+  3. Chạy các folder theo số thứ tự. Các request tạo mới tự lưu id vào environment cho request sau.
+      
+  4. Endpoint multipart cần chọn tệp thật trong tab Body trước khi Send (KYC, ảnh tin đăng, sự cố, nghiệm thu, báo cáo, chấm dứt hợp đồng).
+      
+
+  LƯU Ý:
+
+  - Nhiều endpoint tạo dữ liệu (hợp đồng, hoá đơn, chấm dứt, xoá...) là destructive; chạy trên database local/test.
+      
+  - Các request ADMIN duyệt KYC/blacklist/lifestyle question cần id thật do request list phía trước lưu vào environment.
+      
+  - Ảnh bảo vệ dùng token HMAC trong query (?token=...), không dùng Bearer; token do server sinh trong response chi tiết và hết hạn sau 10 phút.
+      
+  - Số điện/nước và hoá đơn dùng kỳ THÁNG HIỆN TẠI; pre-request của từng request dựng lại body số nguyên từ billingMonth/billingYear. Nếu database đã có chỉ số/hoá đơn kỳ này, xoá dữ liệu cũ hoặc sửa tháng trong pre-request.
+      
+  - Seed không tạo câu hỏi lifestyle: folder 14 tự tạo 1 câu hỏi mồi (adminToken) trước khi gửi câu trả lời.
+      
+  - POST /staff chỉ nhận tài khoản role TENANT (không nhận LANDLORD/STAFF): folder 12 mời tenant03 qua biến `tenant03Email` (tenant03.test@rental.local, seed dev/test tạo sẵn).
+      
+  - Folder 25 huỷ yêu cầu thuê đã APPROVED trước khi xoá phòng dự phòng, vì service chỉ cho xoá phòng không RENTED và không còn yêu cầu thuê đang chờ.
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // Tinh lai cac moc thoi gian moi lan chay de tranh du lieu qua khu.
+      const pad = (n) => String(n).padStart(2, '0');
+      const fmtDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      const fmtDateTime = (d) => fmtDate(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00';
+      const addDays = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d; };
+      const addMonths = (months) => { const d = new Date(); d.setMonth(d.getMonth() + months); return d; };
+      const atTime = (d, hours, minutes) => { d.setHours(hours, minutes, 0, 0); return d; };
+      pm.environment.set('contractStartDate', fmtDate(new Date()));
+      pm.environment.set('contractEndDate', fmtDate(addMonths(12)));
+      pm.environment.set('renewalEndDate', fmtDate(addMonths(18)));
+      pm.environment.set('moveInDate', fmtDate(addDays(30)));
+      pm.environment.set('terminationEffectiveDate', fmtDate(addDays(30)));
+      pm.environment.set('appointmentTime', fmtDateTime(atTime(addDays(2), 10, 0)));
+      pm.environment.set('preferredStartAt', fmtDateTime(atTime(addDays(2), 9, 0)));
+      pm.environment.set('preferredEndAt', fmtDateTime(atTime(addDays(2), 17, 0)));
+      pm.environment.set('postExpiredAt', fmtDateTime(atTime(addDays(30), 23, 59)));
+      const billingPeriod = new Date();
+      pm.environment.set('billingMonth', String(billingPeriod.getMonth() + 1));
+      pm.environment.set('billingYear', String(billingPeriod.getFullYear()));
+    language: text/javascript

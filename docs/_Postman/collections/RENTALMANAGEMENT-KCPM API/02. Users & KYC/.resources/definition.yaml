@@ -1,0 +1,3 @@
+$kind: collection
+description: Hồ sơ cá nhân (multipart avatar), KYC và trang cá nhân công khai. Mọi role TENANT/LANDLORD/STAFF/ADMIN đều dùng được. Folder này nộp + duyệt KYC cho tenant và staff ngay đầu quy trình vì hợp đồng, tin ở ghép và ứng tuyển việc đều yêu cầu KYC APPROVED.
+order: 3000

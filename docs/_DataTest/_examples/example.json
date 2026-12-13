@@ -1,0 +1,65 @@
+[
+  {
+    "case_id": "EXAMPLE-FORMAT-001",
+    "description": "MẪU ĐỊNH DẠNG: tìm theo bản đồ với bán kính đúng biên trên 1000 km (hợp lệ)",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "lat": 10.7769,
+        "lng": 106.7009,
+        "radius": 1000,
+        "keyword": {
+          "generator": "repeat",
+          "character": "a",
+          "length": 255
+        }
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "meta.page": 1
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "EXAMPLE-FORMAT-002",
+    "description": "MẪU ĐỊNH DẠNG: bán kính vượt biên 1000.1 km vi phạm max(1000) (400, field radius)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "lat": 10.7769,
+        "lng": 106.7009,
+        "radius": 1000.1
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["radius"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  }
+]

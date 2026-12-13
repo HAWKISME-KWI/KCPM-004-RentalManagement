@@ -1,0 +1,29 @@
+$kind: http-request
+description: Nộp nghiệm thu lần 1 để test nhánh chủ trọ từ chối. Server yêu cầu tối thiểu một ảnh; chọn ảnh thật trước khi gửi.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: note
+      value: Đã thay vòi nước mới và kiểm tra không còn rò rỉ.
+      description: Ghi chú nghiệm thu
+    - type: file
+      key: images
+      src:
+        - ""
+      description: BẮT BUỘC ít nhất 1 ảnh nghiệm thu (tối đa 5)
+auth:
+  type: bearer
+  credentials:
+    token: "{{staffToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 24000

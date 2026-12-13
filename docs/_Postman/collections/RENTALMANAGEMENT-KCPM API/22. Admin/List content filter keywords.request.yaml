@@ -1,0 +1,20 @@
+$kind: http-request
+description: Từ khoá bị chặn trong nội dung. Test lưu keyword đầu tiên vào contentFilterId.
+url: "{{baseUrl}}/api/v1/admin/content-filter"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var list = Array.isArray(data) ? data : (data.items || data.contracts || data.invoices || data.tickets || data.requests || data.conversations || []);
+      if (list.length && list[0] && list[0].id) { pm.environment.set('contentFilterId', list[0].id); }
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 8000

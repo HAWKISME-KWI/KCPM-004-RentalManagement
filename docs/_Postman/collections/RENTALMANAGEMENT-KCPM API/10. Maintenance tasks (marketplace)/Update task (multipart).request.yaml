@@ -1,0 +1,36 @@
+$kind: http-request
+description: Service chỉ cho sửa khi task còn OPEN, nên request này phải chạy TRƯỚC khi accept application. Không gửi latitude/longitude lẻ; phải gửi/xoá cả cặp.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: Sửa vòi nước bị rò rỉ (cập nhật)
+      description: Tiêu đề mới
+    - type: text
+      key: description
+      value: Cập nhật mô tả công việc từ Postman, cần thợ có kinh nghiệm.
+      description: Tối thiểu 20 ký tự
+    - type: text
+      key: budgetMin
+      value: "150000"
+      description: Ngân sách tối thiểu
+    - type: text
+      key: budgetMax
+      value: "600000"
+      description: Ngân sách tối đa
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 15000

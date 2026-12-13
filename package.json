@@ -1,10 +1,36 @@
 {
+  "name": "rentalmanagement-kcpm",
+  "private": true,
+  "scripts": {
+    "test:e2e": "codeceptjs run --steps",
+    "test:e2e:smoke": "codeceptjs run --steps --grep @smoke",
+    "test:e2e:auth": "codeceptjs run --steps --grep @auth",
+    "test:client": "npm --prefix client test",
+    "test:server": "npm --prefix server test",
+    "coverage:client": "npm --prefix client run test:coverage",
+    "coverage:server": "npm --prefix server run test:coverage",
+    "coverage": "npm run coverage:server && npm run coverage:client",
+    "excel:generate": "node scripts/generate-testcase-excel.mjs",
+    "sonar": "node scripts/sonar-scan.mjs",
+    "check": "npm run coverage && npm run sonar",
+    "test:scripts": "node --test scripts/generate-testcase-excel.test.mjs scripts/export-postman-json.test.mjs",
+    "postman:export": "node scripts/export-postman-json.mjs"
+  },
   "dependencies": {
     "express-rate-limit": "^8.7.1",
     "multer": "^2.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/multer": "^2.3.0"
-  }
+    "@sonar/scan": "^5.1.0",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "codeceptjs": "^4.2.10",
+    "exceljs": "^4.4.0",
+    "js-yaml": "^5.6.0",
+    "playwright": "^1.66.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "type": "module"
 }

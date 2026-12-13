@@ -1,0 +1,29 @@
+$kind: http-request
+description: Tạo đánh giá rating 1-5. targetType POST | USER | ROOM | TASK; targetId phải tồn tại. Test lưu reviewId.
+url: "{{baseUrl}}/api/v1/reviews"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "targetType": "POST",
+      "targetId": "{{postId}}",
+      "rating": 5,
+      "comment": "Phòng đúng mô tả, chủ trọ thân thiện, đáng thuê."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('reviewId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 4000

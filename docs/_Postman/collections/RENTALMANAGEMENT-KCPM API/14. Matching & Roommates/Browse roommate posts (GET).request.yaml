@@ -1,0 +1,45 @@
+$kind: http-request
+description: "Tìm tin ở ghép không kèm giới tính. Schema strict: gender chỉ gửi qua POST body."
+url: "{{baseUrl}}/api/v1/matching/posts?province=Ho Chi Minh City&hasRoom=true&smokingAllowed=false&petAllowed=true&minCleanliness=3&sortBy=best_match&limit=60"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: keyword
+    value: ""
+    disabled: true
+  - key: province
+    value: Ho Chi Minh City
+  - key: district
+    value: ""
+    disabled: true
+  - key: minPrice
+    value: ""
+    disabled: true
+  - key: maxPrice
+    value: ""
+    disabled: true
+  - key: hasRoom
+    value: "true"
+  - key: smokingAllowed
+    value: "false"
+  - key: petAllowed
+    value: "true"
+  - key: minCleanliness
+    value: "3"
+  - key: sortBy
+    value: best_match
+    description: best_match | newest | price_asc | price_desc
+  - key: limit
+    value: "60"
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 2000

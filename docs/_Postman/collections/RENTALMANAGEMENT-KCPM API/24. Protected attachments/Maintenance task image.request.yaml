@@ -1,0 +1,13 @@
+$kind: http-request
+description: Trả bytes ảnh công việc/nghiệm thu.
+url: "{{baseUrl}}/api/v1/maintenance-images/task/{{maintenanceTaskImageId}}?token={{attachmentToken}}"
+method: GET
+headers:
+  Accept: image/*
+queryParams:
+  - key: token
+    value: "{{attachmentToken}}"
+    description: Token HMAC do server cấp
+auth:
+  type: noauth
+order: 2000

@@ -1,0 +1,29 @@
+$kind: http-request
+description: Nộp lại nghiệm thu sau khi bị từ chối; chọn ảnh thật lần nữa.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: note
+      value: Đã khắc phục điểm rò rỉ và chụp lại ảnh nghiệm thu lần hai.
+      description: Ghi chú nghiệm thu
+    - type: file
+      key: images
+      src:
+        - ""
+      description: BẮT BUỘC ít nhất 1 ảnh nghiệm thu (tối đa 5)
+auth:
+  type: bearer
+  credentials:
+    token: "{{staffToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 26000

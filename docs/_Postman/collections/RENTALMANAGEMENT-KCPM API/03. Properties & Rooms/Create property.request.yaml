@@ -1,0 +1,34 @@
+$kind: http-request
+description: Tạo nhà trọ mới. Test lưu id vào propertyId.
+url: "{{baseUrl}}/api/v1/properties"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Postman Test Property",
+      "address": "123 Test Street, Ben Nghe, District 1",
+      "province": "Ho Chi Minh City",
+      "district": "District 1",
+      "ward": "Ben Nghe",
+      "description": "Nhà trọ tạo bởi Postman collection.",
+      "rules": "Không hút thuốc trong phòng. Giữ yên tĩnh sau 23h.",
+      "latitude": 10.7769,
+      "longitude": 106.7009
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('propertyId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 1000

@@ -106,3 +106,12 @@ PROJECT.md
 TEST_INFRA.md
 TEST_READY.md
 ORIGINAL_REQUEST.md
+.env
+.env.*
+!.env.example
+!.env.sonar.example
+
+# Test, coverage & scanner artifacts
+coverage/
+tests/output/
+.scannerwork/

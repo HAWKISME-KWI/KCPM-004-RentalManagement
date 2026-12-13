@@ -1,0 +1,3 @@
+$kind: collection
+description: Đánh giá tin/phòng/user/công việc và xem đánh giá công khai. POST cần đăng nhập; GET theo target công khai. Sau khi tạo, test lưu reviewId.
+order: 19000

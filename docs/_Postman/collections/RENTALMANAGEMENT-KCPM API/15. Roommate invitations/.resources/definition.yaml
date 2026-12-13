@@ -1,0 +1,3 @@
+$kind: collection
+description: Lời mời ở ghép. Service đọc field `recipientId` (không phải recipientUserId) và người gửi phải có KYC APPROVED. Request dùng tenant02Id làm người nhận, tham chiếu phòng đang có hợp đồng ACTIVE của tenant gửi (roomId); khi chấp nhận, service kiểm tra sức chứa phòng và tạo khai báo số người PENDING.
+order: 16000
