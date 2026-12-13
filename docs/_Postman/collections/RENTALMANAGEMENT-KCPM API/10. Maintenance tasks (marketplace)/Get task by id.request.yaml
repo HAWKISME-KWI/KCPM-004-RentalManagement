@@ -1,0 +1,17 @@
+$kind: http-request
+description: Chi tiết công việc khi còn OPEN. Service chỉ cho STAFF xem task OPEN hoặc task mình có đơn/được giao.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{staffToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 7000

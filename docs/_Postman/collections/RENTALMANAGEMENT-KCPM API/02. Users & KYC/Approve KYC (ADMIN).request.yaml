@@ -1,0 +1,24 @@
+$kind: http-request
+description: "Duyệt ngay hồ sơ KYC của tenant vì các luồng sau đều bắt buộc KYC APPROVED: tạo hợp đồng, đăng FIND_ROOMMATE, gửi lời mời ở ghép. Chỉ hồ sơ PENDING mới đổi được."
+url: "{{baseUrl}}/api/v1/admin/kyc/{{kycId}}/status"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "APPROVED",
+      "rejectionReason": ""
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 4000

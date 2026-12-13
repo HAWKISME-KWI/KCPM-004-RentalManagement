@@ -1,0 +1,32 @@
+$kind: http-request
+description: Danh sách thợ không kèm toạ độ. Schema strict, không gửi sort=nearest/geo.
+url: "{{baseUrl}}/api/v1/staff-marketplace?category=PLUMBING&isAvailable=true&sort=newest&page=1&limit=20"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: category
+    value: PLUMBING
+  - key: isAvailable
+    value: "true"
+  - key: search
+    value: ""
+    disabled: true
+  - key: sort
+    value: newest
+    description: GET chỉ hỗ trợ newest
+  - key: page
+    value: "1"
+  - key: limit
+    value: "20"
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 3000

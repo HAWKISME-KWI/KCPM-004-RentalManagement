@@ -1,0 +1,22 @@
+$kind: http-request
+description: Xem trước tiền phòng + điện + nước + phí. otherFee tuỳ chọn.
+url: "{{baseUrl}}/api/v1/invoices/preview?roomId={{roomId}}&month={{billingMonth}}&year={{billingYear}}&otherFee=0"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  roomId: "{{roomId}}"
+  month: "{{billingMonth}}"
+  year: "{{billingYear}}"
+  otherFee: "0"
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 5000

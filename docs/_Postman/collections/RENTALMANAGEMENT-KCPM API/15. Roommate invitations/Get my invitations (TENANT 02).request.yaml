@@ -1,0 +1,24 @@
+$kind: http-request
+description: tenant02 xem lời mời nhận được. Test lưu lời mời đầu tiên vào roommateInvitationId.
+url: "{{baseUrl}}/api/v1/roommate-invitations/my?type=received"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: type
+    value: received
+    description: received | sent
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenant02Token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var list = Array.isArray(data) ? data : (data.items || data.contracts || data.invoices || data.tickets || data.requests || data.conversations || []);
+      if (list.length && list[0] && list[0].id) { pm.environment.set('roommateInvitationId', list[0].id); }
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 2000

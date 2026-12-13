@@ -1,0 +1,12 @@
+workspace:
+  id: ec78bc01-9049-4746-aadf-5add1af03760
+
+localResources:
+  collections:
+    - ../docs/_Postman/collections/RENTALMANAGEMENT-KCPM API
+  environments:
+    - ../docs/_Postman/environments/RENTALMANAGEMENT-LOCAL.environment.yaml
+
+cloudResources:
+  collections:
+    ../docs/_Postman/collections/RENTALMANAGEMENT-KCPM API: 53c150eb-a575-449b-ab8e-f53536ebbdea

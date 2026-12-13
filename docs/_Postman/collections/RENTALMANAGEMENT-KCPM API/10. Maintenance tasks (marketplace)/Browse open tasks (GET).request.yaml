@@ -1,0 +1,36 @@
+$kind: http-request
+description: "Danh sách việc đang mở, không kèm toạ độ. Schema strict: không thêm latitude/longitude/radiusKm."
+url: "{{baseUrl}}/api/v1/maintenance-tasks?category=PLUMBING&skill=PLUMBING&urgency=MEDIUM&sort=newest&page=1&limit=20"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: category
+    value: PLUMBING
+    description: Danh mục công việc
+  - key: skill
+    value: PLUMBING
+    description: Kỹ năng yêu cầu
+  - key: urgency
+    value: MEDIUM
+  - key: search
+    value: ""
+    disabled: true
+  - key: sort
+    value: newest
+    description: newest | urgency
+  - key: page
+    value: "1"
+  - key: limit
+    value: "20"
+auth:
+  type: bearer
+  credentials:
+    token: "{{staffToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 3000

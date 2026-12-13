@@ -1,0 +1,16 @@
+$kind: http-request
+description: "Handshake Engine.IO. Socket.IO dùng chung HTTP server, path mặc định /socket.io. Token Socket.IO nằm trong handshake.auth.token (client: socket.io-client), không phải header HTTP."
+url: "{{baseUrl}}/socket.io?EIO=4&transport=polling"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: EIO
+    value: "4"
+    description: Engine.IO version
+  - key: transport
+    value: polling
+    description: polling hoặc websocket
+auth:
+  type: noauth
+order: 3000

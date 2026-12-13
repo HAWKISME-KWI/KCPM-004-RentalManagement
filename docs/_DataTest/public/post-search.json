@@ -1,0 +1,297 @@
+[
+  {
+    "case_id": "PUBLIC-POST-001",
+    "description": "Khách xem danh sách tin đã duyệt, chỉ trả post APPROVED còn hạn",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "message": "Lấy danh sách bài đăng thành công"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-002",
+    "description": "Lọc danh sách tin theo postType=RENT_OUT trả 200",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts",
+      "headers": {},
+      "path": {},
+      "query": { "postType": "RENT_OUT" },
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-003",
+    "description": "Tìm kiếm có phân trang mặc định page=1, limit=10 và meta trả kèm",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/search",
+      "headers": {},
+      "path": {},
+      "query": {
+        "keyword": "Test",
+        "page": 1,
+        "limit": 10,
+        "sortBy": "newest"
+      },
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "meta.page": 1,
+        "meta.limit": 10
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-004",
+    "description": "Tìm theo bản đồ qua POST body với toạ độ + bán kính hợp lệ trả 200",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "lat": 10.7769,
+        "lng": 106.7009,
+        "radius": 5,
+        "page": 1,
+        "limit": 10
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "meta.page": 1,
+        "meta.limit": 10
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-005",
+    "description": "POST /posts/search chỉ gửi lat mà thiếu lng bị từ chối (400, field lat)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "lat": 10.7769
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["lat"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-006",
+    "description": "Bán kính tìm kiếm bằng 0 vi phạm positive() (400, field radius)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "lat": 10.7769,
+        "lng": 106.7009,
+        "radius": 0
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["radius"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+
+  {
+    "case_id": "PUBLIC-POST-007",
+    "description": "page=0 vi phạm min(1) của schema tìm kiếm GET (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/search",
+      "headers": {},
+      "path": {},
+      "query": { "page": 0 },
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["page"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-008",
+    "description": "limit=101 vượt biên trên max(100) của schema tìm kiếm GET (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/search",
+      "headers": {},
+      "path": {},
+      "query": { "limit": 101 },
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["limit"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-009",
+    "description": "roomTypeId không phải UUID bị từ chối (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/search",
+      "headers": {},
+      "path": {},
+      "query": { "roomTypeId": "khong-phai-uuid" },
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["roomTypeId"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-010",
+    "description": "Xem chi tiết tin seed theo id (không cần đăng nhập)",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/:id",
+      "headers": {},
+      "path": { "id": "@post.id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.title": "Test Rental Post",
+        "data.status": "APPROVED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-011",
+    "description": "Xem chi tiết với id không tồn tại trả 404",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/:id",
+      "headers": {},
+      "path": { "id": "00000000-0000-0000-0000-000000000000" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Bài đăng không tồn tại"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  }
+]

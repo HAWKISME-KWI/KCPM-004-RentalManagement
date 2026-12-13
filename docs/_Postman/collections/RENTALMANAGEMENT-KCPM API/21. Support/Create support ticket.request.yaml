@@ -1,0 +1,30 @@
+$kind: http-request
+description: Người dùng đăng nhập gửi ticket. category 2-40, subject 3-200, description ≥ 10; priority LOW | MEDIUM | HIGH. Test lưu supportTicketId.
+url: "{{baseUrl}}/api/v1/support"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomId": "{{roomId}}",
+      "category": "Hóa đơn",
+      "subject": "Thắc mắc về hoá đơn tháng này",
+      "description": "Hoá đơn tháng này có phụ phí chưa rõ, nhờ ban quản trị giải thích giúp.",
+      "priority": "MEDIUM"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('supportTicketId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 2000

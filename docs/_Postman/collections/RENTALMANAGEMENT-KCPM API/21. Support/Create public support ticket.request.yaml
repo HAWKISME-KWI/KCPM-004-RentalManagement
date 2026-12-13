@@ -1,0 +1,29 @@
+$kind: http-request
+description: Guest gửi yêu cầu (không cần token). guestName/guestEmail/subject/description bắt buộc; guestEmail lấy từ biến môi trường. Test lưu supportTicketId.
+url: "{{baseUrl}}/api/v1/support/public"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "guestName": "Khách Postman",
+      "guestEmail": "{{guestEmail}}",
+      "guestPhone": "0901234567",
+      "category": "Tài khoản",
+      "subject": "Không đăng nhập được tài khoản",
+      "description": "Tôi đã xác minh email nhưng vẫn không đăng nhập được, nhờ hỗ trợ kiểm tra."
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('supportTicketId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 1000

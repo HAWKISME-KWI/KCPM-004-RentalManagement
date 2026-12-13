@@ -1,0 +1,24 @@
+$kind: http-request
+description: Toàn bộ ticket cho admin. Test lưu ticket đầu tiên vào supportTicketId.
+url: "{{baseUrl}}/api/v1/support/admin?status=OPEN"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: status
+    value: OPEN
+    description: OPEN | IN_PROGRESS | RESOLVED | CLOSED
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var list = Array.isArray(data) ? data : (data.items || data.contracts || data.invoices || data.tickets || data.requests || data.conversations || []);
+      if (list.length && list[0] && list[0].id) { pm.environment.set('supportTicketId', list[0].id); }
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 4000

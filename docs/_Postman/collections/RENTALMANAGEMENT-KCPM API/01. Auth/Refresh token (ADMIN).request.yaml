@@ -1,0 +1,23 @@
+$kind: http-request
+description: Đổi refresh token lấy access token mới. Test cập nhật adminToken + adminRefreshToken (token rotation).
+url: "{{baseUrl}}/api/v1/auth/refresh"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{adminRefreshToken}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      var data = (pm.response.json() || {}).data || {};
+      if (data.token) { pm.environment.set('adminToken', data.token); }
+      if (data.refreshToken) { pm.environment.set('adminRefreshToken', data.refreshToken); }
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 7000

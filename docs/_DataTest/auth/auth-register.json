@@ -1,0 +1,169 @@
+[
+  {
+    "case_id": "AUTH-REGISTER-001",
+    "description": "Đăng ký TENANT với fullName đúng biên trên 50 ký tự (hợp lệ), tài khoản tạo ở trạng thái chưa xác minh email",
+    "actor": "auth",
+    "preconditions": ["email_not_registered", "mail_provider_configured"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/register",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "bva50.tenant@rental.local",
+        "password": "Test123!",
+        "fullName": {
+          "generator": "repeat",
+          "character": "a",
+          "length": 50
+        },
+        "phone": "0912345678",
+        "role": "TENANT"
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "message": "Đăng ký tài khoản thành công",
+        "data.email": "bva50.tenant@rental.local",
+        "data.role": "TENANT"
+      },
+      "json_absent": ["data.passwordHash", "data.isEmailVerified"],
+      "validation_errors": [],
+      "database_change": "user_created_unverified"
+    },
+    "capture": {
+      "registered_tenant_id": "data.id"
+    }
+  },
+  {
+    "case_id": "AUTH-REGISTER-002",
+    "description": "fullName vượt biên 51 ký tự vi phạm max(50) (400)",
+    "actor": "auth",
+    "preconditions": ["email_not_registered"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/register",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "bva51.tenant@rental.local",
+        "password": "Test123!",
+        "fullName": {
+          "generator": "repeat",
+          "character": "a",
+          "length": 51
+        },
+        "phone": "0912345678",
+        "role": "TENANT"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["fullName"],
+      "database_change": "user_not_created"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-REGISTER-003",
+    "description": "Đăng ký bằng email đã xác minh của tài khoản seed trả 400 (không lộ chi tiết tài khoản)",
+    "actor": "auth",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/register",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "password": "Test123!",
+        "fullName": "Nguyen Van A",
+        "phone": "0912345678",
+        "role": "TENANT"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Email này đã được sử dụng"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "user_not_created"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-REGISTER-004",
+    "description": "Mật khẩu 5 ký tự vi phạm min(6) (400)",
+    "actor": "auth",
+    "preconditions": ["email_not_registered"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/register",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "short.pass@rental.local",
+        "password": "12345",
+        "fullName": "Nguyen Van B",
+        "phone": "0912345678",
+        "role": "TENANT"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["password"],
+      "database_change": "user_not_created"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-REGISTER-005",
+    "description": "Số điện thoại sai định dạng Việt Nam bị từ chối (400)",
+    "actor": "auth",
+    "preconditions": ["email_not_registered"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/register",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "bad.phone@rental.local",
+        "password": "Test123!",
+        "fullName": "Nguyen Van C",
+        "phone": "12345",
+        "role": "TENANT"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["phone"],
+      "database_change": "user_not_created"
+    },
+    "capture": {}
+  }
+]

@@ -1,0 +1,17 @@
+$kind: http-request
+description: Xác nhận hoá đơn đã thanh toán.
+url: "{{baseUrl}}/api/v1/invoices/{{invoiceId}}/pay"
+method: PATCH
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 7000

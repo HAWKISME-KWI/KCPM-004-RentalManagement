@@ -1,0 +1,30 @@
+$kind: http-request
+description: moveInDate phải sau hôm nay và trong 365 ngày; leaseTermMonths 1-120. Dùng phòng dự phòng để không trùng hợp đồng ở folder 05. Test lưu rentalRequestId.
+url: "{{baseUrl}}/api/v1/rental-requests"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomId": "{{spareRoomId}}",
+      "moveInDate": "{{moveInDate}}",
+      "leaseTermMonths": 12,
+      "occupantsCount": 2,
+      "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('rentalRequestId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 1000

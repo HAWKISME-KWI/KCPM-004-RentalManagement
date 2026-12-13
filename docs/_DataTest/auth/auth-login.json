@@ -1,0 +1,145 @@
+[
+  {
+    "case_id": "AUTH-LOGIN-001",
+    "description": "Đăng nhập thành công bằng tài khoản TENANT seed, trả token + refreshToken",
+    "actor": "auth",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/login",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "password": "TestPassword123!"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.user.email": "tenant.test@rental.local",
+        "data.user.role": "TENANT"
+      },
+      "json_absent": ["data.user.passwordHash", "data.user.authVersion"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "tenant_id": "data.user.id"
+    }
+  },
+  {
+    "case_id": "AUTH-LOGIN-002",
+    "description": "Sai mật khẩu trả 401 với thông báo chung, không tiết lộ email có tồn tại",
+    "actor": "auth",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/login",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "password": "WrongPassword123!"
+      }
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Email hoặc mật khẩu không đúng"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-LOGIN-003",
+    "description": "Email sai định dạng bị chặn ở tầng validate (400)",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/login",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test",
+        "password": "TestPassword123!"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["email"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-LOGIN-004",
+    "description": "Mật khẩu rỗng vi phạm min(1) của loginSchema (400)",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/login",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "password": ""
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["password"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-LOGIN-005",
+    "description": "Email không tồn tại trả cùng 401 như sai mật khẩu (chống dò tài khoản)",
+    "actor": "auth",
+    "preconditions": ["email_not_registered"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/login",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "khong.ton.tai@rental.local",
+        "password": "TestPassword123!"
+      }
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Email hoặc mật khẩu không đúng"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  }
+]

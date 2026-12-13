@@ -7,7 +7,9 @@ dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 process.env.NODE_ENV = 'test';
 
 const command = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-const result = spawnSync(command, ['vitest', 'run'], {
+// Cho phép truyền thêm cờ cho vitest, ví dụ: node scripts/run-tests.js --coverage
+const extraArgs = process.argv.slice(2);
+const result = spawnSync(command, ['vitest', 'run', ...extraArgs], {
   stdio: 'inherit',
   env: process.env,
   shell: true,

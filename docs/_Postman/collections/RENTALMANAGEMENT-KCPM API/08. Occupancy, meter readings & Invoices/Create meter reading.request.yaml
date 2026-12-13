@@ -1,0 +1,40 @@
+$kind: http-request
+description: month/year là số nguyên nên pre-request dựng lại body từ billingMonth/billingYear; không ghi đè kỳ đã có chỉ số. Chỉ số cuối >= đầu; bỏ start để server lấy từ kỳ trước. Test lưu meterReadingId.
+url: "{{baseUrl}}/api/v1/meter-readings"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomId": "{{roomId}}",
+      "month": 0,
+      "year": 0,
+      "electricityStart": 1000,
+      "electricityEnd": 1120,
+      "waterStart": 100,
+      "waterEnd": 115
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      var billingMonth = Number(pm.environment.get('billingMonth'));
+      var billingYear = Number(pm.environment.get('billingYear'));
+      var billingRoomId = pm.environment.get('roomId');
+      var payload = { roomId: billingRoomId, month: billingMonth, year: billingYear, electricityStart: 1000, electricityEnd: 1120, waterStart: 100, waterEnd: 115 };
+      pm.request.body.raw = JSON.stringify(payload);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('meterReadingId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 4000

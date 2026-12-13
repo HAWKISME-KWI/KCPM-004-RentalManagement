@@ -1,0 +1,24 @@
+$kind: http-request
+description: Duyệt KYC của thợ. Bắt buộc trước khi thợ ứng tuyển công việc bảo trì (folder 10) vì service kiểm tra KYC APPROVED.
+url: "{{baseUrl}}/api/v1/admin/kyc/{{staffKycId}}/status"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "APPROVED",
+      "rejectionReason": ""
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 6000
