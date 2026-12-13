@@ -1,0 +1,42 @@
+$kind: http-request
+description: Cập nhật tiêu chí ghép phòng. budgetMin ≤ budgetMax; moveInDate không ở quá khứ.
+url: "{{baseUrl}}/api/v1/matching/preferences"
+method: PUT
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "budgetMin": 2000000,
+      "budgetMax": 8000000,
+      "preferredGender": "ANY",
+      "preferredProvince": "Ho Chi Minh City",
+      "preferredDistrict": "District 1",
+      "hasRoom": true,
+      "currentProvince": "Ho Chi Minh City",
+      "currentDistrict": "District 1",
+      "currentAddress": "123 Test Street",
+      "currentRent": 5000000,
+      "currentArea": 25,
+      "currentOccupants": 1,
+      "roommateSlots": 1,
+      "moveInDate": "{{moveInDate}}",
+      "smokingAllowed": false,
+      "petAllowed": true,
+      "cleanlinessLevel": 4,
+      "sleepSchedule": "EARLY_BIRD",
+      "occupationPreference": "Software Engineer",
+      "note": "Ưu tiên người sạch sẽ, ít nấu ăn."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 8000

@@ -1,0 +1,15 @@
+$kind: http-request
+description: Chi tiết phòng public.
+url: "{{baseUrl}}/api/v1/rooms/{{roomId}}"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 7000

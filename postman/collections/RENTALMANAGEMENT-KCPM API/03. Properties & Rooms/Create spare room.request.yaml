@@ -1,0 +1,35 @@
+$kind: http-request
+description: Phòng dự phòng còn trống, dùng cho lịch hẹn và yêu cầu thuê ở folder 06-07 để không xung đột với hợp đồng đang hiệu lực của phòng chính. Test lưu spareRoomId; cuối collection sẽ xoá phòng này.
+url: "{{baseUrl}}/api/v1/rooms"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "propertyId": "{{propertyId}}",
+      "roomNumber": "P-202",
+      "priceMonthly": 4500000,
+      "depositAmount": 4500000,
+      "electricityRate": 3500,
+      "waterRate": 10000,
+      "area": 20,
+      "maxOccupants": 2,
+      "floor": 2,
+      "waterBillingType": "BY_METER"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('spareRoomId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 9000

@@ -1,0 +1,21 @@
+$kind: http-request
+description: Thu hồi refresh token và trả 204 No Content. Sau khi chạy, adminRefreshToken không dùng lại được; access token hiện tại vẫn dùng được đến khi hết hạn.
+url: "{{baseUrl}}/api/v1/auth/logout"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{adminRefreshToken}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 204', function () { pm.response.to.have.status(204); });
+      pm.test('Body rỗng (204 No Content)', function () { pm.expect(pm.response.text()).to.equal(''); });
+    language: text/javascript
+order: 8000

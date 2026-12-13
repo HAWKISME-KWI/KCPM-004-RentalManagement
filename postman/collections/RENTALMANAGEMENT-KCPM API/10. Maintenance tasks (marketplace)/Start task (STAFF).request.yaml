@@ -1,0 +1,17 @@
+$kind: http-request
+description: Thợ bắt đầu việc đã được giao và đã có agreedAmount (ASSIGNED → IN_PROGRESS). Chạy sau bước accept offer.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/start"
+method: POST
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{staffToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 23000

@@ -1,0 +1,3 @@
+$kind: collection
+description: Khai báo số người ở. TENANT khai báo; LANDLORD/STAFF có PROPERTIES_ROOMS xác minh hoặc từ chối. Tenant cần hợp đồng ACTIVE cho phòng đã khai báo.
+order: 14000

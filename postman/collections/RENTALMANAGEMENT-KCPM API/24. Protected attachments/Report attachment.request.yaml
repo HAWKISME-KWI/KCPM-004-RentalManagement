@@ -1,0 +1,11 @@
+$kind: http-request
+description: Tải ảnh bằng chứng báo cáo; server kiểm tra người báo cáo hoặc ADMIN.
+url: "{{baseUrl}}/api/v1/report-attachments/{{reportAttachmentId}}?token={{attachmentToken}}"
+method: GET
+headers:
+  Accept: image/*
+queryParams:
+  token: "{{attachmentToken}}"
+auth:
+  type: noauth
+order: 4000

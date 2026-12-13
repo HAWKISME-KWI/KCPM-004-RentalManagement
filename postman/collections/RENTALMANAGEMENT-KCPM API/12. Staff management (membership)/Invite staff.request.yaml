@@ -1,0 +1,30 @@
+$kind: http-request
+description: "Mời một tài khoản đã tồn tại làm nhân viên. Service từ chối role LANDLORD và STAFF (thợ marketplace là nhà cung cấp độc lập), nên request dùng biến tenant03Email (tenant03.test@rental.local, role TENANT, seed dev/test tạo sẵn). Quyền: PROPERTIES_ROOMS | MAINTENANCE | INVOICES | APPOINTMENTS. Test lưu staffMemberId."
+url: "{{baseUrl}}/api/v1/staff"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{tenant03Email}}",
+      "permissions": [
+        "PROPERTIES_ROOMS",
+        "MAINTENANCE"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('staffMemberId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 3000

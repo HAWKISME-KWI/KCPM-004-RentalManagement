@@ -1,0 +1,26 @@
+$kind: http-request
+description: Admin duyệt/từ chối. reviewNote tối thiểu 10 ký tự; refundAmount/effectiveDate tuỳ chọn.
+url: "{{baseUrl}}/api/v1/contracts/termination-requests/{{terminationRequestId}}/review"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "APPROVED",
+      "reviewNote": "Đã kiểm tra hồ sơ và chấp thuận yêu cầu chấm dứt.",
+      "refundAmount": 3000000,
+      "effectiveDate": "{{terminationEffectiveDate}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 7000

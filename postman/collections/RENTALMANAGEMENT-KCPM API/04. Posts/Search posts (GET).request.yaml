@@ -1,0 +1,23 @@
+$kind: http-request
+description: Tìm kiếm không kèm toạ độ. Không được thêm lat/lng/radius vào GET (schema strict sẽ trả 400).
+url: "{{baseUrl}}/api/v1/posts/search?keyword=phòng&minPrice=1000000&maxPrice=10000000&province=Ho Chi Minh City&sortBy=price_asc&page=1&limit=10"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  keyword: phòng
+  minPrice: "1000000"
+  maxPrice: "10000000"
+  province: Ho Chi Minh City
+  sortBy: price_asc
+  page: "1"
+  limit: "10"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 2000

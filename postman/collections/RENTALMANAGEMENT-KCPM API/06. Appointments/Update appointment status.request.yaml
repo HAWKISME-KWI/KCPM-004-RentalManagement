@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Đổi trạng thái: PENDING | CONFIRMED | CANCELLED | COMPLETED. Chủ trọ/nhân viên APPOINTMENTS hoặc tenant liên quan."
+url: "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/status"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "CONFIRMED"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 3000

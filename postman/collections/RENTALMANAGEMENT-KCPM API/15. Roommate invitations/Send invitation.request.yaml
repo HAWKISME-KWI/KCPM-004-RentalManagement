@@ -1,0 +1,28 @@
+$kind: http-request
+description: Gửi lời mời tới tenant02. Không gửi postId để service tự tìm tin ở ghép đang hiệu lực của người nhận; nếu không có, service dùng roomId của người gửi và xác minh người gửi có hợp đồng ACTIVE cho phòng đó. Không được trùng sender/recipient. Test lưu roommateInvitationId.
+url: "{{baseUrl}}/api/v1/roommate-invitations"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "recipientId": "{{tenant02Id}}",
+      "roomId": "{{roomId}}",
+      "message": "Chào bạn, mình đang thuê phòng và muốn trao đổi thêm về việc ở ghép."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('roommateInvitationId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 1000

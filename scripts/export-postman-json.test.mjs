@@ -149,6 +149,8 @@ test('converts query strings and keeps Postman variables intact', () => {
   assert.match(url.raw, /province=Ho%20Chi%20Minh%20City/);
   assert.match(url.raw, /keyword=ph%C3%B2ng%20tr%E1%BB%8D/);
   assert.match(url.raw, /roomId=\{\{roomId\}\}/);
+  assert.deepEqual(url.host, ['{{baseUrl}}']);
+  assert.deepEqual(url.path, ['api', 'v1', 'posts']);
   assert.equal(
     url.query.find((param) => param.key === 'province').value,
     'Ho Chi Minh City',
@@ -158,6 +160,29 @@ test('converts query strings and keeps Postman variables intact', () => {
     'Search text',
   );
   assert.equal(url.query.filter((param) => param.key === 'province').length, 1);
+});
+
+test('keeps absolute, relative and empty URLs importable', () => {
+  const absolute = toUrl(
+    'https://api.example.com:8443/v1/rooms?page=2#rooms',
+    [],
+  );
+
+  assert.equal(absolute.protocol, 'https');
+  assert.deepEqual(absolute.host, ['api', 'example', 'com']);
+  assert.equal(absolute.port, '8443');
+  assert.deepEqual(absolute.path, ['v1', 'rooms']);
+  assert.deepEqual(absolute.query, [{ key: 'page', value: '2' }]);
+  assert.equal(
+    absolute.raw,
+    'https://api.example.com:8443/v1/rooms?page=2#rooms',
+  );
+
+  const relative = toUrl('/api/v1/health', []);
+  assert.equal(relative.host, undefined);
+  assert.deepEqual(relative.path, ['api', 'v1', 'health']);
+
+  assert.deepEqual(toUrl('', []), { raw: '' });
 });
 
 test('maps body modes used by the collection', () => {
@@ -279,6 +304,8 @@ test('exports an importable Postman v2.1 collection and environment', async (con
   assert.equal(login.event[0].listen, 'test');
   assert.match(login.event[0].script.exec.join('\n'), /pm\.test/);
   assert.ok(login.request.url.raw.startsWith('{{baseUrl}}/api/v1/auth/login?'));
+  assert.deepEqual(login.request.url.host, ['{{baseUrl}}']);
+  assert.deepEqual(login.request.url.path, ['api', 'v1', 'auth', 'login']);
   assert.match(login.request.url.raw, /lang=vi/);
   assert.match(login.request.url.raw, /remember=true/);
   assert.deepEqual(login.request.url.query, [

@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Từ chối đề xuất #1. Không gửi expectedVersion cố định để tránh 409 khi version đã tăng; service tự kiểm tra offer PENDING."
+url: "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/offers/{{offerId}}/reject"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "note": "Giá còn cao, đề nghị giảm thêm."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 18000

@@ -1,0 +1,23 @@
+$kind: http-request
+description: Yêu cầu làm lại; reason tối thiểu 10 ký tự. Task quay lại trạng thái làm việc để thợ nộp lại.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/{{maintenanceTaskId}}/completion/reject"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "reason": "Vòi nước vẫn còn rò rỉ, yêu cầu thợ kiểm tra và làm lại."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 25000

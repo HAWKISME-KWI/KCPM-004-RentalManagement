@@ -1,0 +1,41 @@
+$kind: http-request
+description: Tạo phòng chính trong propertyId. Test lưu id vào roomId. Phòng này dùng cho tin đăng, hợp đồng, hoá đơn, sự cố và occupancy.
+url: "{{baseUrl}}/api/v1/rooms"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "propertyId": "{{propertyId}}",
+      "roomNumber": "P-201",
+      "priceMonthly": 5000000,
+      "priceYearly": 54000000,
+      "depositAmount": 5000000,
+      "electricityRate": 3500,
+      "waterRate": 10000,
+      "internetFee": 100000,
+      "serviceFee": 50000,
+      "parkingFee": 50000,
+      "area": 25,
+      "maxOccupants": 2,
+      "floor": 2,
+      "waterBillingType": "BY_METER",
+      "bedType": "Double",
+      "balconyDirection": "East"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{landlordToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('roomId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 8000

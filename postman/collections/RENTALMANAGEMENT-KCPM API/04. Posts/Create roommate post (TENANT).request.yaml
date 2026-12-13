@@ -1,0 +1,44 @@
+$kind: http-request
+description: TENANT đăng FIND_ROOMMATE; bắt buộc KYC APPROVED (đã duyệt ở folder 02). Không gắn phòng nên không bị đóng khi tạo hợp đồng. Test lưu id vào roommatePostId; duyệt ngay bên dưới để matching và lời mời ở folder 14/15 nhìn thấy tin.
+url: "{{baseUrl}}/api/v1/posts"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: title
+      value: Tìm bạn ở ghép Postman
+      description: Tiêu đề tin ở ghép
+    - type: text
+      key: description
+      value: Mình cần tìm bạn ở ghép vui vẻ, sạch sẽ, không hút thuốc.
+      description: Tối thiểu 10 ký tự
+    - type: text
+      key: postType
+      value: FIND_ROOMMATE
+      description: Không cần roomId/propertyId
+    - type: text
+      key: expiredAt
+      value: "{{postExpiredAt}}"
+      description: Hạn đăng
+    - type: file
+      key: images
+      src:
+        - ""
+      description: Ảnh (tuỳ chọn)
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('roommatePostId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 6000

@@ -1,0 +1,24 @@
+$kind: http-request
+description: Cập nhật trạng thái/phản hồi. Phải có ít nhất status hoặc adminReply.
+url: "{{baseUrl}}/api/v1/support/{{supportTicketId}}"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "IN_PROGRESS",
+      "adminReply": "Ban quản trị đã tiếp nhận và đang kiểm tra hoá đơn của bạn."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 6000

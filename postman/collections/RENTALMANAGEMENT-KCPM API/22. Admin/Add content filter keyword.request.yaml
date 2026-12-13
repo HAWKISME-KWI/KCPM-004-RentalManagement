@@ -1,0 +1,26 @@
+$kind: http-request
+description: Thêm từ khoá chặn (chuẩn hoá lowercase). Test lưu contentFilterId.
+url: "{{baseUrl}}/api/v1/admin/content-filter"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "keyword": "postman-filter-{{$timestamp}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('contentFilterId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 9000

@@ -1,0 +1,49 @@
+$kind: http-request
+description: Cập nhật hồ sơ. Có thể bỏ trống field không muốn đổi; file avatar là tuỳ chọn.
+url: "{{baseUrl}}/api/v1/users/profile"
+method: PUT
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: fullName
+      value: Postman Tenant
+      description: Tên hiển thị
+    - type: text
+      key: phone
+      value: "0912345678"
+      description: SĐT Việt Nam hợp lệ
+    - type: text
+      key: gender
+      value: MALE
+      description: MALE | FEMALE | OTHER
+    - type: text
+      key: dob
+      value: 2000-01-01
+      description: YYYY-MM-DD, không ở tương lai
+    - type: text
+      key: occupation
+      value: Software Engineer
+      description: Nghề nghiệp
+    - type: text
+      key: bio
+      value: Tenant được tạo từ Postman collection.
+      description: Tối đa 200 ký tự
+    - type: file
+      key: avatar
+      src:
+        - ""
+      description: Ảnh đại diện (tuỳ chọn)
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 1000

@@ -1,0 +1,3 @@
+$kind: collection
+description: Yêu cầu hỗ trợ/kháng cáo. Guest gửi qua /public; người dùng đăng nhập có thể tạo ticket gắn phòng. ADMIN xem toàn bộ và phản hồi. Request tạo lưu supportTicketId.
+order: 22000

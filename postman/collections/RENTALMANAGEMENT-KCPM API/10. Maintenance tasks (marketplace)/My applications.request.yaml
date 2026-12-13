@@ -1,0 +1,17 @@
+$kind: http-request
+description: Đơn ứng tuyển của thợ hiện tại. Chạy trước khi apply nên có thể rỗng.
+url: "{{baseUrl}}/api/v1/maintenance-tasks/applications/mine"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{staffToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('success = true', function () { pm.expect(pm.response.json()).to.have.property('success', true); });
+    language: text/javascript
+order: 5000

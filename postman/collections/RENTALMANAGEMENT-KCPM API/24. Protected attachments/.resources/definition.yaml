@@ -1,0 +1,3 @@
+$kind: collection
+description: Tải ảnh/bằng chứng qua token HMAC ngắn hạn (KHÔNG dùng header Authorization). URL có token do server sinh trong response chi tiết (ví dụ maintenance imageUrl, chat attachment url, report attachment url). Copy token vào biến attachmentToken và id tương ứng trước khi chạy. Token hết hạn sau 10 phút.
+order: 25000

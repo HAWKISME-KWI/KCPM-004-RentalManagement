@@ -1,0 +1,28 @@
+$kind: http-request
+description: Đặt lịch xem phòng dự phòng còn trống. appointmentTime phải cách hiện tại ít nhất 1 giờ và trong 365 ngày; cần roomId hoặc postId. Test lưu appointmentId.
+url: "{{baseUrl}}/api/v1/appointments"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomId": "{{spareRoomId}}",
+      "appointmentTime": "{{appointmentTime}}",
+      "note": "Muốn xem phòng vào cuối tuần."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{tenantToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      var body = pm.response.json();
+      var data = (body && body.data) || {};
+      var id = data.id || (data.task && data.task.id) || (data.contract && data.contract.id);
+      if (id) { pm.environment.set('appointmentId', id); }
+      pm.test('HTTP 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 1000
