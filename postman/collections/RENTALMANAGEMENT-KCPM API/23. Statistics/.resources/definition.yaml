@@ -1,3 +1,0 @@
-$kind: collection
-description: Thống kê dashboard cho ADMIN và cho LANDLORD/STAFF có quyền. Không có query parameter.
-order: 24000

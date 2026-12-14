@@ -1,3 +1,0 @@
-$kind: collection
-description: Yêu thích tin đăng. POST là toggle (thêm nếu chưa có, bỏ nếu đã có).
-order: 20000

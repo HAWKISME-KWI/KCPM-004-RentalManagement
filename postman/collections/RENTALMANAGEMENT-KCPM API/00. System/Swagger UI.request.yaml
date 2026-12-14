@@ -1,9 +1,0 @@
-$kind: http-request
-description: Giao diện Swagger. Mở bằng trình duyệt hoặc Postman (trả HTML).
-url: "{{baseUrl}}/api-docs"
-method: GET
-headers:
-  Accept: text/html
-auth:
-  type: noauth
-order: 2000

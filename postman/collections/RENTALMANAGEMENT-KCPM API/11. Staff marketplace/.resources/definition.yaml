@@ -1,3 +1,0 @@
-$kind: collection
-description: Hồ sơ thợ độc lập (role STAFF) và tìm thợ của chủ trọ. Khác với /staff (membership nhân viên). Upsert hồ sơ + bật nhận việc đã chạy ở đầu folder 10 vì service ứng tuyển đọc lại hồ sơ trong transaction; folder này kiểm tra đọc hồ sơ và tìm thợ. Toạ độ/giá gửi dạng JSON số.
-order: 12000

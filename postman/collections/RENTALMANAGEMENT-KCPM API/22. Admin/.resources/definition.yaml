@@ -1,3 +1,0 @@
-$kind: collection
-description: "Toàn bộ API ADMIN: duyệt tin, quản lý người dùng/KYC, audit log, content filter, danh mục tiện ích/loại phòng/câu hỏi lifestyle và blacklist. Mọi request dùng adminToken."
-order: 23000

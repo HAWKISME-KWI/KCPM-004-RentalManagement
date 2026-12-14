@@ -1,3 +1,0 @@
-$kind: collection
-description: "Dọn dẹp sau khi đã chạy hết các luồng: cưỡng chế chấm dứt hợp đồng, huỷ yêu cầu thuê đã duyệt, xoá tin đăng, xoá phòng dự phòng và test đổi mật khẩu (đổi rồi đổi lại để giữ nguyên seed). Chỉ chạy trên database local/test."
-order: 26000

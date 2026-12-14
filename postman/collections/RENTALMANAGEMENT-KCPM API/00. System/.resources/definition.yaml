@@ -1,3 +1,0 @@
-$kind: collection
-description: Health check, Swagger UI và handshake Socket.IO. Không cần đăng nhập.
-order: 1000

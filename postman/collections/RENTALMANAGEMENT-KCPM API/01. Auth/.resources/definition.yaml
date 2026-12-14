@@ -1,3 +1,0 @@
-$kind: collection
-description: Đăng ký, đăng nhập, refresh/logout, OTP email, quên/đặt lại/đổi mật khẩu và Google OAuth. Chạy 4 request Login đầu tiên để tự điền token + userId vào environment.
-order: 2000

@@ -1,3 +1,0 @@
-$kind: collection
-description: Hội thoại 1-1 và tin nhắn văn bản. Chat KHÔNG còn upload ảnh qua API (chỉ văn bản). Request tạo tự lưu conversationId/messageId.
-order: 17000

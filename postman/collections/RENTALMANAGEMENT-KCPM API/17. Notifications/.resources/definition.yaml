@@ -1,3 +1,0 @@
-$kind: collection
-description: Thông báo của người dùng. Không có API tạo thủ công — notification sinh ra từ nghiệp vụ; dùng GET list để lấy notificationId thật.
-order: 18000
