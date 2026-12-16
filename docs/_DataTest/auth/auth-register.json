@@ -3,11 +3,16 @@
     "case_id": "AUTH-REGISTER-001",
     "description": "Đăng ký TENANT với fullName đúng biên trên 50 ký tự (hợp lệ), tài khoản tạo ở trạng thái chưa xác minh email",
     "actor": "auth",
-    "preconditions": ["email_not_registered", "mail_provider_configured"],
+    "preconditions": [
+      "email_not_registered",
+      "mail_provider_configured"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/auth/register",
-      "headers": {},
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -30,23 +35,33 @@
         "data.email": "bva50.tenant@rental.local",
         "data.role": "TENANT"
       },
-      "json_absent": ["data.passwordHash", "data.isEmailVerified"],
+      "json_absent": [
+        "data.passwordHash",
+        "data.isEmailVerified"
+      ],
       "validation_errors": [],
       "database_change": "user_created_unverified"
     },
     "capture": {
       "registered_tenant_id": "data.id"
-    }
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 - Đăng ký tài khoản thành công",
+    "notes": ""
   },
   {
     "case_id": "AUTH-REGISTER-002",
     "description": "fullName vượt biên 51 ký tự vi phạm max(50) (400)",
     "actor": "auth",
-    "preconditions": ["email_not_registered"],
+    "preconditions": [
+      "email_not_registered"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/auth/register",
-      "headers": {},
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -68,20 +83,29 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["fullName"],
+      "validation_errors": [
+        "fullName"
+      ],
       "database_change": "user_not_created"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: fullName)",
+    "notes": ""
   },
   {
     "case_id": "AUTH-REGISTER-003",
     "description": "Đăng ký bằng email đã xác minh của tài khoản seed trả 400 (không lộ chi tiết tài khoản)",
     "actor": "auth",
-    "preconditions": ["tenant_exists"],
+    "preconditions": [
+      "tenant_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/auth/register",
-      "headers": {},
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -98,21 +122,30 @@
         "success": false,
         "message": "Email này đã được sử dụng"
       },
-      "json_absent": ["data"],
+      "json_absent": [
+        "data"
+      ],
       "validation_errors": [],
       "database_change": "user_not_created"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Email này đã được sử dụng",
+    "notes": ""
   },
   {
     "case_id": "AUTH-REGISTER-004",
     "description": "Mật khẩu 5 ký tự vi phạm min(6) (400)",
     "actor": "auth",
-    "preconditions": ["email_not_registered"],
+    "preconditions": [
+      "email_not_registered"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/auth/register",
-      "headers": {},
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -130,20 +163,29 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["password"],
+      "validation_errors": [
+        "password"
+      ],
       "database_change": "user_not_created"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: password)",
+    "notes": ""
   },
   {
     "case_id": "AUTH-REGISTER-005",
     "description": "Số điện thoại sai định dạng Việt Nam bị từ chối (400)",
     "actor": "auth",
-    "preconditions": ["email_not_registered"],
+    "preconditions": [
+      "email_not_registered"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/auth/register",
-      "headers": {},
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -161,9 +203,14 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["phone"],
+      "validation_errors": [
+        "phone"
+      ],
       "database_change": "user_not_created"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: phone)",
+    "notes": ""
   }
 ]

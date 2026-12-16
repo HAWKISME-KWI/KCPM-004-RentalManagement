@@ -1,0 +1,511 @@
+[
+  {
+    "case_id": "AUTH-OTP-001",
+    "description": "Đăng ký email hợp lệ: 201, tài khoản chưa xác minh, không lộ mật khẩu (cần mail provider để nhận OTP)",
+    "actor": "auth",
+    "preconditions": [
+      "email_not_registered",
+      "mail_provider_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "dkhoa201106+tc01@gmail.com",
+        "password": "TestPassword123!",
+        "fullName": "Test Otp User",
+        "phone": "0363450664",
+        "role": "TENANT"
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "message": "Đăng ký tài khoản thành công",
+        "data.role": "TENANT",
+        "data.email": "dkhoa201106+tc01@gmail.com"
+      },
+      "json_absent": [
+        "data.passwordHash",
+        "data.password"
+      ],
+      "validation_errors": [],
+      "database_change": "user_created_unverified"
+    },
+    "capture": {
+      "otp_user_email": "data.email"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 - Đăng ký tài khoản thành công",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-002",
+    "description": "Xác minh OTP sai (982121): 400 OTP_INVALID, số lần thử tăng 1",
+    "actor": "auth",
+    "preconditions": [
+      "signup_otp_issued"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "dkhoa201106+tc01@gmail.com",
+        "code": "982121"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "OTP_INVALID",
+        "message": "Mã xác minh không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "otp_attempts_incremented"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 (OTP_INVALID) - Mã xác minh không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-003",
+    "description": "Xác minh OTP đúng, còn hạn: 200, trả passwordSetupGrant trong data (không capture token)",
+    "actor": "auth",
+    "preconditions": [
+      "signup_otp_issued"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "dkhoa201106+tc01@gmail.com",
+        "code": "161713"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "message": "Xác minh email thành công"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "email_verified"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 - Xác minh email thành công",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-004",
+    "description": "Sai quá 5 lần liên tiếp rồi nhập mã đúng: vẫn bị chặn 400 OTP_INVALID (đã khóa)",
+    "actor": "auth",
+    "preconditions": [
+      "signup_otp_issued",
+      "otp_attempts_exhausted"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "dkhoa201106+tc08@gmail.com",
+        "code": "123920"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "OTP_INVALID",
+        "message": "Mã xác minh không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 (OTP_INVALID) - Mã xác minh không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-005",
+    "description": "OTP đúng nhưng quá 10 phút: 400 OTP_INVALID",
+    "actor": "auth",
+    "preconditions": [
+      "signup_otp_expired"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "dkhoa201106+tc09@gmail.com",
+        "code": "883519"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "OTP_INVALID",
+        "message": "Mã xác minh không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 (OTP_INVALID) - Mã xác minh không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-006",
+    "description": "Dùng lại OTP đã xác minh thành công: 400 OTP_INVALID",
+    "actor": "auth",
+    "preconditions": [
+      "signup_otp_already_used"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "dkhoa201106+tc01@gmail.com",
+        "code": "161713"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "OTP_INVALID",
+        "message": "Mã xác minh không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 (OTP_INVALID) - Mã xác minh không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-007",
+    "description": "Email không tồn tại: trả đúng lỗi OTP_INVALID như OTP sai (không lộ tài khoản có tồn tại)",
+    "actor": "auth",
+    "preconditions": [
+      "email_not_registered"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "unknown.otp@rental.local",
+        "code": "123456"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "OTP_INVALID",
+        "message": "Mã xác minh không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 (OTP_INVALID) - Mã xác minh không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-008",
+    "description": "Biên mã OTP 5 chữ số (thiếu 1): 400, field code",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "code": "12345"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "code"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-009",
+    "description": "Biên mã OTP 7 chữ số (thừa 1): 400, field code",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "code": "1234567"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "code"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-010",
+    "description": "Mã OTP chứa chữ cái: 400, field code",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "code": "abcdef"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "code"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-011",
+    "description": "Email sai định dạng khi xác minh OTP: 400, field email",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/verify-email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "abc",
+        "code": "123456"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "email"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: email)",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-012",
+    "description": "Đặt mật khẩu bằng passwordSetupGrant hợp lệ: 200",
+    "actor": "auth",
+    "preconditions": [
+      "password_setup_grant_issued"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/password/set",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "token": "@grant.password_setup",
+        "password": "TestPassword123!"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "message": "Thiết lập mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới."
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "password_set"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 - Thiết lập mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-013",
+    "description": "Đặt mật khẩu 5 ký tự (dưới biên 6): 400, field password",
+    "actor": "auth",
+    "preconditions": [
+      "password_setup_grant_issued"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/password/set",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "token": "@grant.password_setup",
+        "password": "12345"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "password"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: password)",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-OTP-014",
+    "description": "Token đặt mật khẩu quá ngắn (dưới 20 ký tự): 400, field token",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/password/set",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "token": "short",
+        "password": "TestPassword123!"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "token"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: token)",
+    "notes": ""
+  }
+]
