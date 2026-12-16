@@ -79,7 +79,10 @@ Xem mẫu đầy đủ tại [`_examples/example.json`](_examples/example.json).
   ```
 
   Quy ước generator: `repeat` (lặp ký tự với `length`), `timestamp` (giá trị duy
-  nhất theo thời điểm chạy), `uuid` (UUID v4 ngẫu nhiên). Test runner đọc dữ liệu
+  nhất theo thời điểm chạy), `uuid` (UUID v4 ngẫu nhiên), `digits` (chuỗi
+  `length` chữ số ngẫu nhiên — dùng cho số CCCD giả, tránh trùng `id_number_hash`),
+  `image` (file upload multipart: `format` = `png` | `fake-png` (đuôi .png, nội dung
+  không phải ảnh) | `pdf`, kèm `filename`, tuỳ chọn `size_bytes`). Test runner đọc dữ liệu
   thay object `{ "generator": ... }` bằng giá trị thật trước khi gửi request.
 
 ### `expected`
@@ -119,6 +122,12 @@ rộng khi thêm module mới):
 | `unpaid_invoice_exists` | Hoá đơn `UNPAID` của hợp đồng trên. |
 | `email_not_registered` | Email dùng trong case chưa tồn tại trong DB (sau reset seed hoặc chưa đăng ký). |
 | `mail_provider_configured` | SMTP/Resend của server đã cấu hình để gửi OTP — chỉ cần cho case đăng ký thành công. |
+| `cloudinary_configured` | `CLOUDINARY_*` trong `server/.env` đã cấu hình — thiếu thì nộp KYC trả 503. |
+| `tenant_kyc_none` | Tài khoản gọi API chưa từng nộp KYC (`GET /users/kyc` trả `data = null`). |
+| `tenant_kyc_pending` | Tài khoản gọi API có hồ sơ KYC `PENDING`; `@captured.kyc_id` là id hồ sơ. |
+| `tenant_kyc_approved` | Tài khoản gọi API có hồ sơ KYC `APPROVED`. |
+| `tenant_kyc_rejected` | Tài khoản gọi API có hồ sơ KYC `REJECTED`. |
+| `other_user_kyc_approved` / `other_user_kyc_pending` | Một tài khoản KHÁC đã có hồ sơ `APPROVED`/`PENDING`; số CCCD lưu ở `@captured.approved_id_number` / `@captured.pending_id_number`. |
 
 Seed chuẩn: [`server/prisma/seed.ts`](../../server/prisma/seed.ts) và
 [`server/docs/SEED-DATA.md`](../../server/docs/SEED-DATA.md). Test phải **tra

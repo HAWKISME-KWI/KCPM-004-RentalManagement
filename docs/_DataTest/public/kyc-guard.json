@@ -1,0 +1,67 @@
+[
+  {
+    "case_id": "KYC-GUARD-001",
+    "description": "[NFR-SEC-05] Nộp KYC không kèm Bearer token trả 401",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": "079200001234",
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh"
+      }
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn chưa đăng nhập"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-GUARD-002",
+    "description": "[NFR-SEC-05] Gọi danh sách KYC admin không kèm token trả 401",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/kyc",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn chưa đăng nhập"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  }
+]

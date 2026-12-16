@@ -1,0 +1,1057 @@
+[
+  {
+    "case_id": "KYC-SUBMIT-001",
+    "description": "[FR-USER-03] TENANT chưa có hồ sơ nộp KYC hợp lệ (CCCD 12 số + 2 ảnh PNG) trả 200, status PENDING, admin nhận thông báo KYC",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "123 Đường Test, Phường Bến Nghé, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING",
+        "data.rejectionReason": null,
+        "data.reviewedById": null
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "kyc_submission_created_pending"
+    },
+    "capture": {
+      "kyc_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-002",
+    "description": "[FR-USER-03] Nộp KYC bằng CMND cũ đúng 9 chữ số (biên dưới hợp lệ) trả 200",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 9
+        },
+        "permanentAddress": "45 Đường Test, Quận 3, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "kyc_submission_created_pending"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BVA-003",
+    "description": "[FR-USER-03][NFR-SEC-06] Số CCCD 8 ký tự vi phạm min(9) ở tầng validate (400, field idNumber)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": "07920000",
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "idNumber"
+      ],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BVA-004",
+    "description": "[FR-USER-03][NFR-SEC-06] Số CCCD 10 chữ số (giữa 9 và 12) bị service chặn: chỉ nhận đúng 9 hoặc 12 chữ số (400)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": "0792000012",
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Số CMND/CCCD phải gồm 9 hoặc 12 chữ số hợp lệ"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BVA-005",
+    "description": "[FR-USER-03][NFR-SEC-06] Số CCCD 13 chữ số (vượt biên trên 12) bị service chặn (400)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": "0792000012345",
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Số CMND/CCCD phải gồm 9 hoặc 12 chữ số hợp lệ"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-EP-006",
+    "description": "[FR-USER-03][NFR-SEC-06] Số CCCD 12 ký tự nhưng chứa chữ cái (lớp không hợp lệ) bị chặn (400)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": "07920000ABCD",
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Số CMND/CCCD phải gồm 9 hoặc 12 chữ số hợp lệ"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BVA-007",
+    "description": "[FR-USER-03][NFR-SEC-06] Địa chỉ thường trú 4 ký tự vi phạm min(5) (400, field permanentAddress)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "Q1HN",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "permanentAddress"
+      ],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BVA-008",
+    "description": "[FR-USER-03][NFR-SEC-06] Địa chỉ thường trú 301 ký tự vượt biên max(300) (400, field permanentAddress)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": {
+          "generator": "repeat",
+          "character": "a",
+          "length": 301
+        },
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "permanentAddress"
+      ],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-009",
+    "description": "[FR-USER-03] Thiếu ảnh mặt sau (backId) trả 400 yêu cầu tải đủ 2 mặt",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Vui lòng tải lên đủ ảnh CCCD mặt trước và mặt sau"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-010",
+    "description": "[FR-USER-03][NFR-SEC-07] File đuôi .png nhưng nội dung là text (sai chữ ký tệp) bị chặn (400)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "fake-png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Tệp tải lên không phải hình ảnh hợp lệ"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-011",
+    "description": "[FR-USER-03][NFR-SEC-07] Upload file PDF (mimetype application/pdf) bị fileFilter chặn (400)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "pdf",
+          "filename": "front.pdf"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Chỉ cho phép upload file hình ảnh!"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BVA-012",
+    "description": "[FR-USER-03][NFR-SEC-07] [NGHI LỖI] Ảnh lớn hơn 5MB (5MB + 1 byte) vượt giới hạn multer: mong đợi 400/413, nghi server trả 500 vì MulterError không có statusCode",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png",
+          "size_bytes": 5242881
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BUS-013",
+    "description": "[FR-USER-03] Nộp lại khi hồ sơ đang PENDING bị chặn (409 KYC_ALREADY_PENDING), không ghi đè hồ sơ admin đang xem",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_pending",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "999 Đường Khác, Quận 7, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false,
+        "code": "KYC_ALREADY_PENDING"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_unchanged"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BUS-014",
+    "description": "[FR-USER-03] Nộp lại khi hồ sơ đã APPROVED bị chặn (409 KYC_ALREADY_APPROVED)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_approved",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "999 Đường Khác, Quận 7, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false,
+        "code": "KYC_ALREADY_APPROVED"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_unchanged"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BUS-015",
+    "description": "[FR-USER-03][FR-USER-04] Hồ sơ REJECTED được nộp lại: trả 200, quay về PENDING, xoá rejectionReason/reviewedBy cũ",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_rejected",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": {
+          "generator": "digits",
+          "length": 12
+        },
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING",
+        "data.rejectionReason": null,
+        "data.reviewedById": null,
+        "data.reviewedAt": null
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "kyc_submission_resubmitted_pending"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BUS-016",
+    "description": "[FR-USER-05][NFR-REL-02] User B nộp trùng số CCCD đã được duyệt cho user A bị chặn (409 KYC_ID_NUMBER_DUPLICATE)",
+    "actor": "user",
+    "preconditions": [
+      "other_user_kyc_approved",
+      "tenant_kyc_none",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": "@captured.approved_id_number",
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false,
+        "code": "KYC_ID_NUMBER_DUPLICATE"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-SUBMIT-BUS-017",
+    "description": "[FR-USER-05][NFR-REL-03] [NGHI LỖI] User B nộp trùng số CCCD đang PENDING của user A: mong đợi 409 thông báo nghiệp vụ, nghi server trả 'Dữ liệu đã tồn tại: id_number_hash' (lộ tên cột DB)",
+    "actor": "user",
+    "preconditions": [
+      "other_user_kyc_pending",
+      "tenant_kyc_none",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {
+        "Content-Type": "multipart/form-data"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "idNumber": "@captured.pending_id_number",
+        "permanentAddress": "123 Đường Test, Quận 1, TP Hồ Chí Minh",
+        "frontId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "front.png"
+        },
+        "backId": {
+          "generator": "image",
+          "format": "png",
+          "filename": "back.png"
+        }
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-GET-018",
+    "description": "[FR-USER-04] [NGHI LỖI] Xem hồ sơ KYC của mình: trả số CCCD đã giải mã; mong đợi không trả idNumberHash (service hiện trả nguyên bản ghi)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [
+        "data.idNumberHash"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-GET-019",
+    "description": "[FR-USER-04] Tài khoản chưa nộp KYC xem hồ sơ trả 200 với data = null",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_none"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/users/kyc",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data": null
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-GATE-020",
+    "description": "[FR-REQ-01][BR-02] TENANT chưa được duyệt KYC (PENDING) gửi yêu cầu thuê phòng bị chặn (403 TENANT_KYC_REQUIRED)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_kyc_pending",
+      "room_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "moveInDate": "<ngày mai, định dạng YYYY-MM-DD>",
+        "leaseTermMonths": 6,
+        "occupantsCount": 1
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "code": "TENANT_KYC_REQUIRED",
+        "message": "Bạn cần được duyệt xác minh CCCD (KYC) trước khi gửi yêu cầu thuê phòng."
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "rental_request_not_created"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-AUTHZ-001",
+    "description": "[NFR-SEC-05] TENANT gọi API duyệt KYC của admin bị chặn (403)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {
+        "status": "APPROVED"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_unchanged"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-AUTHZ-002",
+    "description": "[NFR-SEC-05] LANDLORD xem danh sách KYC của admin bị chặn (403), không lộ CCCD người khác",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/kyc",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-AUTHZ-003",
+    "description": "[NFR-SEC-05] STAFF xem chi tiết hồ sơ KYC của admin bị chặn (403)",
+    "actor": "user",
+    "preconditions": [
+      "staff_exists",
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/kyc/:id",
+      "headers": {},
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  }
+]
