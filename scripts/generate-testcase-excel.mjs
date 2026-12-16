@@ -350,6 +350,43 @@ function buildExecutionSteps(testCase = {}) {
   return steps.map((step, index) => `${index + 1}. ${step}`).join('\n');
 }
 
+const EXECUTION_STATUS_MAP = new Map([
+  ['not run', 'Not Run'],
+  ['not_run', 'Not Run'],
+  ['pass', 'Passed'],
+  ['passed', 'Passed'],
+  ['fail', 'Failed'],
+  ['failed', 'Failed'],
+  ['blocked', 'Blocked'],
+  ['skipped', 'Skipped'],
+]);
+
+function normalizeExecutionStatus(rawStatus) {
+  if (rawStatus === undefined || rawStatus === null || rawStatus === '') {
+    return 'Not Run';
+  }
+
+  const normalized = EXECUTION_STATUS_MAP.get(
+    String(rawStatus).trim().toLowerCase(),
+  );
+
+  if (!normalized) {
+    throw new Error(
+      `Invalid execution status "${rawStatus}". Allowed: Not Run, Passed, Failed, Blocked, Skipped.`,
+    );
+  }
+
+  return normalized;
+}
+
+function formatActualResult(value) {
+  if (value === undefined || value === null || value === '') {
+    return '';
+  }
+
+  return typeof value === 'string' ? value : stringifyValue(value);
+}
+
 function normalizeTestCase(testCase, index) {
   return {
     number: index + 1,
@@ -364,8 +401,12 @@ function normalizeTestCase(testCase, index) {
     steps: buildExecutionSteps(testCase),
     expectedStatus: testCase.expected?.status ?? '',
     expectedResult: buildExpectedResult(testCase.expected, testCase.capture),
-    executionStatus: 'Not Run',
-    actualResult: '',
+    executionStatus: normalizeExecutionStatus(
+      testCase.executionStatus ?? testCase.execution_status,
+    ),
+    actualResult: formatActualResult(
+      testCase.actualResult ?? testCase.actual_result,
+    ),
     notes: testCase.notes || '',
   };
 }
@@ -447,11 +488,21 @@ function styleBodyRow(row, rowData) {
   applyFont(row.getCell(3), { color: { argb: COLORS.muted } });
   applyFont(row.getCell(7), { bold: true, color: { argb: COLORS.blue } });
   applyFont(row.getCell(11), { bold: true });
-  applyFont(row.getCell(13), { bold: true, color: { argb: COLORS.grayText } });
+  const statusStyles = {
+    Passed: { font: COLORS.greenText, fill: COLORS.green },
+    Failed: { font: COLORS.redText, fill: COLORS.red },
+    Blocked: { font: COLORS.amberText, fill: COLORS.amber },
+  };
+  const statusStyle = statusStyles[rowData.executionStatus] || {
+    font: COLORS.grayText,
+    fill: COLORS.gray,
+  };
+
+  applyFont(row.getCell(13), { bold: true, color: { argb: statusStyle.font } });
   row.getCell(13).fill = {
     type: 'pattern',
     pattern: 'solid',
-    fgColor: { argb: COLORS.gray },
+    fgColor: { argb: statusStyle.fill },
   };
 }
 
@@ -1125,6 +1176,7 @@ export {
   getJsonFiles,
   inferTestType,
   loadSources,
+  normalizeExecutionStatus,
   normalizeTestCase,
   parseArguments,
   sanitizeSheetName,
