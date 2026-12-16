@@ -1,0 +1,254 @@
+[
+  {
+    "case_id": "ADMIN-POST-RBAC-001",
+    "description": "LANDLORD gọi GET /admin/posts/pending bị chặn 403 (NR-03)",
+    "actor": "user",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/posts/pending",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - Bạn không có quyền thực hiện hành động này",
+    "notes": "Verified in post-moderation.rbac.test.ts"
+  },
+  {
+    "case_id": "ADMIN-POST-RBAC-002",
+    "description": "TENANT gọi PATCH /admin/posts/:id/status duyệt tin bị chặn 403 (NR-03)",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "pending_post_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/posts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.pending_post_id" },
+      "query": {},
+      "body": { "status": "APPROVED" }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - Bạn không có quyền thực hiện hành động này",
+    "notes": "Verified in post-moderation.rbac.test.ts"
+  },
+  {
+    "case_id": "ADMIN-POST-001",
+    "description": "ADMIN lấy danh sách bài đăng chờ duyệt (PENDING) thành công (UR-28)",
+    "actor": "admin",
+    "preconditions": ["admin_exists", "pending_post_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/posts/pending",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Trả về danh sách bài đăng PENDING theo thứ tự createdAt asc",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "ADMIN-POST-002",
+    "description": "ADMIN gửi trạng thái kiểm duyệt không hợp lệ (CLOSED) bị từ chối 400",
+    "actor": "admin",
+    "preconditions": ["admin_exists", "pending_post_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/posts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.pending_post_id" },
+      "query": {},
+      "body": { "status": "CLOSED" }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Trạng thái không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - Trạng thái không hợp lệ",
+    "notes": "Verified in post-moderation.rbac.test.ts"
+  },
+  {
+    "case_id": "ADMIN-POST-003",
+    "description": "ADMIN duyệt bài đăng PENDING sang APPROVED thành công và ghi audit (BR-04, UR-28)",
+    "actor": "admin",
+    "preconditions": ["admin_exists", "pending_post_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/posts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.pending_post_id" },
+      "query": {},
+      "body": { "status": "APPROVED" }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "APPROVED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "post_approved_and_notified"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Cập nhật APPROVED, ghi audit APPROVE_POST và gửi POST_APPROVED",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "ADMIN-POST-004",
+    "description": "ADMIN từ chối bài đăng kèm lý do -> chuyển REJECTED và thông báo tác giả (UR-18, UR-28)",
+    "actor": "admin",
+    "preconditions": ["admin_exists", "pending_post_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/posts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.pending_post_id" },
+      "query": {},
+      "body": {
+        "status": "REJECTED",
+        "reason": "Ảnh phòng không khớp thực tế"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "REJECTED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "post_rejected_and_notified"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Cập nhật REJECTED, ghi audit REJECT_POST và gửi POST_REJECTED kèm lý do",
+    "notes": "Lưu ý kiểm chứng: reason hiện không bắt buộc nếu bỏ trống sẽ dùng câu mặc định"
+  },
+  {
+    "case_id": "ADMIN-POST-005",
+    "description": "ADMIN duyệt bài đăng không tồn tại trả 404",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/posts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "00000000-0000-4000-8000-000000000000" },
+      "query": {},
+      "body": { "status": "APPROVED" }
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "404 Not Found - Không tìm thấy bài đăng",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "ADMIN-FILTER-001",
+    "description": "ADMIN thêm từ khóa cấm mới vào bộ lọc nội dung thành công (UR-31, BR-05)",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/admin/content-filter",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "keyword": "cờ bạc" }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.keyword": "cờ bạc"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "content_filter_keyword_created"
+    },
+    "capture": {
+      "keyword_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "201 Created - Lưu từ khóa chuẩn hóa lowercase và ghi audit ADD_CONTENT_FILTER_KEYWORD",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "ADMIN-FILTER-002",
+    "description": "ADMIN thêm từ khóa rỗng bị từ chối 400",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/admin/content-filter",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "keyword": "   " }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - Từ khóa không được để trống",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  }
+]
