@@ -12,6 +12,19 @@ const mocks = vi.hoisted(() => ({
   searchPosts: vi.fn(),
 }));
 
+vi.mock('../../src/config/env', async () => {
+  const dotenv = await import('dotenv');
+  const path = await import('path');
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+  return {
+    env: {
+      NODE_ENV: 'test',
+      JWT_SECRET: process.env.JWT_SECRET || 'dev-jwt-secret-with-at-least-32-characters-long',
+      DB_URL: process.env.DB_URL || 'postgresql://postgres:postgres@localhost:5432/rental_dev',
+    },
+  };
+});
+
 vi.mock('../../src/services/post.service', () => ({
   postService: {
     searchPosts: mocks.searchPosts,
