@@ -1,0 +1,127 @@
+[
+  {
+    "case_id": "USER-FAV-001",
+    "description": "TENANT bấm lưu bài đăng yêu thích lần đầu trả 200 và isFavorited=true",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/favorites/:postId",
+      "headers": {},
+      "path": { "postId": "@post.id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "isFavorited": true,
+        "message": "Đã lưu bài đăng"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "favorite_created"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-FAV-002",
+    "description": "TENANT bấm bỏ lưu bài đăng liên tiếp (lần 2) trả 200 và isFavorited=false",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/favorites/:postId",
+      "headers": {},
+      "path": { "postId": "@post.id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "isFavorited": false,
+        "message": "Đã bỏ lưu bài đăng"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "favorite_deleted"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-FAV-003",
+    "description": "TENANT xem danh sách bài đăng đã lưu yêu thích trả 200",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/favorites",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-FAV-004",
+    "description": "Lưu yêu thích với postId không tồn tại trả 404 rõ ràng, không lỗi 500",
+    "actor": "user",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/favorites/:postId",
+      "headers": {},
+      "path": { "postId": "00000000-0000-0000-0000-000000000000" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Bài đăng không tồn tại"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "USER-FAV-GUARD-005",
+    "description": "Chưa đăng nhập gọi POST /favorites/:postId bị chặn với 401",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/favorites/:postId",
+      "headers": {},
+      "path": { "postId": "@post.id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  }
+]
