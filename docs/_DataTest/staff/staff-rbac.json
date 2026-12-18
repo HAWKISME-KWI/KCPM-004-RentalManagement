@@ -1,0 +1,65 @@
+[
+  {
+    "case_id": "STAFF-RBAC-004",
+    "description": "STAFF không được phép xem danh sách nhân viên",
+    "actor": "staff",
+    "preconditions": [
+      "staff_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Not Run",
+    "actualResult": "",
+    "notes": "STAFF không được quản lý hoặc cấp quyền cho nhân viên khác."
+  },
+  {
+    "case_id": "STAFF-RBAC-005",
+    "description": "STAFF được phép xem membership của chính mình",
+    "actor": "staff",
+    "preconditions": [
+      "staff_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff/membership/me",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Not Run",
+    "actualResult": "",
+    "notes": "STAFF chỉ được xem thông tin membership của tài khoản đang đăng nhập."
+  }
+]
