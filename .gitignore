@@ -115,3 +115,8 @@ ORIGINAL_REQUEST.md
 coverage/
 tests/output/
 .scannerwork/
+
+
+# Another workspace
+# Mục đích lưu trữ các docs, scripts cá nhân của thành viên
+thanh-truc/
