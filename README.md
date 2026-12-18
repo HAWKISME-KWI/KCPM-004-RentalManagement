@@ -142,7 +142,7 @@ RENTALMANAGEMENT-KCPM/
 │   ├── prisma/seed.ts         # seed tài khoản + property/room/post
 │   └── tests/                 # unit / integration / validation / middleware
 ├── tests/e2e/api/             # CodeceptJS API smoke tests
-├── docs/                      # SRS, Postman v3, DataTest, Excel, images, TESTING.md
+├── docs/                      # SRS, Postman v3, DataTest, Excel, images, Report, TESTING.md
 ├── scripts/                   # sonar-scan.mjs
 ├── .postman/resources.yaml    # metadata workspace Postman → docs/_Postman
 ├── codecept.conf.ts           # cấu hình CodeceptJS (REST helper)
@@ -287,20 +287,18 @@ Mở <http://localhost:3001>. Nếu cổng 3000/3001 bị chiếm, đổi `-p` v
 | 5 | Upload ảnh (nếu có Cloudinary) | Upload avatar/KYC không trả 503 |
 | 6 | Email (nếu cấu hình SMTP) | Đăng ký tài khoản mới → nhận OTP trong Mailtrap/hộp thư |
 
-### 5.6 Database kiểm thử riêng (tuỳ chọn — bắt buộc khi chạy `npm test` ở server)
+### 5.6 Database cho `npm test` ở server
+
+`npm test` (server) chạy `scripts/run-tests.js` → đặt `NODE_ENV=test` và đọc
+**`server/.env`** (không còn đọc `.env.test`; `src/config/env.ts` cũng luôn nạp
+`.env`). Nếu không muốn test ghi vào DB dev, trỏ `DB_URL` trong `.env` sang
+database test riêng:
 
 ```powershell
 cd server
-Copy-Item .env.example .env.test
-```
-
-Trong `.env.test` đặt `NODE_ENV=test` và **DB_URL trỏ database test riêng** (không
-dùng chung DB dev). Sau đó:
-
-```powershell
-npm run db:test:init   # tạo schema cho DB test
-npm run db:test:seed   # seed dữ liệu test
-npm test               # Vitest đọc .env.test
+npm run db:test:init   # prisma db push + seed lên DB trong .env
+npm run db:test:seed   # chỉ seed lại dữ liệu test
+npm test               # Vitest đọc .env với NODE_ENV=test
 ```
 
 ---
@@ -486,7 +484,7 @@ Invoke-RestMethod -Uri http://localhost:3000/api/v1/auth/me `
 
 | Lệnh | Phạm vi | Yêu cầu trước khi chạy |
 | --- | --- | --- |
-| `npm test` (trong `server/`) | Unit + integration + validation (Vitest) | `server/.env.test` + DB test đã `db:test:init`/`db:test:seed` |
+| `npm test` (trong `server/`) | Unit + integration + validation (Vitest) | `server/.env` (đọc bởi `src/config/env.ts` + `scripts/run-tests.js`) + DB đã `db:test:init`/`db:test:seed` |
 | `npm test` (trong `client/`) | Unit test client (Vitest) | Không cần DB |
 | `npm run test:e2e` | API E2E CodeceptJS (toàn bộ) | Server đang chạy + DB dev đã seed |
 | `npm run test:e2e:smoke` | E2E tag `@smoke` | Server + DB |
@@ -522,16 +520,19 @@ Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md)
 
 - Dữ liệu test JSON: [`docs/_DataTest`](docs/_DataTest/README.md) (theo actor
   `admin` / `auth` / `public` / `user`; mỗi case có `case_id`, `preconditions`,
-  `request`, `expected`, `capture`).
+  `request`, `expected`, `capture`, kèm tuỳ chọn `executionStatus`, `actualResult`,
+  `notes` để ghi kết quả kiểm chứng; hiện có **15 file / 166 case**).
 - Test case Excel: [`docs/_Excel/example-test-cases.xlsx`](docs/_Excel/example-test-cases.xlsx)
   (sheet `INDEX` tổng hợp + mỗi file JSON trong `docs/_DataTest` một sheet 15 cột;
-  hiện có 5 file / 30 test case, trong đó 9 case expected 2xx–3xx và 21 case
-  expected 4xx–5xx). Sinh lại workbook: `npm run excel:generate`
-  (xem [`docs/_Excel/README.md`](docs/_Excel/README.md)).
+  hiện có **15 file / 166 test case**, trong đó **50 case** expected 2xx–3xx và
+  **116 case** expected 4xx–5xx; 86 case đã ghi `Passed`). Sinh lại workbook:
+  `npm run excel:generate` (xem [`docs/_Excel/README.md`](docs/_Excel/README.md)).
 - Postman: [`docs/_Postman`](docs/_Postman/README.md) — YAML Collection Format v3
-  là nguồn, kèm bản `RENTALMANAGEMENT-KCPM.postman_collection.json` (v2.1) để
-  import và hiển thị request bình thường. Nếu mở file `.request.yaml` chỉ thấy raw
-  YAML, hãy import file JSON; sinh lại bằng `npm run postman:export`.
+  là nguồn (203 request / 26 folder, environment 81 biến), kèm bản
+  `RENTALMANAGEMENT-KCPM.postman_collection.json` (v2.1) để import và hiển thị
+  request bình thường. Nếu mở file `.request.yaml` chỉ thấy raw YAML, hãy import
+  file JSON; sinh lại bằng `npm run postman:export`.
+- Báo cáo tiến độ Sprint-01 (tuần 1), kèm bảng đóng góp thành viên: [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md).
 
 ---
 
@@ -564,7 +565,7 @@ Mẫu đầy đủ: [`server/.env.example`](server/.env.example).
 
 Mẫu: [`client/.env.example`](client/.env.example).
 
-> Không commit `.env`, `.env.test`, `.env.local`. Repo chỉ chứa file `.env.example`.
+> Không commit `.env`, `.env.local`. Repo chỉ chứa file `.env.example`.
 
 ---
 
@@ -660,7 +661,7 @@ docker-compose). Quy trình gợi ý:
 | Upload ảnh trả 503 | Chưa cấu hình Cloudinary | Điền đủ `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET`. |
 | Đăng ký/OTP trả 503 | Thiếu `OTP_PEPPER` (fail closed) | Thêm pepper ≥ 32 ký tự, khác `JWT_SECRET`. |
 | Không nhận email OTP/reset | `MAIL_PROVIDER`/SMTP sai, Mailtrap chặn, Gmail dùng mật khẩu thường | Dùng App Password, kiểm tra hộp thư Mailtrap, xem log server. |
-| `npm test` ở server fail do DB | Chưa có `.env.test` hoặc DB test chưa init/seed | Tạo `.env.test`, chạy `db:test:init` + `db:test:seed`. |
+| `npm test` ở server fail do DB | Thiếu `server/.env` (hoặc `DB_URL` sai) / DB chưa init-seed | Tạo `server/.env` từ `.env.example`, chạy `db:test:init` + `db:test:seed`. |
 | E2E fail toàn bộ | Server chưa chạy/DB dev chưa seed | `cd server; npm run dev` + `npm run db:seed`, kiểm tra `E2E_BASE_URL`. |
 | Port 3000/3001 bị chiếm | Tiến trình khác đang dùng | Đổi cổng (`-p`), cập nhật `CORS_ORIGIN`/`NEXT_PUBLIC_API_URL`/`FRONTEND_URL`. |
 | `next/image` báo hostname chưa cấu hình | Ảnh từ host lạ | Thêm hostname vào `images.remotePatterns` trong `client/next.config.ts`. |
@@ -680,6 +681,7 @@ docker-compose). Quy trình gợi ý:
 | [`docs/TESTING.md`](docs/TESTING.md) | Kiểm thử, coverage, SonarQube |
 | [`server/docs/SEED-DATA.md`](server/docs/SEED-DATA.md) | Tài khoản seed và dữ liệu mẫu |
 | [`server/README.md`](server/README.md) | Ghi chú riêng của backend (env, mail) |
+| [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md) | Báo cáo Sprint-01 tuần 1: bảng đóng góp thành viên, commit, thay đổi, số liệu kiểm thử |
 
 ---
 

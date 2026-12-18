@@ -10,7 +10,7 @@
     "db:sync": "prisma db push --skip-generate",
     "db:seed": "node -e \"require('dotenv').config({path:'.env'}); process.env.NODE_ENV='development'; require('child_process').spawnSync(process.platform==='win32'?'npx.cmd':'npx',['ts-node','prisma/seed.ts'],{stdio:'inherit',env:process.env,shell:true})\"",
     "db:test:init": "node scripts/init-test-db.js",
-    "db:test:seed": "node -e \"require('dotenv').config({path:'.env.test'}); process.env.NODE_ENV='test'; require('child_process').spawnSync(process.platform==='win32'?'npx.cmd':'npx',['ts-node','prisma/seed.ts'],{stdio:'inherit',env:process.env,shell:true})\"",
+    "db:test:seed": "node -e \"require('dotenv').config({path:'.env'}); process.env.NODE_ENV='test'; require('child_process').spawnSync(process.platform==='win32'?'npx.cmd':'npx',['ts-node','prisma/seed.ts'],{stdio:'inherit',env:process.env,shell:true})\"",
     "evidence:inventory": "node scripts/maintenance-evidence-migration.js inventory",
     "evidence:migrate": "node scripts/maintenance-evidence-migration.js migrate --confirm",
     "evidence:verify": "node scripts/maintenance-evidence-migration.js verify",

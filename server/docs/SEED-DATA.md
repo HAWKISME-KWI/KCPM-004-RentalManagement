@@ -6,7 +6,7 @@ with:
 ```powershell
 cd server
 npm run db:seed       # database configured by .env
-npm run db:test:init  # database configured by .env.test
+npm run db:test:init  # database configured by .env (NODE_ENV=test)
 ```
 
 The script uses `upsert` for the named users and looks up the named property,
