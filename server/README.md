@@ -12,8 +12,9 @@ Express, TypeScript, Prisma, PostgreSQL/Supabase, Socket.IO and Zod.
 
 ## Environment variables
 
-Copy `.env.example` to `server/.env` for development. Create
-`server/.env.test` for the isolated test database. Do not commit either file.
+Copy `.env.example` to `server/.env` for development. The same file is used by
+the test runner (`NODE_ENV=test`) and by `db:test:init` / `db:test:seed` — it is
+no longer split into a separate `.env.test`. Do not commit `.env`.
 
 ```env
 DB_URL="postgresql://USER:PASSWORD@HOST:5432/postgres?schema=public"
@@ -34,7 +35,7 @@ SMTP_USER=
 SMTP_PASSWORD=
 ```
 
-`NODE_ENV=test` loads `.env.test`; other environments load `.env`.
+Every environment (including `NODE_ENV=test`) loads `.env`.
 
 For local password-reset testing without a custom domain, create a Mailtrap
 email sandbox and set `MAIL_PROVIDER=mailtrap`. Copy the SMTP host, port,
@@ -123,7 +124,7 @@ Seed the development/real database configured in `.env`:
 npm run db:seed
 ```
 
-Initialize and seed the isolated test database configured in `.env.test`:
+Initialize and seed the database configured in `.env` (with `NODE_ENV=test`):
 
 ```powershell
 npm run db:test:init
@@ -141,7 +142,7 @@ npm test
 ```
 
 The current smoke tests cover the health endpoint and seeded tenant login.
-Integration tests should use the database configured in `.env.test`.
+Integration tests use the database configured in `.env`.
 
 ## Main API groups
 
@@ -191,7 +192,7 @@ rotated when refreshed.
 
 ## Security notes
 
-- Never commit `.env`, `.env.test`, API keys, database URLs or real passwords.
+- Never commit `.env`, API keys, database URLs or real passwords.
 - Rotate credentials if they are exposed.
 - The seed credentials are for learning/testing only.
 - Use Prisma migrations instead of `db push` when moving to a production

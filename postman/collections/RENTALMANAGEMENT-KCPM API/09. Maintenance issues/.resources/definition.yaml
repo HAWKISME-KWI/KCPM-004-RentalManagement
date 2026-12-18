@@ -1,3 +1,0 @@
-$kind: collection
-description: Phiếu sự cố do TENANT báo (multipart ảnh) → LANDLORD triage → tạo công việc cho thợ tại /maintenance-tasks. Request tạo lưu maintenanceId; tạo task lưu maintenanceTaskId.
-order: 10000

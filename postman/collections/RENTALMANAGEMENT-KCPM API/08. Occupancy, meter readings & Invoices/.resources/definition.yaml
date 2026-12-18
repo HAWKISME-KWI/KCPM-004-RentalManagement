@@ -1,3 +1,0 @@
-$kind: collection
-description: Khai báo số người, chỉ số điện/nước và hoá đơn. Cần LANDLORD hoặc STAFF có quyền INVOICES. Kỳ hoá đơn lấy động theo tháng hiện tại (billingMonth/billingYear) và body số nguyên được dựng bằng pre-request script. Trước khi xuất hoá đơn, folder tạo + xác minh khai báo số người vì service chỉ dùng khai báo VERIFIED.
-order: 9000

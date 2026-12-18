@@ -1,3 +1,0 @@
-$kind: collection
-description: "Chủ trọ cấp quyền cho nhân viên quản lý tài sản (/staff). Khác hoàn toàn với /staff-marketplace. Chỉ LANDLORD được list/invite/update/delete; mọi tài khoản đọc được membership của chính mình. Lưu ý: tài khoản được mời phải tồn tại và KHÔNG phải role LANDLORD/STAFF, nên request mời dùng biến tenant03Email (tenant03.test@rental.local)."
-order: 13000

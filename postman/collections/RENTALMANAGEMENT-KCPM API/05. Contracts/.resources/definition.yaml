@@ -1,3 +1,0 @@
-$kind: collection
-description: Hợp đồng thuê, ký, trạng thái, yêu cầu chấm dứt (kèm ảnh) và gia hạn. Tạo hợp đồng cần phòng trống + tenantId hợp lệ. Request tạo tự lưu contractId; danh sách /my tự lưu hợp đồng đầu tiên.
-order: 6000

@@ -1,3 +1,0 @@
-$kind: collection
-description: "Ghép bạn ở ghép: câu hỏi lifestyle, tìm tin FIND_ROOMMATE, lưu câu trả lời/tiêu chí và lời mời. Seed không có câu hỏi lifestyle nên request 'Create lifestyle question (bootstrap)' tự tạo câu hỏi + lựa chọn và lưu matchingQuestionId/matchingOptionId trước khi Submit answers. recipientId của lời mời phải là user KHÁC."
-order: 15000

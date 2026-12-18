@@ -10,7 +10,7 @@ Workbook được sinh hoàn toàn tự động từ JSON — không sửa tay r
 
 | File | Nội dung |
 | --- | --- |
-| `example-test-cases.xlsx` | Sinh từ 5 file JSON (30 test case): sheet `INDEX` + `auth-login`, `auth-register`, `access-guard`, `post-search`, `user-profile`. |
+| `example-test-cases.xlsx` | Sinh từ 15 file JSON (166 test case): sheet `INDEX` + 15 sheet test case `kyc-approval`, `post-moderation`, `auth-login`, `auth-rbac`, `auth-refresh-logout`, `auth-register`, `auth-verify`, `access-guard`, `kyc-guard`, `post-search-bva`, `post-search`, `kyc-flow`, `post-lifecycle`, `user-favorites`, `user-profile`. |
 
 Workbook được sinh bằng [`../../scripts/generate-testcase-excel.mjs`](../../scripts/generate-testcase-excel.mjs)
 và có test tại [`../../scripts/generate-testcase-excel.test.mjs`](../../scripts/generate-testcase-excel.test.mjs).
@@ -28,7 +28,7 @@ và có test tại [`../../scripts/generate-testcase-excel.test.mjs`](../../scri
 | Cột | Nội dung |
 | --- | --- |
 | `No.` | Số thứ tự file dữ liệu. |
-| `Area` | Thư mục cấp 1 (`Auth`, `Public`, `User`...). |
+| `Area` | Thư mục cấp 1 (`Admin`, `Auth`, `Public`, `User`). |
 | `Module` | Thư mục chứa file JSON. |
 | `Feature` | Tên file JSON đã chuyển Title Case. |
 | `Source file` | Đường dẫn tương đối, ví dụ `auth/auth-login.json`. |
@@ -61,9 +61,9 @@ là tiêu đề bảng (đóng băng + filter). 15 cột:
 | `Execution Steps` | Các bước chạy: chuẩn bị dữ liệu → xác thực → gửi request → kiểm tra status/contract → kiểm tra DB → capture. |
 | `Expected HTTP` | = `expected.status` (200, 201, 400, 401, 404...). |
 | `Expected Result` | `RESPONSE JSON`, `ABSENT FIELDS`, `VALIDATION ERRORS`, `DATABASE CHANGE`, `CAPTURE`. |
-| `Execution Status` | Dropdown: `Not Run`, `Passed`, `Failed`, `Blocked`, `Skipped`; tự đổi màu. Mặc định `Not Run`. |
-| `Actual Result` | Để trống khi sinh; điền HTTP code + `message`/JSON thực tế khi chạy. |
-| `Notes` | Bug ID/người chạy/ghi chú thêm. |
+| `Execution Status` | Dropdown: `Not Run`, `Passed`, `Failed`, `Blocked`, `Skipped`; tự đổi màu. Lấy từ `executionStatus` của JSON nếu có, thiếu thì `Not Run`. |
+| `Actual Result` | Lấy từ `actualResult` của JSON nếu có; để trống thì điền HTTP code + `message`/JSON thực tế khi chạy. |
+| `Notes` | Lấy từ `notes` của JSON (bug ID, test file đã phủ, ghi chú kiểm chứng); có thể bổ sung người chạy/ghi chú thêm. |
 
 Quy tắc suy ra `Test Type`:
 
@@ -80,18 +80,34 @@ Quy tắc suy ra `Test Type`:
 `Expected HTTP` tô xanh cho 200–399 và đỏ cho ≥ 400; `Execution Status` tô màu
 theo `Passed` / `Failed` / `Blocked`.
 
-## Số liệu tại lần sinh gần nhất (13/12/2026)
+Ba cột cuối được **điền sẵn từ JSON** (`executionStatus`, `actualResult`, `notes`)
+để kết quả kiểm chứng đi kèm case; case chưa có `executionStatus` hiển thị
+`Not Run`. Với workbook hiện tại: **86 case `Passed`**, **80 case `Not Run`**.
+
+## Số liệu tại lần sinh gần nhất (19/12/2026)
 
 | Sheet | File JSON | Actor | Số case | 2xx/3xx | 4xx/5xx |
 | --- | --- | --- | ---: | ---: | ---: |
+| `kyc-approval` | `admin/kyc-approval.json` | admin | 9 | 6 | 3 |
+| `post-moderation` | `admin/post-moderation.json` | admin | 9 | 4 | 5 |
 | `auth-login` | `auth/auth-login.json` | auth | 5 | 1 | 4 |
+| `auth-rbac` | `auth/auth-rbac.json` | auth | 42 | 9 | 33 |
+| `auth-refresh-logout` | `auth/auth-refresh-logout.json` | auth | 8 | 2 | 6 |
 | `auth-register` | `auth/auth-register.json` | auth | 5 | 1 | 4 |
+| `auth-verify` | `auth/auth-verify.json` | auth | 14 | 3 | 11 |
 | `access-guard` | `public/access-guard.json` | public | 3 | 0 | 3 |
+| `kyc-guard` | `public/kyc-guard.json` | public | 2 | 0 | 2 |
+| `post-search-bva` | `public/post-search-bva.json` | public | 13 | 5 | 8 |
 | `post-search` | `public/post-search.json` | public | 11 | 5 | 6 |
+| `kyc-flow` | `user/kyc-flow.json` | user | 23 | 5 | 18 |
+| `post-lifecycle` | `user/post-lifecycle.json` | user | 11 | 4 | 7 |
+| `user-favorites` | `user/user-favorites.json` | user | 5 | 3 | 2 |
 | `user-profile` | `user/user-profile.json` | user | 6 | 2 | 4 |
-| **Tổng** | **5 file** | | **30** | **9** | **21** |
+| **Tổng** | **15 file** | | **166** | **50** | **116** |
 
 Không tính `_examples/example.json` (2 case minh hoạ định dạng, không chạy trực tiếp).
+Dòng `Generated:` trên sheet `INDEX` lấy theo ngày UTC nên có thể lệch 1 ngày so
+với giờ Việt Nam.
 
 ## Sinh lại workbook
 

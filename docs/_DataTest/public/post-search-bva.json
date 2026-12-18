@@ -1,0 +1,330 @@
+[
+  {
+    "case_id": "PUBLIC-POST-BVA-001",
+    "description": "minPrice âm (-1) bị từ chối với lỗi validation rõ ràng (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "minPrice": -1 }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["minPrice"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-002",
+    "description": "maxPrice âm (-500000) trên GET bị từ chối với lỗi validation (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/search",
+      "headers": {},
+      "path": {},
+      "query": { "maxPrice": -500000 },
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["maxPrice"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-003",
+    "description": "minPrice lớn hơn maxPrice (5000000 > 2000000) bị từ chối (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "minPrice": 5000000, "maxPrice": 2000000 }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["minPrice"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-004",
+    "description": "Khoảng giá biên hợp lệ minPrice=0 và maxPrice=0 trả 200 (không lỗi 500)",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "minPrice": 0, "maxPrice": 0, "page": 1, "limit": 10 }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": { "success": true, "meta.page": 1 },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-005",
+    "description": "minArea lớn hơn maxArea (40 > 20) bị từ chối (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "minArea": 40, "maxArea": 20 }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["minArea"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-006",
+    "description": "Tất cả filter là chuỗi rỗng hoặc khoảng trắng trả 200 mặc định, không ép thành 0",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "keyword": "   ",
+        "minPrice": "",
+        "maxPrice": "",
+        "roomTypeId": "",
+        "lat": "",
+        "lng": "",
+        "radius": ""
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": { "success": true, "meta.page": 1, "meta.limit": 10 },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-007",
+    "description": "Lọc theo loại phòng roomTypeId hợp lệ kết hợp khoảng giá trả 200",
+    "actor": "public",
+    "preconditions": ["approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomTypeId": "@roomType.id",
+        "minPrice": 1500000,
+        "maxPrice": 5000000
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": { "success": true },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-008",
+    "description": "Toạ độ đúng biên cực (-90, -180) với bán kính max=1000 km trả 200",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "lat": -90, "lng": -180, "radius": 1000 }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": { "success": true },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-RBVA-009",
+    "description": "Vĩ độ vượt biên lat=90.0001 bị từ chối (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "lat": 90.0001, "lng": 106.7009, "radius": 5 }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["lat"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-RBVA-010",
+    "description": "Kinh độ vượt biên lng=-180.0001 bị từ chối (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "lat": 10.7769, "lng": -180.0001, "radius": 5 }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["lng"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-RBVA-011",
+    "description": "Bán kính âm (-5) hoặc vượt max (>1000) bị từ chối (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "lat": 10.7769, "lng": 106.7009, "radius": 1000.01 }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["radius"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-012",
+    "description": "Từ khoá kỳ lạ (ký tự SQL, HTML, wildcard %, emoji) xử lý an toàn trả 200",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": { "keyword": "' OR 1=1 -- %_\\ <script>alert(1)</script> 🏠" }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": { "success": true },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "PUBLIC-POST-BVA-013",
+    "description": "Từ khoá vượt biên 201 ký tự vi phạm max(200) bị từ chối (400)",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts/search",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "keyword": {
+          "generator": "repeat",
+          "character": "k",
+          "length": 201
+        }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["keyword"],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  }
+]

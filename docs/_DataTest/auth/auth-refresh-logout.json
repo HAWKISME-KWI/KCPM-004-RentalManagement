@@ -1,0 +1,268 @@
+[
+  {
+    "case_id": "AUTH-REFRESH-001",
+    "description": "Refresh với refresh token hợp lệ: 200, cấp cặp token mới (xoay vòng token)",
+    "actor": "auth",
+    "preconditions": [
+      "tenant_exists",
+      "refresh_token_valid"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/refresh",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "refreshToken": "@fixture.refresh_token"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "refresh_token_rotated"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 - Success",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-REFRESH-002",
+    "description": "Dùng lại refresh token cũ đã bị xoay vòng: 401",
+    "actor": "auth",
+    "preconditions": [
+      "tenant_exists",
+      "refresh_token_rotated"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/refresh",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "refreshToken": "@fixture.refresh_token"
+      }
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Refresh token không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 401 - Refresh token không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-REFRESH-003",
+    "description": "Refresh bằng token đã bị thu hồi sau logout: 401",
+    "actor": "auth",
+    "preconditions": [
+      "tenant_exists",
+      "refresh_token_revoked"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/refresh",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "refreshToken": "@fixture.refresh_token"
+      }
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Refresh token không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 401 - Refresh token không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-REFRESH-004",
+    "description": "Refresh token không tồn tại (64 ký tự hex ngẫu nhiên): 401",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/refresh",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "refreshToken": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Refresh token không hợp lệ hoặc đã hết hạn"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 401 - Refresh token không hợp lệ hoặc đã hết hạn",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-REFRESH-005",
+    "description": "Refresh token quá ngắn (dưới biên 20 ký tự): 400, field refreshToken",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/refresh",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "refreshToken": "abc"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "refreshToken"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: refreshToken)",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-REFRESH-006",
+    "description": "Thiếu refreshToken trong body: 400, field refreshToken",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/refresh",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "refreshToken"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: refreshToken)",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-LOGOUT-001",
+    "description": "Logout với refresh token hợp lệ: 204, token bị thu hồi",
+    "actor": "auth",
+    "preconditions": [
+      "tenant_exists",
+      "refresh_token_valid"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/logout",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "refreshToken": "@fixture.refresh_token"
+      }
+    },
+    "expected": {
+      "status": 204,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "refresh_token_revoked"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 204 No Content",
+    "notes": ""
+  },
+  {
+    "case_id": "AUTH-LOGOUT-002",
+    "description": "Logout thiếu refreshToken: 400, field refreshToken",
+    "actor": "auth",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/auth/logout",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "refreshToken"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: refreshToken)",
+    "notes": ""
+  }
+]

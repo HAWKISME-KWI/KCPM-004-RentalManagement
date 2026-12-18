@@ -1,3 +1,0 @@
-$kind: collection
-description: Tin đăng cho thuê (RENT_OUT) và tin ở ghép (FIND_ROOMMATE). GET danh sách/search là public; tạo/sửa/xoá cần đăng nhập (LANDLORD, hoặc STAFF có PROPERTIES_ROOMS; TENANT được đăng FIND_ROOMMATE). Ảnh tin đăng dùng multipart field `images` (tối đa 10) và RENT_OUT bắt buộc có ảnh ngoài môi trường test. Tạo tin lưu postId và roommatePostId; xoá tin ở folder 25.
-order: 5000

@@ -11,6 +11,7 @@ docs/
 ├── _Postman/      # Postman v3 YAML + bản JSON v2.1 để import trực tiếp
 ├── _SRS/          # Đặc tả yêu cầu hệ thống (SRS)
 ├── images/        # Hình ảnh, sơ đồ dùng trong tài liệu
+├── Report/        # Báo cáo tiến độ theo tuần/sprint
 ├── TESTING.md     # Hướng dẫn kiểm thử, coverage, SonarQube
 └── README.md      # File này
 ```
@@ -19,10 +20,11 @@ docs/
 | --- | --- | --- |
 | `_SRS` | [`_SRS/README.md`](_SRS/README.md) | SRS đầy đủ: 20 nhóm yêu cầu chức năng, NFR, mô hình dữ liệu, use case, ma trận truy vết. |
 | `_Postman` | [`_Postman/README.md`](_Postman/README.md) | 203 request / 26 folder nghiệp vụ; YAML v3 là source, kèm bản JSON v2.1 để import/render request trong Postman; environment `RENTALMANAGEMENT-LOCAL` (81 biến). |
-| `_DataTest` | [`_DataTest/README.md`](_DataTest/README.md) | Định dạng case JSON, quy ước `case_id`, preconditions, cách test đọc dữ liệu. |
-| `_Excel` | [`_Excel/README.md`](_Excel/README.md) | `example-test-cases.xlsx`: sheet `INDEX` tổng hợp + mỗi file JSON trong `_DataTest` một sheet test case 15 cột. |
+| `_DataTest` | [`_DataTest/README.md`](_DataTest/README.md) | Định dạng case JSON, quy ước `case_id`, preconditions, cách test đọc dữ liệu. Hiện có 15 file / 166 case theo 4 actor `admin`, `auth`, `public`, `user`. |
+| `_Excel` | [`_Excel/README.md`](_Excel/README.md) | `example-test-cases.xlsx`: sheet `INDEX` tổng hợp + mỗi file JSON trong `_DataTest` một sheet test case 15 cột (15 sheet, 166 case, 86 case đã `Passed`). |
 | `images` | [`images/README.md`](images/README.md) | Quy ước đặt tên và nhúng ảnh vào tài liệu. |
 | — | [`TESTING.md`](TESTING.md) | Chạy unit/integration/E2E, coverage, SonarQube, xử lý lỗi thường gặp. |
+| `Report` | [`Report/README.md`](Report/README.md) | Báo cáo tiến độ theo tuần/sprint — hiện có [`Report/Week_1_Report.md`](Report/Week_1_Report.md) (Sprint-01 tuần 1: bảng đóng góp thành viên, commit, phạm vi thay đổi, số liệu kiểm thử). |
 
 ## Đọc theo nhu cầu
 

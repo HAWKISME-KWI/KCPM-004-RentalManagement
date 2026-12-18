@@ -1,0 +1,1067 @@
+[
+  {
+    "case_id": "AUTH-RBAC-001",
+    "description": "TENANT gọi API quản trị người dùng của ADMIN bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists", "admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/users",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-002",
+    "description": "LANDLORD gọi API quản trị người dùng của ADMIN bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists", "admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/users",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-003",
+    "description": "STAFF gọi API quản trị người dùng của ADMIN bị từ chối 403",
+    "actor": "staff",
+    "preconditions": ["staff_exists", "admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/users",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-004",
+    "description": "Khách chưa đăng nhập gọi API ADMIN bị chặn 401 (fail-closed, không lộ dữ liệu)",
+    "actor": "public",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/users",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn chưa đăng nhập"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-005",
+    "description": "ADMIN gọi API quản trị người dùng đúng quyền trả 200",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/users",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": ["data.0.passwordHash"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "admin_users_first_id": "data.0.id",
+      "admin_users_first_role": "data.0.role"
+    }
+  },
+  {
+    "case_id": "AUTH-RBAC-006",
+    "description": "TENANT gọi thống kê toàn hệ thống của ADMIN bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/statistics/admin",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-007",
+    "description": "LANDLORD gọi thống kê toàn hệ thống của ADMIN bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/statistics/admin",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-008",
+    "description": "ADMIN gọi thống kê toàn hệ thống đúng quyền trả 200",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/statistics/admin",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "statistics_total_users": "data.overview.totalUsers",
+      "statistics_admin_role_count": "data.usersByRole.0.count"
+    }
+  },
+  {
+    "case_id": "AUTH-RBAC-009",
+    "description": "LANDLORD xem toàn bộ báo cáo tranh chấp (chỉ ADMIN) bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/reports",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-010",
+    "description": "TENANT xem toàn bộ báo cáo tranh chấp (chỉ ADMIN) bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/reports",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-011",
+    "description": "ADMIN xem toàn bộ báo cáo tranh chấp đúng quyền trả 200",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/reports",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "notes": "Danh sách report phụ thuộc dữ liệu: DB seed sạch không có report nào nên response chỉ là {success:true, data:[]} (đã xác nhận trên CI) — không tồn tại field nào để capture."
+  },
+  {
+    "case_id": "AUTH-RBAC-012",
+    "description": "LANDLORD gọi hộp thư hỗ trợ của ADMIN bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/support/admin",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-013",
+    "description": "ADMIN gọi hộp thư hỗ trợ đúng quyền trả 200",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/support/admin",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "notes": "Hộp thư hỗ trợ phụ thuộc dữ liệu: DB seed sạch không có yêu cầu nào nên response chỉ là {success:true, data:[]} (đã xác nhận trên CI) — không tồn tại field nào để capture."
+  },
+  {
+    "case_id": "AUTH-RBAC-014",
+    "description": "STAFF cập nhật yêu cầu hỗ trợ (chỉ ADMIN) bị từ chối 403 trước khi validate",
+    "actor": "staff",
+    "preconditions": ["staff_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/support/:id",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "00000000-0000-0000-0000-000000000000" },
+      "query": {},
+      "body": { "status": "RESOLVED" }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-015",
+    "description": "LANDLORD xử lý báo cáo tranh chấp (chỉ ADMIN) bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/reports/:id/resolve",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "00000000-0000-0000-0000-000000000000" },
+      "query": {},
+      "body": { "status": "RESOLVED" }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-016",
+    "description": "TENANT gọi danh sách nhà trọ của chủ trọ (authorizeStaff PROPERTIES_ROOMS) bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/properties/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-017",
+    "description": "STAFF không có membership hiệu lực gọi danh sách nhà trọ bị từ chối 403",
+    "actor": "staff",
+    "preconditions": ["staff_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/properties/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-018",
+    "description": "ADMIN không tự động có quyền chủ trọ: /properties/my trả 403 (authorizeStaff không alias ADMIN)",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/properties/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-019",
+    "description": "LANDLORD gọi danh sách nhà trọ của chính mình trả 200",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/properties/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "message": "Lấy danh sách nhà trọ thành công"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "property_id": "data.0.id",
+      "property_landlord_id": "data.0.landlordId"
+    }
+  },
+  {
+    "case_id": "AUTH-RBAC-020",
+    "description": "TENANT gọi POST /rooms (authorizeStaff PROPERTIES_ROOMS) bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rooms",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-021",
+    "description": "TENANT tự mời nhân viên (chỉ LANDLORD) bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "new.staff@rental.local",
+        "permissions": ["MAINTENANCE"]
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-022",
+    "description": "STAFF không được quản lý danh sách nhân viên của chủ trọ (403)",
+    "actor": "staff",
+    "preconditions": ["staff_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-023",
+    "description": "ADMIN không được alias vào /staff (chỉ LANDLORD) nên trả 403",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-024",
+    "description": "LANDLORD xem danh sách nhân viên của mình trả 200",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "notes": "DB seed sạch không tạo staff membership nào, và test cũng không được tạo fixture này vì membership hiệu lực sẽ làm kết quả các case STAFF (ví dụ AUTH-RBAC-033) đổi chiều; response là {success:true, data:[]} nên không có field nào để capture."
+  },
+  {
+    "case_id": "AUTH-RBAC-025",
+    "description": "LANDLORD gọi POST /appointments (chỉ TENANT) bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-026",
+    "description": "STAFF gọi POST /appointments (chỉ TENANT) bị từ chối 403",
+    "actor": "staff",
+    "preconditions": ["staff_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-027",
+    "description": "ADMIN gọi POST /appointments (chỉ TENANT, authorize không alias ADMIN) bị từ chối 403",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-028",
+    "description": "LANDLORD gọi POST /rental-requests (chỉ TENANT) bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-029",
+    "description": "LANDLORD gọi hồ sơ thợ /staff-marketplace/me (chỉ STAFF) bị từ chối 403",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff-marketplace/me",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-030",
+    "description": "TENANT gọi danh sách thợ /staff-marketplace (chỉ LANDLORD/ADMIN) bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff-marketplace",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-031",
+    "description": "LANDLORD xem danh sách thợ /staff-marketplace đúng quyền trả 200",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff-marketplace",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "staff_marketplace_total": "meta.total"
+    },
+    "notes": "data có thể rỗng trên DB seed sạch nên không capture data.0.*; meta luôn tồn tại (page/limit/total/totalPages) nên capture meta.total."
+  },
+  {
+    "case_id": "AUTH-RBAC-032",
+    "description": "TENANT không có membership gọi thống kê chủ trọ /statistics/landlord bị từ chối 403",
+    "actor": "tenant",
+    "preconditions": ["tenant_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/statistics/landlord",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-033",
+    "description": "STAFF không có membership hiệu lực gọi thống kê chủ trọ bị từ chối 403",
+    "actor": "staff",
+    "preconditions": ["staff_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/statistics/landlord",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-034",
+    "description": "LANDLORD xem thống kê chủ trọ của chính mình trả 200",
+    "actor": "landlord",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/statistics/landlord",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "landlord_total_rooms": "data.totalRooms",
+      "landlord_pending_appointments": "data.pendingAppointments"
+    }
+  },
+  {
+    "case_id": "AUTH-RBAC-035",
+    "description": "ADMIN xem thống kê chủ trọ được phép nhờ alias ADMIN của authorizeStaffAny (200)",
+    "actor": "admin",
+    "preconditions": ["admin_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/statistics/landlord",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "admin_landlord_total_rooms": "data.totalRooms"
+    }
+  },
+  {
+    "case_id": "AUTH-RBAC-036",
+    "description": "IDOR: LANDLORD khác đọc property của landlord seed bị chặn 404 (lọc theo landlordId)",
+    "actor": "landlord_other",
+    "preconditions": ["landlord_other_exists", "property_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/properties/:id",
+      "headers": {},
+      "path": { "id": "@property.id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Không tìm thấy nhà trọ"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-037",
+    "description": "IDOR: LANDLORD khác sửa property của landlord seed bị chặn 404 (không ghi đè dữ liệu)",
+    "actor": "landlord_other",
+    "preconditions": ["landlord_other_exists", "property_exists"],
+    "request": {
+      "method": "PUT",
+      "endpoint": "/api/v1/properties/:id",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@property.id" },
+      "query": {},
+      "body": { "name": "Chiếm nhà trọ" }
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Không tìm thấy nhà trọ hoặc bạn không có quyền sửa"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "property_not_updated"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-038",
+    "description": "IDOR: TENANT khác xoá bài đăng của tenant seed bị từ chối 403 (kiểm tra authorId)",
+    "actor": "tenant_other",
+    "preconditions": ["tenant_other_exists", "tenant_post_exists"],
+    "request": {
+      "method": "DELETE",
+      "endpoint": "/api/v1/posts/:id",
+      "headers": {},
+      "path": { "id": "@tenant_post.id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền xóa bài này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "post_not_deleted"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-039",
+    "description": "IDOR: TENANT khác đổi trạng thái lịch hẹn của tenant seed bị từ chối 403",
+    "actor": "tenant_other",
+    "preconditions": ["tenant_other_exists", "appointment_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@appointment.id" },
+      "query": {},
+      "body": { "status": "CANCELLED" }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thay đổi lịch hẹn này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "appointment_not_updated"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-040",
+    "description": "IDOR: LANDLORD khác xác nhận lịch hẹn của landlord seed bị từ chối 403",
+    "actor": "landlord_other",
+    "preconditions": ["landlord_other_exists", "appointment_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@appointment.id" },
+      "query": {},
+      "body": { "status": "CONFIRMED" }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thay đổi lịch hẹn này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "appointment_not_updated"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-041",
+    "description": "STAFF không có membership đổi trạng thái lịch hẹn bị chặn ở middleware 403",
+    "actor": "staff",
+    "preconditions": ["staff_exists", "appointment_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@appointment.id" },
+      "query": {},
+      "body": { "status": "CONFIRMED" }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  },
+  {
+    "case_id": "AUTH-RBAC-042",
+    "description": "ADMIN đổi trạng thái lịch hẹn bị chặn 403 (authorizeStaffOr không alias ADMIN)",
+    "actor": "admin",
+    "preconditions": ["admin_exists", "appointment_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@appointment.id" },
+      "query": {},
+      "body": { "status": "CONFIRMED" }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {}
+  }
+]

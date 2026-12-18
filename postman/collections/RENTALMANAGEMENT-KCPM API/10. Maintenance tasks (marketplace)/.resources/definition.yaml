@@ -1,3 +1,0 @@
-$kind: collection
-description: "Marketplace việc bảo trì cho STAFF. Công việc chỉ sinh ra từ sự cố (folder 09). Luồng chuẩn: STAFF apply → LANDLORD accept application → STAFF start → STAFF completion → LANDLORD confirm. Thương lượng giá dùng offers. Các request tạo tự lưu id."
-order: 11000

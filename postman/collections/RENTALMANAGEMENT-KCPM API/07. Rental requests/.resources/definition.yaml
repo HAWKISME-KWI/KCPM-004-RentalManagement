@@ -1,3 +1,0 @@
-$kind: collection
-description: Yêu cầu thuê phòng. TENANT gửi; chủ trọ/nhân viên APPOINTMENTS duyệt. Request tạo tự lưu rentalRequestId.
-order: 8000

@@ -1,3 +1,0 @@
-$kind: collection
-description: Nhà trọ và phòng. Tạo/sửa/xoá cần LANDLORD hoặc STAFF có quyền PROPERTIES_ROOMS; các API danh mục và chi tiết phòng là public. Request tạo tự lưu propertyId/roomId; tạo thêm spareRoomId còn trống cho lịch hẹn/yêu cầu thuê và xoá phòng dự phòng ở folder 25.
-order: 4000
