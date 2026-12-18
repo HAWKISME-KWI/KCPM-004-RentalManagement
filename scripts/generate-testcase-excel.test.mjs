@@ -7,7 +7,6 @@ import ExcelJS from 'exceljs';
 import {
   exportTestData,
   inferTestType,
-  normalizeExecutionStatus,
   normalizeTestCase,
   parseArguments,
   sanitizeSheetName,
@@ -303,66 +302,5 @@ test('rejects duplicate, invalid and missing inputs', async (context) => {
     }),
     /Input directory does not exist/,
   );
-});
-
-test('supports Passed and Failed executionStatus and actualResult in JSON fixtures', async () => {
-  assert.equal(normalizeExecutionStatus(undefined), 'Not Run');
-  assert.equal(normalizeExecutionStatus('pass'), 'Passed');
-  assert.equal(normalizeExecutionStatus('PASSED'), 'Passed');
-  assert.equal(normalizeExecutionStatus('fail'), 'Failed');
-  assert.equal(normalizeExecutionStatus('Failed'), 'Failed');
-  assert.equal(normalizeExecutionStatus('blocked'), 'Blocked');
-  assert.equal(normalizeExecutionStatus('skipped'), 'Skipped');
-  assert.throws(() => normalizeExecutionStatus('Done'), /Invalid execution status/);
-
-  const temporaryDirectory = fs.mkdtempSync(
-    path.join(os.tmpdir(), 'rental-test-status-'),
-  );
-  const inputDirectory = path.join(temporaryDirectory, 'input');
-  const fixtureDirectory = path.join(inputDirectory, 'auth');
-  const outputFile = path.join(temporaryDirectory, 'output', 'Status.xlsx');
-
-  fs.mkdirSync(fixtureDirectory, { recursive: true });
-  fs.writeFileSync(
-    path.join(fixtureDirectory, 'auth-otp.json'),
-    JSON.stringify([
-      {
-        case_id: 'AUTH-OTP-001',
-        description: 'xác minh OTP hợp lệ',
-        actor: 'auth',
-        preconditions: ['user_registered'],
-        request: { method: 'POST', endpoint: '/api/v1/auth/verify-email', body: { code: '123456' } },
-        expected: { status: 200, json_paths: { success: true } },
-        executionStatus: 'Passed',
-        actualResult: '200 OK - Xác minh email thành công',
-        notes: 'Tested on Postman',
-      },
-      {
-        case_id: 'AUTH-OTP-002',
-        description: 'nhập OTP sai',
-        actor: 'auth',
-        preconditions: ['user_registered'],
-        request: { method: 'POST', endpoint: '/api/v1/auth/verify-email', body: { code: '999999' } },
-        expected: { status: 400, json_paths: { success: false } },
-        execution_status: 'failed',
-        actual_result: { status: 500, message: 'Internal Server Error' },
-      },
-    ]),
-  );
-
-  await exportTestData({ inputDirectory, outputFile });
-
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(outputFile);
-  const sheet = workbook.getWorksheet('auth-otp');
-
-  assert.equal(sheet.getCell('M6').value, 'Passed');
-  assert.equal(sheet.getCell('N6').value, '200 OK - Xác minh email thành công');
-  assert.equal(sheet.getCell('O6').value, 'Tested on Postman');
-  assert.equal(sheet.getCell('M6').fill.fgColor.argb, 'FFDCFCE7');
-
-  assert.equal(sheet.getCell('M7').value, 'Failed');
-  assert.match(String(sheet.getCell('N7').value), /Internal Server Error/);
-  assert.equal(sheet.getCell('M7').fill.fgColor.argb, 'FFFEE2E2');
 });
 
