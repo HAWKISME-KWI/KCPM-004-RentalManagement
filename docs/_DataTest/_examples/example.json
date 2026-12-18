@@ -31,10 +31,7 @@
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {},
-    "executionStatus": "Passed",
-    "actualResult": "200 OK - Trả về danh sách tin đúng trong bán kính 1000 km",
-    "notes": "Ví dụ case Passed (tùy chọn: Not Run | Passed | Failed | Blocked | Skipped)"
+    "capture": {}
   },
   {
     "case_id": "EXAMPLE-FORMAT-002",
@@ -63,9 +60,6 @@
       "validation_errors": ["radius"],
       "database_change": "no_data_change"
     },
-    "capture": {},
-    "executionStatus": "Failed",
-    "actualResult": "500 Internal Server Error",
-    "notes": "Ví dụ case Failed"
+    "capture": {}
   }
 ]
