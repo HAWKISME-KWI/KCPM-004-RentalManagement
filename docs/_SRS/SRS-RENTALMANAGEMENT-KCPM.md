@@ -739,7 +739,7 @@ liệu test trong `docs/_DataTest` có một sheet test case riêng.
 
 | Biến | Bắt buộc | Ghi chú |
 | --- | --- | --- |
-| `NODE_ENV` | ✅ | `development` / `production` / `test` (test đọc `.env.test`). |
+| `NODE_ENV` | ✅ | `development` / `production` / `test` (mọi môi trường đều đọc `.env`). |
 | `PORT` | — | Mặc định `3000`. |
 | `DB_URL` | ✅ | Chuỗi kết nối PostgreSQL/Supabase. |
 | `JWT_SECRET` | ✅ | ≥ 32 ký tự. |
