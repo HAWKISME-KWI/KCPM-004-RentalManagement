@@ -1,4 +1,4 @@
- [
+[
   {
     "case_id": "AUTH-RBAC-001",
     "description": "TENANT gọi API quản trị người dùng của ADMIN bị từ chối 403",
@@ -275,10 +275,8 @@
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {
-      "report_id": "data.0.id",
-      "report_status": "data.0.status"
-    }
+    "capture": {},
+    "notes": "Danh sách report phụ thuộc dữ liệu: DB seed sạch không có report nào nên response chỉ là {success:true, data:[]} (đã xác nhận trên CI) — không tồn tại field nào để capture."
   },
   {
     "case_id": "AUTH-RBAC-012",
@@ -327,10 +325,8 @@
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {
-      "support_request_id": "data.0.id",
-      "support_request_status": "data.0.status"
-    }
+    "capture": {},
+    "notes": "Hộp thư hỗ trợ phụ thuộc dữ liệu: DB seed sạch không có yêu cầu nào nên response chỉ là {success:true, data:[]} (đã xác nhận trên CI) — không tồn tại field nào để capture."
   },
   {
     "case_id": "AUTH-RBAC-014",
@@ -610,10 +606,8 @@
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {
-      "staff_membership_id": "data.0.id",
-      "staff_user_id": "data.0.user.id"
-    }
+    "capture": {},
+    "notes": "DB seed sạch không tạo staff membership nào, và test cũng không được tạo fixture này vì membership hiệu lực sẽ làm kết quả các case STAFF (ví dụ AUTH-RBAC-033) đổi chiều; response là {success:true, data:[]} nên không có field nào để capture."
   },
   {
     "case_id": "AUTH-RBAC-025",
@@ -788,9 +782,9 @@
       "database_change": "no_data_change"
     },
     "capture": {
-      "staff_profile_id": "data.0.id",
       "staff_marketplace_total": "meta.total"
-    }
+    },
+    "notes": "data có thể rỗng trên DB seed sạch nên không capture data.0.*; meta luôn tồn tại (page/limit/total/totalPages) nên capture meta.total."
   },
   {
     "case_id": "AUTH-RBAC-032",
