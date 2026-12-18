@@ -1,0 +1,343 @@
+[
+  {
+    "case_id": "USER-POST-001",
+    "description": "LANDLORD tạo tin RENT_OUT hợp lệ -> khởi tạo trạng thái PENDING (BR-04, UR-18)",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "property_exists", "room_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts",
+      "headers": { "Content-Type": "multipart/form-data" },
+      "path": {},
+      "query": {},
+      "body": {
+        "title": "Phòng trọ mới Q1",
+        "description": "Phòng rộng rãi, thoáng mát, gần trường học",
+        "postType": "RENT_OUT",
+        "propertyId": "@property.id",
+        "roomId": "@room.id"
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "post_created_pending"
+    },
+    "capture": {
+      "pending_post_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "201 Created - Khởi tạo status=PENDING và gửi thông báo POST_PENDING cho Admin",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-002",
+    "description": "Tin PENDING chưa duyệt không hiển thị trong danh sách công khai GET /posts (BR-04)",
+    "actor": "public",
+    "preconditions": ["pending_post_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/:id",
+      "headers": {},
+      "path": { "id": "@captured.pending_post_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Không tìm thấy tin đăng"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "404 Not Found - Không tìm thấy tin đăng với khách vãng lai/user khác",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-003",
+    "description": "Tạo tin chứa từ khóa cấm bị bộ lọc nội dung chặn 400 (BR-05)",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "banned_keyword_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "title": "Cho thuê phòng gần khu CỜ BẠC",
+        "description": "Mô tả hợp lệ trên 10 ký tự để kiểm tra bộ lọc",
+        "postType": "FIND_ROOM"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - Nội dung chứa từ khóa bị cấm: \"cờ bạc\"",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-BVA-004",
+    "description": "title 2 ký tự vi phạm min(3) và description 9 ký tự vi phạm min(10) trả 400",
+    "actor": "user",
+    "preconditions": ["landlord_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "title": "AB",
+        "description": "123456789",
+        "postType": "FIND_ROOM"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": ["title", "description"],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - Trả validation errors cho title và description",
+    "notes": "Verified in post-moderation.rbac.test.ts"
+  },
+  {
+    "case_id": "USER-POST-RBAC-005",
+    "description": "TENANT đăng tin RENT_OUT cho phòng không thuộc sở hữu bị chặn 403 (NR-03)",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "property_exists", "room_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "title": "Đăng ké phòng người khác",
+        "description": "Mô tả hợp lệ dài hơn 10 ký tự",
+        "postType": "RENT_OUT",
+        "propertyId": "@property.id",
+        "roomId": "@room.id"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - Bạn không có quyền đăng tin cho phòng này",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-RBAC-006",
+    "description": "TENANT chưa duyệt KYC đăng tin FIND_ROOMMATE bị chặn 403 TENANT_KYC_REQUIRED",
+    "actor": "user",
+    "preconditions": ["tenant_kyc_not_approved"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/posts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "title": "Tìm bạn ở ghép quận 1",
+        "description": "Tìm bạn ở ghép sạch sẽ, giờ giấc tự do",
+        "postType": "FIND_ROOMMATE"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "code": "TENANT_KYC_REQUIRED"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - code=TENANT_KYC_REQUIRED",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-007",
+    "description": "Tác giả sửa tiêu đề tin đang APPROVED -> tự động chuyển lại PENDING để duyệt lại",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "approved_post_exists"],
+    "request": {
+      "method": "PUT",
+      "endpoint": "/api/v1/posts/:id",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.approved_post_id" },
+      "query": {},
+      "body": {
+        "title": "Phòng trọ mới Q1 (đã cập nhật)"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "post_reverted_to_pending"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Cập nhật tiêu đề và đưa status về PENDING chờ Admin duyệt lại",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-RBAC-008",
+    "description": "Người dùng khác xóa bài đăng không phải của mình bị chặn 403 (NR-03)",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "approved_post_exists"],
+    "request": {
+      "method": "DELETE",
+      "endpoint": "/api/v1/posts/:id",
+      "headers": {},
+      "path": { "id": "@captured.approved_post_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - Bạn không có quyền xóa bài này",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-009",
+    "description": "Chủ trọ tạo hợp đồng cho phòng đang có tin APPROVED -> tin tự động ẩn sang CLOSED",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "tenant_kyc_approved", "approved_post_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "tenantId": "@tenant.id",
+        "startDate": "2026-12-20"
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "post_closed_on_contract_create"
+    },
+    "capture": {
+      "contract_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "201 Created - Hợp đồng PENDING được tạo và đóng bài đăng của phòng sang CLOSED",
+    "notes": "Verified in post.contract-visibility-lifecycle.test.ts"
+  },
+  {
+    "case_id": "USER-POST-010",
+    "description": "Tin đã ẩn CLOSED khi phòng có người thuê không hiển thị công khai trên GET /posts/:id (404)",
+    "actor": "public",
+    "preconditions": ["closed_post_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/posts/:id",
+      "headers": {},
+      "path": { "id": "@captured.approved_post_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Không tìm thấy tin đăng"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "404 Not Found - Tin ở trạng thái CLOSED bị ẩn khỏi công khai",
+    "notes": "Verified in post.lifecycle-moderation.test.ts"
+  },
+  {
+    "case_id": "USER-POST-011",
+    "description": "Chấm dứt hợp đồng trả phòng về AVAILABLE -> tin RENT_OUT nhảy lại APPROVED và xem công khai 200",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "pending_contract_exists", "closed_post_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.contract_id" },
+      "query": {},
+      "body": {
+        "status": "TERMINATED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "TERMINATED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "post_reopened_to_approved"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Phòng về AVAILABLE và reopenLatestRentOutPost mở lại tin RENT_OUT sang APPROVED",
+    "notes": "Verified in post.contract-visibility-lifecycle.test.ts"
+  }
+]

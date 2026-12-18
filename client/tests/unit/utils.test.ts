@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cn, formatCurrency, formatDate, formatPriceCompact } from '../../lib/utils';
+import { cn, formatCurrency, formatDate, formatPriceCompact, getPostStatusBadge } from '../../lib/utils';
 
 describe('cn', () => {
   it('gộp các class truthy và bỏ qua giá trị falsy', () => {
@@ -62,5 +62,14 @@ describe('formatDate', () => {
   it('trả "-" cho giá trị rỗng/không hợp lệ', () => {
     expect(formatDate(null)).toBe('-');
     expect(formatDate('not-a-date')).toBe('-');
+  });
+});
+
+describe('getPostStatusBadge', () => {
+  it('ánh xạ đúng nhãn và variant cho 4 trạng thái tin đăng', () => {
+    expect(getPostStatusBadge('PENDING')).toEqual({ label: 'Chờ duyệt', variant: 'warning' });
+    expect(getPostStatusBadge('APPROVED')).toEqual({ label: 'Đã duyệt', variant: 'success' });
+    expect(getPostStatusBadge('REJECTED')).toEqual({ label: 'Từ chối', variant: 'error' });
+    expect(getPostStatusBadge('CLOSED')).toEqual({ label: 'Đã đóng', variant: 'neutral' });
   });
 });
