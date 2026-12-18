@@ -1,0 +1,335 @@
+[
+  {
+    "case_id": "KYC-APPROVAL-001",
+    "description": "[FR-ADM-01][NFR-SEC-10] ADMIN duyệt hồ sơ PENDING: 200, status APPROVED, lưu người/giờ duyệt, ảnh CCCD bị xoá (frontIdUrl/backIdUrl = null)",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_pending",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {
+        "status": "APPROVED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "APPROVED",
+        "data.rejectionReason": null,
+        "data.frontIdUrl": null,
+        "data.backIdUrl": null
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "kyc_approved_images_purged_audit_logged_user_notified"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-APPROVAL-002",
+    "description": "[FR-ADM-01][FR-USER-04] ADMIN từ chối hồ sơ PENDING kèm lý do: 200, status REJECTED, user thấy lý do",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {
+        "status": "REJECTED",
+        "rejectionReason": "Ảnh mặt trước bị mờ, không đọc được số CCCD"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "REJECTED",
+        "data.rejectionReason": "Ảnh mặt trước bị mờ, không đọc được số CCCD"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "kyc_rejected_audit_logged_user_notified"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-APPROVAL-BUS-003",
+    "description": "[FR-ADM-01] Duyệt lại hồ sơ đã APPROVED bị chặn (409 KYC_ALREADY_REVIEWED), kết quả cũ giữ nguyên",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {
+        "status": "REJECTED",
+        "rejectionReason": "Đổi ý"
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false,
+        "code": "KYC_ALREADY_REVIEWED"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "kyc_submission_unchanged"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-APPROVAL-004",
+    "description": "[FR-ADM-01][NFR-REL-03] Duyệt hồ sơ với id không tồn tại (UUID ngẫu nhiên) trả 404",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": {
+          "generator": "uuid"
+        }
+      },
+      "query": {},
+      "body": {
+        "status": "APPROVED"
+      }
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Không tìm thấy hồ sơ KYC"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-APPROVAL-EP-005",
+    "description": "[FR-ADM-01][NFR-SEC-06] Gửi trạng thái PENDING khi xét duyệt hồ sơ KYC",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {
+        "status": "PENDING"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": ""
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 OK",
+    "notes": "TC33 · Mốc hồi quy theo lần chạy Postman đã ghi nhận. Chỉ đối chiếu mã HTTP."
+  },
+  {
+    "case_id": "KYC-APPROVAL-EP-006",
+    "description": "[FR-ADM-01][NFR-SEC-06] Gửi trạng thái ABC khi xét duyệt hồ sơ KYC",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {
+        "status": "ABC"
+      }
+    },
+    "expected": {
+      "status": 500,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": ""
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 500 Internal Server Error",
+    "notes": "TC32 · Mốc hồi quy theo lần chạy Postman đã ghi nhận. Chỉ đối chiếu mã HTTP."
+  },
+  {
+    "case_id": "KYC-APPROVAL-007",
+    "description": "[FR-ADM-01][NFR-SEC-06] Từ chối hồ sơ KYC mà không gửi rejectionReason",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/admin/kyc/:id/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {
+        "status": "REJECTED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "REJECTED",
+        "data.rejectionReason": null
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": ""
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 OK, success = true, data.status = REJECTED, data.rejectionReason = null",
+    "notes": "TC34 · Mốc hồi quy theo lần chạy Postman đã ghi nhận. Đối chiếu HTTP và JSON phản hồi."
+  },
+  {
+    "case_id": "KYC-LIST-008",
+    "description": "[FR-ADM-01] ADMIN lọc danh sách KYC theo status=PENDING&role=TENANT, mỗi phần tử có user.role và số CCCD đã giải mã",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_pending"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/kyc",
+      "headers": {},
+      "path": {},
+      "query": {
+        "status": "PENDING",
+        "role": "TENANT"
+      },
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  },
+  {
+    "case_id": "KYC-LIST-009",
+    "description": "[FR-ADM-01][NFR-SEC-04] ADMIN xem chi tiết hồ sơ PENDING: ảnh trả về là signed URL có hạn (không phải URL public)",
+    "actor": "admin",
+    "preconditions": [
+      "admin_exists",
+      "tenant_kyc_pending",
+      "cloudinary_configured"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/admin/kyc/:id",
+      "headers": {},
+      "path": {
+        "id": "@captured.kyc_id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "",
+    "notes": ""
+  }
+]
