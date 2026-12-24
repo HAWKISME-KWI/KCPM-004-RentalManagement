@@ -1,0 +1,825 @@
+[
+  {
+    "case_id": "REQ-001",
+    "description": "KYC chưa duyệt",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_not_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "code": "TENANT_KYC_REQUIRED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-002",
+    "description": "Còn hóa đơn chưa thanh toán",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved",
+      "tenant_unpaid_invoice_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "UNPAID_INVOICES_EXIST"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-003",
+    "description": "Ngày chuyển vào quá khứ",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "2026-12-01",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "moveInDate"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-004",
+    "description": "Ngày chuyển vào quá một năm",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "2028-01-01",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "moveInDate"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-005",
+    "description": "Thời hạn thuê 0 tháng",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 0,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "leaseTermMonths"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-006",
+    "description": "Thời hạn thuê 121 tháng",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 121,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "leaseTermMonths"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-007",
+    "description": "Tạo yêu cầu thuê hợp lệ",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "SUBMITTED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "rental_request_created"
+    },
+    "capture": {
+      "rental_request_id": "data.id"
+    },
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-008",
+    "description": "Gửi yêu cầu thuê trùng lặp",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved",
+      "rental_request_submitted"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 409
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-009",
+    "description": "Tenant khác PATCH (IDOR)",
+    "actor": "tenant",
+    "preconditions": [
+      "rental_request_exists",
+      "rental_request_submitted"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.rental_request_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CANCELLED"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-010",
+    "description": "Tenant hủy khi SUBMITTED",
+    "actor": "tenant02",
+    "preconditions": [
+      "rental_request_exists",
+      "rental_request_submitted"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.rental_request_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CANCELLED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "CANCELLED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "rental_request_status_updated"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-011",
+    "description": "Tạo yêu cầu mới sau khi hủy",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "SUBMITTED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "rental_request_created"
+    },
+    "capture": {
+      "rental_request_id": "data.id"
+    },
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-012",
+    "description": "Landlord từ chối",
+    "actor": "landlord",
+    "preconditions": [
+      "rental_request_exists",
+      "rental_request_submitted"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.rental_request_id"
+      },
+      "query": {},
+      "body": {
+        "status": "REJECTED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "REJECTED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "rental_request_status_updated"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-013",
+    "description": "Hủy yêu cầu đã REJECTED",
+    "actor": "tenant02",
+    "preconditions": [
+      "rental_request_rejected"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.rental_request_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CANCELLED"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-014",
+    "description": "Status SUBMITTED không hợp lệ",
+    "actor": "tenant",
+    "preconditions": [],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.rental_request_id"
+      },
+      "query": {},
+      "body": {
+        "status": "SUBMITTED"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "status"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-015",
+    "description": "Tạo yêu cầu cuối cùng",
+    "actor": "tenant02",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "SUBMITTED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "rental_request_created"
+    },
+    "capture": {
+      "rental_request_id": "data.id"
+    },
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-016",
+    "description": "GET /my chỉ thấy yêu cầu của mình",
+    "actor": "tenant02",
+    "preconditions": [
+      "rental_request_exists",
+      "tenant_other_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/rental-requests/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "PASS",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "REQ-017",
+    "description": "Số người vượt 50",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 51,
+        "note": "Muốn thuê dài hạn, thanh toán chuyển khoản."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "occupantsCount"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-018",
+    "description": "Ghi chú vượt 5000 ký tự",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "tenant_kyc_approved"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/rental-requests",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "moveInDate": "@fixture.moveInDate",
+        "leaseTermMonths": 12,
+        "occupantsCount": 2,
+        "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "note"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-019",
+    "description": "Landlord duyệt và sinh hợp đồng nháp",
+    "actor": "landlord",
+    "preconditions": [
+      "rental_request_exists",
+      "rental_request_submitted"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@fixture.submittedRentalRequestId"
+      },
+      "query": {},
+      "body": {
+        "status": "APPROVED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "rental_request_approved; draft_contract_created; notification_CONTRACT_created"
+    },
+    "capture": {},
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-020",
+    "description": "Landlord khác PATCH (IDOR)",
+    "actor": "landlord_other",
+    "preconditions": [
+      "rental_request_exists",
+      "rental_request_submitted"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@fixture.submittedRentalRequestId"
+      },
+      "query": {},
+      "body": {
+        "status": "APPROVED"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  },
+  {
+    "case_id": "REQ-021",
+    "description": "Hủy sau CONTRACT_READY",
+    "actor": "tenant",
+    "preconditions": [
+      "rental_request_exists",
+      "rental_request_contract_ready"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/rental-requests/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@fixture.contractReadyRentalRequestId"
+      },
+      "query": {},
+      "body": {
+        "status": "CANCELLED"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "NOT_RUN",
+    "actualResult": null,
+    "notes": ""
+  }
+]
