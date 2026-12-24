@@ -331,13 +331,23 @@ export const postService = {
     const roomConditions: Prisma.RoomWhereInput = {};
 
     // Lọc theo Giá & Diện tích (Thông qua Room)
-    if (minPrice || maxPrice || minArea || maxArea) {
+    const hasPrice = minPrice !== undefined || maxPrice !== undefined;
+    const hasArea = minArea !== undefined || maxArea !== undefined;
+    if (hasPrice || hasArea) {
       Object.assign(roomConditions, {
         status: 'AVAILABLE',
-        ...(minPrice && { priceMonthly: { gte: minPrice } }),
-        ...(maxPrice && { priceMonthly: { lte: maxPrice } }),
-        ...(minArea && { area: { gte: minArea } }),
-        ...(maxArea && { area: { lte: maxArea } }),
+        ...(hasPrice && {
+          priceMonthly: {
+            ...(minPrice !== undefined && { gte: minPrice }),
+            ...(maxPrice !== undefined && { lte: maxPrice }),
+          },
+        }),
+        ...(hasArea && {
+          area: {
+            ...(minArea !== undefined && { gte: minArea }),
+            ...(maxArea !== undefined && { lte: maxArea }),
+          },
+        }),
       });
     }
     if (roomTypeId) {
