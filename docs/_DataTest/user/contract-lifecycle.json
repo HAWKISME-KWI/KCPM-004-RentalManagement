@@ -1,0 +1,755 @@
+[
+  {
+    "case_id": "CTR-CREATE-001",
+    "description": "LANDLORD (hoặc STAFF có quyền APPOINTMENTS) tạo hợp đồng hợp lệ cho phòng AVAILABLE và tenant đã duyệt KYC -> 201 PENDING, phòng chuyển ngay sang RENTED",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "tenant_exists", "tenant_kyc_approved", "room_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "tenantId": "@tenant.id",
+        "startDate": "2026-12-25",
+        "endDate": "2027-12-25",
+        "depositPaid": 5000000,
+        "monthlyRent": 5000000,
+        "terms": "Hợp đồng thuê phòng test K0H2-12"
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "contract_created_pending_room_rented_posts_closed"
+    },
+    "capture": {
+      "pending_contract_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "201 Created - Tạo hợp đồng thành công (status=PENDING, lưu contractId); phòng test riêng chuyển sang RENTED ngay khi tạo",
+    "notes": "Verified via Postman on DB dev (tài khoản phụ landlord02 + phòng test riêng, không đụng T-101) & DB-less unit test contract.lifecycle-validation.test.ts. contract.service.ts:74-97."
+  },
+  {
+    "case_id": "CTR-CREATE-BVA-002",
+    "description": "Tạo hợp đồng có endDate <= startDate -> bị Zod chặn 400 (field endDate)",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "tenant_exists", "room_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "tenantId": "@tenant.id",
+        "startDate": "2027-01-10",
+        "endDate": "2027-01-10",
+        "depositPaid": 5000000,
+        "monthlyRent": 5000000
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": ["data"],
+      "validation_errors": ["endDate"],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - errors=[{field:\"endDate\", message:\"Ngày kết thúc phải sau ngày bắt đầu\"}] (không ghi DB)",
+    "notes": "Verified via Postman (đã chụp ảnh response) & DB-less unit test. Lệch tài liệu: SRS §10.3 & README ghi 422 (errors[].path), code validate.middleware.ts:22 trả 400 (errors[].field) khớp 52/52 case trong docs/_DataTest."
+  },
+  {
+    "case_id": "CTR-CREATE-BVA-003",
+    "description": "Tạo hợp đồng có thời hạn > 5 năm (365 * 5 ngày) -> bị Zod chặn 400 (field endDate)",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "tenant_exists", "room_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "tenantId": "@tenant.id",
+        "startDate": "2026-12-25",
+        "endDate": "2032-01-01",
+        "depositPaid": 5000000,
+        "monthlyRent": 5000000
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": ["data"],
+      "validation_errors": ["endDate"],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - errors[].field=\"endDate\" (thời hạn vượt quá 5 năm, không ghi DB)",
+    "notes": "Verified via Postman & DB-less unit test. Lệch tài liệu: SRS §10.3 ghi 422, code validate.middleware.ts:22 trả 400 (resource.validation.ts:125-128)."
+  },
+  {
+    "case_id": "CTR-CREATE-BVA-004",
+    "description": "Tạo hợp đồng có depositPaid hoặc monthlyRent âm -> bị Zod chặn 400",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "tenant_exists", "room_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "tenantId": "@tenant.id",
+        "startDate": "2026-12-25",
+        "endDate": "2027-12-25",
+        "depositPaid": -1000,
+        "monthlyRent": -5000000
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": ["data"],
+      "validation_errors": ["depositPaid", "monthlyRent"],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - errors[].field gồm depositPaid và monthlyRent (không ghi DB)",
+    "notes": "Verified via Postman & DB-less unit test. Lệch tài liệu: SRS §10.3 ghi 422, code trả 400 (validate.middleware.ts:22 + numeric.ts:44-55)."
+  },
+  {
+    "case_id": "CTR-CREATE-RBAC-005",
+    "description": "TENANT (hoặc STAFF không có quyền APPOINTMENTS) gọi POST /contracts -> 403 Forbidden",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "room_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "tenantId": "@tenant.id",
+        "startDate": "2026-12-25",
+        "endDate": "2027-12-25",
+        "depositPaid": 5000000,
+        "monthlyRent": 5000000
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - Từ chối TENANT tạo hợp đồng (không ghi DB)",
+    "notes": "Verified via Postman & contract.rbac-http.test.ts (gồm cả case STAFF thiếu quyền APPOINTMENTS cũng bị 403). contract.route.ts:22."
+  },
+  {
+    "case_id": "CTR-CREATE-BUS-006",
+    "description": "Tạo hợp đồng cho phòng đã có hợp đồng PENDING hoặc ACTIVE -> 400 (ROOM_ALREADY_RENTED)",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "tenant_exists", "tenant_kyc_approved", "pending_contract_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts",
+      "headers": { "Content-Type": "application/json" },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "tenantId": "@tenant.id",
+        "startDate": "2026-12-25",
+        "endDate": "2027-12-25",
+        "depositPaid": 5000000,
+        "monthlyRent": 5000000
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "ROOM_ALREADY_RENTED"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - code=ROOM_ALREADY_RENTED (chặn tạo trùng hợp đồng trên phòng đang PENDING/ACTIVE)",
+    "notes": "Verified via Postman & contract.lifecycle-validation.test.ts (nhánh race condition trong transaction trả 409 cũng đã phủ unit test). contract.service.ts:34-40, 66-72."
+  },
+  {
+    "case_id": "CTR-SIGN-007",
+    "description": "TENANT đúng hợp đồng gọi PATCH /:id/sign -> 200, status chuyển PENDING -> ACTIVE, ghi tenantSignedAt (phòng giữ RENTED từ lúc tạo)",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "pending_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/sign",
+      "headers": {},
+      "path": { "id": "@captured.pending_contract_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "ACTIVE"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "contract_activated_tenant_signed"
+    },
+    "capture": {
+      "active_contract_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Cập nhật status=ACTIVE và ghi tenantSignedAt trên hợp đồng test",
+    "notes": "Verified via Postman & contract.signature.test.ts. Lưu ý: phòng đã chuyển RENTED từ lúc POST /contracts tạo PENDING."
+  },
+  {
+    "case_id": "CTR-SIGN-RBAC-008",
+    "description": "LANDLORD gọi PATCH /:id/sign -> 403 Forbidden (chỉ TENANT được ký)",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "pending_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/sign",
+      "headers": {},
+      "path": { "id": "@captured.pending_contract_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - Từ chối LANDLORD gọi endpoint ký hợp đồng của TENANT",
+    "notes": "Verified via Postman & contract.rbac-http.test.ts. Middleware authorize('TENANT') tại contract.route.ts:23."
+  },
+  {
+    "case_id": "CTR-SIGN-BUS-009",
+    "description": "TENANT ký hợp đồng lần 2 (đã có tenantSignedAt) -> 409 Conflict",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/sign",
+      "headers": {},
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn đã ký hợp đồng này rồi"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "409 Conflict - \"Bạn đã ký hợp đồng này rồi\" (không thay đổi DB)",
+    "notes": "Verified via Postman & contract.lifecycle-validation.test.ts. Lệch mô tả: mô tả ghi 400, code contract.service.ts:156-158 trả 409."
+  },
+  {
+    "case_id": "CTR-SIGN-IDOR-010",
+    "description": "TENANT khác (tenant_other) cố ký hợp đồng không phải của mình -> 403 Forbidden",
+    "actor": "user",
+    "preconditions": ["tenant_other_exists", "pending_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/sign",
+      "headers": {},
+      "path": { "id": "@captured.pending_contract_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền ký hợp đồng này"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - \"Bạn không có quyền ký hợp đồng này\" khi gọi bằng tenant02",
+    "notes": "Verified via Postman & contract.signature.test.ts. contract.service.ts:153-155."
+  },
+  {
+    "case_id": "CTR-STATUS-011",
+    "description": "LANDLORD (hoặc STAFF có APPOINTMENTS) chuyển hợp đồng đã quá endDate từ ACTIVE -> EXPIRED -> 200, phòng về AVAILABLE và mở lại tối đa 1 tin RENT_OUT",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {
+        "status": "EXPIRED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "EXPIRED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "contract_expired_room_available_occupancy_superseded"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Hợp đồng ngắn hạn đã quá hạn (2026-12-01 -> 2026-12-20, sau khi ký ACTIVE) chuyển sang EXPIRED và trả phòng test về AVAILABLE",
+    "notes": "Verified via Postman & contract.lifecycle-validation.test.ts. Lưu ý: nếu hợp đồng chưa ký (PENDING) hoặc endDate còn ở tương lai sẽ trả 400 (contract.service.ts:412-430)."
+  },
+  {
+    "case_id": "CTR-STATUS-BUS-012",
+    "description": "LANDLORD cố chuyển trực tiếp hợp đồng ACTIVE sang TERMINATED qua PATCH /:id/status -> bị chặn 400 TERMINATION_REQUIRES_ADMIN",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {
+        "status": "TERMINATED"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "code": "TERMINATION_REQUIRES_ADMIN"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - code=TERMINATION_REQUIRES_ADMIN (hợp đồng vẫn giữ ACTIVE)",
+    "notes": "Verified via Postman & contract.lifecycle-validation.test.ts. Lệch mô tả: chỉ PENDING -> TERMINATED mới gọi trực tiếp được; ACTIVE/SUSPENDED phải đi qua luồng termination-requests (contract.service.ts:431-437)."
+  },
+  {
+    "case_id": "CTR-STATUS-BVA-013",
+    "description": "LANDLORD gọi PATCH /:id/status với giá trị ngoài enum contractStatusSchema (vd INVALID hoặc SUSPENDED) -> bị Zod chặn 400",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/:id/status",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {
+        "status": "INVALID_STATUS"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": ["data"],
+      "validation_errors": ["status"],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - errors[].field=\"status\" (không đổi DB)",
+    "notes": "Verified via Postman & contract.rbac-http.test.ts (gồm cả case SUSPENDED bị 400). Điểm lệch: SRS §10.3 ghi 422; enum Prisma ContractStatus có SUSPENDED nhưng Zod contractStatusSchema (resource.validation.ts:130-132) chưa nhận."
+  },
+  {
+    "case_id": "CTR-LIST-IDOR-014",
+    "description": "LANDLORD khác (landlord_other) gọi GET /contracts/my -> 200 nhưng KHÔNG thấy hợp đồng thuộc landlord chính (chống IDOR)",
+    "actor": "user",
+    "preconditions": ["landlord_other_exists", "active_contract_exists"],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/contracts/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - landlord03 gọi GET /contracts/my trả data=[] (không thấy hợp đồng của landlord02)",
+    "notes": "Verified via Postman (đã chụp ảnh response) & contract.lifecycle-validation.test.ts. TENANT gọi PATCH /:id/status bị 403 đã phủ trong contract.rbac-http.test.ts."
+  },
+  {
+    "case_id": "CTR-RENEW-015",
+    "description": "TENANT (hoặc LANDLORD) tạo đề xuất gia hạn hợp lệ cho hợp đồng ACTIVE -> 201 PENDING (sau đó đối chiếu GET /renewal-requests?status=PENDING)",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "active_contract_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts/:id/renewal-requests",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {
+        "proposedEndDate": "2028-06-13",
+        "proposedMonthlyRent": 5500000,
+        "note": "Đề xuất gia hạn thêm 6 tháng với mức thuê mới."
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "renewal_request_created_pending"
+    },
+    "capture": {
+      "renewal_request_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "201 Created - Tạo đề xuất gia hạn status=PENDING (lưu renewalRequestId); GET /renewal-requests?status=PENDING trả đúng request vừa tạo",
+    "notes": "Verified via Postman & contract.termination-renewal.test.ts."
+  },
+  {
+    "case_id": "CTR-RENEW-BUS-016",
+    "description": "Tạo đề xuất gia hạn có proposedEndDate ở quá khứ hoặc không sau endDate hiện tại -> 400",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "active_contract_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts/:id/renewal-requests",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {
+        "proposedEndDate": "2020-01-01",
+        "note": "Ngày đề xuất ở quá khứ"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Ngày kết thúc mới phải sau ngày hết hạn hiện tại"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - \"Ngày kết thúc mới phải sau ngày hết hạn hiện tại\" (không tạo bản ghi)",
+    "notes": "Verified via Postman & contract.termination-renewal.test.ts. Kiểm tra ở tầng service contractLifecycle.service.ts:700-708."
+  },
+  {
+    "case_id": "CTR-RENEW-017",
+    "description": "Bên còn lại (LANDLORD) phản hồi APPROVED đề xuất gia hạn -> 200, cập nhật endDate, monthlyRent và reset expiryNotified=false",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/renewal-requests/:requestId/respond",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "requestId": "@captured.renewal_request_id" },
+      "query": {},
+      "body": {
+        "status": "APPROVED",
+        "note": "Đồng ý gia hạn theo đề xuất của bên thuê."
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "APPROVED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "renewal_approved_contract_extended_expiry_notified_reset"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Đề xuất chuyển APPROVED, hợp đồng cập nhật endDate/monthlyRent mới và reset expiryNotified=false",
+    "notes": "Verified via Postman & contract.termination-renewal.test.ts (nhánh DECLINED giữ nguyên contract và respond lần 2 trả 409 cũng đã phủ unit test)."
+  },
+  {
+    "case_id": "CTR-RENEW-RBAC-018",
+    "description": "Bên đề xuất (TENANT) cố tự phản hồi đề xuất gia hạn của chính mình -> 403 Forbidden",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/renewal-requests/:requestId/respond",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "requestId": "@captured.renewal_request_id" },
+      "query": {},
+      "body": {
+        "status": "APPROVED"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không thể tự phản hồi đề xuất của chính mình"
+      },
+      "json_absent": ["data"],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - \"Bạn không thể tự phản hồi đề xuất của chính mình\" khi gọi trên đề xuất đang PENDING",
+    "notes": "Verified via Postman (đã tạo đề xuất mới proposedEndDate=2028-12-25 để test đúng trạng thái PENDING) & contract.termination-renewal.test.ts. contractLifecycle.service.ts:771-773."
+  },
+  {
+    "case_id": "CTR-TERM-BVA-019",
+    "description": "POST /:id/termination-requests với details < 20 ký tự -> bị Zod chặn 400 (field details)",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "active_contract_exists"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts/:id/termination-requests",
+      "headers": { "Content-Type": "multipart/form-data" },
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {
+        "reason": "MUTUAL_AGREEMENT",
+        "details": "Quá ngắn (<20 ký tự)",
+        "images": { "generator": "image", "format": "png", "filename": "evidence.png" }
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": ["data"],
+      "validation_errors": ["details"],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - errors[].field=\"details\" (không tạo yêu cầu)",
+    "notes": "Verified via Postman & contract.lifecycle-validation.test.ts. Lệch tài liệu: SRS §10.3 ghi 422, code trả 400."
+  },
+  {
+    "case_id": "CTR-TERM-020",
+    "description": "TENANT gửi yêu cầu chấm dứt hợp lệ (multipart >= 1 ảnh, reason LANDLORD_VIOLATION, details >= 20 ký tự) -> 201 PENDING",
+    "actor": "user",
+    "preconditions": ["tenant_exists", "active_contract_exists", "cloudinary_configured"],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/contracts/:id/termination-requests",
+      "headers": { "Content-Type": "multipart/form-data" },
+      "path": { "id": "@captured.active_contract_id" },
+      "query": {},
+      "body": {
+        "reason": "LANDLORD_VIOLATION",
+        "details": "Mô tả chi tiết lý do chấm dứt hợp đồng dài hơn hai mươi ký tự.",
+        "images": { "generator": "image", "format": "png", "filename": "evidence.png" }
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "termination_request_created_pending_with_attachment"
+    },
+    "capture": {
+      "termination_request_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "201 Created - Tạo yêu cầu chấm dứt status=PENDING kèm ảnh bằng chứng Cloudinary; GET /termination-requests?status=PENDING trả đúng request",
+    "notes": "Verified via Postman & contract.termination-renewal.test.ts."
+  },
+  {
+    "case_id": "CTR-TERM-ADMIN-021",
+    "description": "Actor: ADMIN (ghi chung trong user/contract-lifecycle.json để tránh conflict K0H2-14) - duyệt APPROVED yêu cầu chấm dứt (reviewNote >= 10) -> 200, refundStatus=PENDING",
+    "actor": "admin",
+    "preconditions": ["admin_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/termination-requests/:requestId/review",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "requestId": "@captured.termination_request_id" },
+      "query": {},
+      "body": {
+        "status": "APPROVED",
+        "reviewNote": "Admin đã kiểm tra bằng chứng và chấp thuận yêu cầu chấm dứt."
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "APPROVED",
+        "data.refundStatus": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "termination_approved_refund_pending_contract_still_active"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Yêu cầu chuyển status=APPROVED, refundStatus=PENDING (hoàn đủ 5000000 cho LANDLORD_VIOLATION); hợp đồng giữ ACTIVE chờ 2 bên ký",
+    "notes": "Verified via Postman & contract.termination-renewal.test.ts. Ngoại lệ thư mục K0H2-12: đặt tại docs/_DataTest/user/ thay vì admin/ để tránh conflict K0H2-14."
+  },
+  {
+    "case_id": "CTR-TERM-SIGN-022",
+    "description": "Cả 2 bên (LANDLORD rồi TENANT) ký đồng thuận chấm dứt PATCH /termination-requests/:requestId/sign -> sau chữ ký thứ 2, hợp đồng TERMINATED, phòng AVAILABLE",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "tenant_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/termination-requests/:requestId/sign",
+      "headers": {},
+      "path": { "requestId": "@captured.termination_request_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.contract.status": "TERMINATED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "termination_both_signed_contract_terminated_room_available"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Lần 1 (LANDLORD) ghi landlordSignedAt (hợp đồng vẫn ACTIVE); lần 2 (TENANT) hoàn tất ký -> contract.status=TERMINATED và phòng về AVAILABLE",
+    "notes": "Verified via Postman & contract.termination-renewal.test.ts. BUG ghi nhận cho [CONTRACT-FIX]: contract.route.ts:62 cho ADMIN gọi nhưng contractLifecycle.service.ts:405-412 luôn chặn 403."
+  },
+  {
+    "case_id": "CTR-TERM-REFUND-023",
+    "description": "LANDLORD (hoặc STAFF APPOINTMENTS có ?scope=landlord) xác nhận hoàn cọc PATCH /termination-requests/:requestId/refund-paid -> 200, refundStatus PENDING -> PAID",
+    "actor": "user",
+    "preconditions": ["landlord_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/termination-requests/:requestId/refund-paid",
+      "headers": {},
+      "path": { "requestId": "@captured.termination_request_id" },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.refundStatus": "PAID"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "deposit_refund_status_paid"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Xác nhận hoàn cọc thành công (refundStatus: PENDING -> PAID)",
+    "notes": "Verified via Postman & contract.termination-renewal.test.ts. BUG ghi nhận cho [CONTRACT-FIX]: contract.controller.ts:137-143 truyền lifecycleActor(req).id thay vì resourceOwnerId(req) -> STAFF (role TENANT có APPOINTMENTS) gọi thiếu ?scope=landlord bị 403."
+  },
+  {
+    "case_id": "CTR-TERM-FORCE-024",
+    "description": "Actor: ADMIN (ghi chung trong user/contract-lifecycle.json để tránh conflict K0H2-14) - cưỡng chế chấm dứt tại Postman folder 25. Cleanup (destructive), luôn giữ banTarget='NONE'",
+    "actor": "admin",
+    "preconditions": ["admin_exists", "active_contract_exists"],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/contracts/termination-requests/:requestId/force-terminate",
+      "headers": { "Content-Type": "application/json" },
+      "path": { "requestId": "@captured.termination_request_id_2" },
+      "query": {},
+      "body": {
+        "reviewNote": "Admin cưỡng chế chấm dứt hợp đồng test K0H2-12",
+        "banTarget": "NONE"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.contract.status": "TERMINATED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "contract_force_terminated_room_available_no_user_banned"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "200 OK - Admin cưỡng chế chấm dứt hợp đồng test thứ 2 (banTarget=\"NONE\") -> contract.status=TERMINATED, phòng về AVAILABLE, không khoá tài khoản nào",
+    "notes": "Verified via Postman folder '25. Cleanup (destructive)' -> 'Force terminate (ADMIN)' & contract.termination-renewal.test.ts. Lưu ý: endpoint không có Zod schema, tự check reviewNote >= 5 ký tự (400)."
+  }
+]
