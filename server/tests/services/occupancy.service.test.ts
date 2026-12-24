@@ -465,6 +465,30 @@ describe('occupancyService.resolveVerifiedOccupancy', () => {
   });
 });
 
+describe('K0H2-13 · FR-OCC-02 · Phạm vi chủ trọ', () => {
+  it('hàng đợi chỉ gồm bản PENDING chưa bị thay thế của chủ trọ', async () => {
+    await occupancyService.listPending(LANDLORD_ID);
+    expect(mocks.declarationFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { status: 'PENDING', supersededAt: null, room: { property: { landlordId: LANDLORD_ID } } },
+    }));
+  });
+
+  it('không đọc lịch sử nếu khác chủ trọ', async () => {
+    const actor = { userId: 'other', role: 'LANDLORD' };
+    await expectAppError(occupancyService.getRoomOccupancy(actor, ROOM_ID), 403);
+    expect(mocks.declarationFindMany).not.toHaveBeenCalled();
+  });
+
+  it('trả lịch sử nhưng bỏ qua bản đã từ chối khi chọn bản hiện tại', async () => {
+    const pending = declarationRow();
+    const history = [declarationRow({ id: 'old', status: 'REJECTED' }), pending];
+    mocks.declarationFindMany.mockResolvedValue(history);
+    const actor = { userId: LANDLORD_ID, role: 'LANDLORD' };
+    const result = await occupancyService.getRoomOccupancy(actor, ROOM_ID);
+    expect(result).toMatchObject({ current: pending, history });
+  });
+});
+
 describe('occupancyService.getRoomOccupancy', () => {
   it('tenant không có hợp đồng và không phải bạn ở ghép -> 403', async () => {
     mocks.contractFindFirst.mockResolvedValue(null);

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '@prisma/client';
 import { invoiceService } from '../../src/services/invoice.service';
+import { invoicePreviewSchema } from '../../src/validations/resource.validation';
 
 /**
  * HOÁ ĐƠN (Batch Occupancy/Invoice) — Prisma + occupancy mock toàn bộ.
@@ -21,6 +22,8 @@ const mocks = vi.hoisted(() => ({
   invoiceFindUnique: vi.fn(),
   invoiceCreate: vi.fn(),
   invoiceUpdate: vi.fn(),
+  invoiceUpdateMany: vi.fn(),
+  invoiceFindUniqueOrThrow: vi.fn(),
   meterReadingFindUnique: vi.fn(),
   resolveOccupancy: vi.fn(),
   notify: vi.fn(),
@@ -34,6 +37,8 @@ vi.mock('../../src/config/db', () => ({
       findUnique: mocks.invoiceFindUnique,
       create: mocks.invoiceCreate,
       update: mocks.invoiceUpdate,
+      updateMany: mocks.invoiceUpdateMany,
+      findUniqueOrThrow: mocks.invoiceFindUniqueOrThrow,
     },
     meterReading: { findUnique: mocks.meterReadingFindUnique },
   },
@@ -115,6 +120,68 @@ beforeEach(() => {
   mocks.invoiceCreate.mockImplementation(async ({ data }: { data: Record<string, unknown> }) =>
     createdInvoice(data),
   );
+});
+
+describe('K0H2-13 · FR-INV-04 · Bảo toàn hóa đơn khi thanh toán', () => {
+  const invoice = {
+    id: 'invoice-1', tenantId: TENANT_ID, status: 'UNPAID', room: roomRow(),
+    totalAmount: '3695000', electricityStart: 1000, electricityEnd: 1120, waterConsumption: 15,
+  };
+
+  it('chỉ cập nhật trạng thái và ngày thanh toán trên hóa đơn chưa trả', async () => {
+    mocks.invoiceFindUnique.mockResolvedValue(invoice);
+    mocks.invoiceUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.invoiceFindUniqueOrThrow.mockResolvedValue({ ...invoice, status: 'PAID' });
+    await invoiceService.payInvoice(LANDLORD_ID, invoice.id);
+    expect(mocks.invoiceUpdateMany).toHaveBeenCalledWith({
+      where: { id: invoice.id, status: { not: 'PAID' } },
+      data: { status: 'PAID', paidAt: expect.any(Date) },
+    });
+    expect(mocks.invoiceUpdate).not.toHaveBeenCalled();
+  });
+
+  it('chặn trả lại và phát hành lại với phụ phí, chỉ số khác khi đã PAID', async () => {
+    mocks.invoiceFindUnique.mockResolvedValue({ ...invoice, status: 'PAID' });
+    mocks.meterReadingFindUnique.mockResolvedValue(readingRow({ electricityEnd: 1500 }));
+    await expectAppError(invoiceService.payInvoice(LANDLORD_ID, invoice.id), 400);
+    await expectAppError(invoiceService.generateInvoice(LANDLORD_ID, input({ otherFee: 9000 })), 409, 'INVOICE_EXISTS');
+    expect(mocks.invoiceUpdateMany).not.toHaveBeenCalled();
+    expect(mocks.invoiceUpdate).not.toHaveBeenCalled();
+    expect(mocks.invoiceCreate).not.toHaveBeenCalled();
+    expect(mocks.notify).not.toHaveBeenCalled();
+  });
+
+  it('chủ trọ khác không được thanh toán', async () => {
+    mocks.invoiceFindUnique.mockResolvedValue(invoice);
+    await expectAppError(invoiceService.payInvoice('other', invoice.id), 403);
+    expect(mocks.invoiceUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it('hai người cùng xác nhận, lệnh đến sau không gửi thông báo lần hai', async () => {
+    mocks.invoiceFindUnique.mockResolvedValue(invoice);
+    mocks.invoiceUpdateMany.mockResolvedValue({ count: 0 });
+    await expectAppError(invoiceService.payInvoice(LANDLORD_ID, invoice.id), 400);
+    expect(mocks.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('K0H2-13 · Phụ phí trong query preview', () => {
+  it('phân biệt chuỗi rỗng và số 0 trước khi tính tiền', () => {
+    expect(invoicePreviewSchema.parse(input({ otherFee: '0' })).otherFee).toBe(0);
+    const empty = invoicePreviewSchema.safeParse(input({ otherFee: '' }));
+    if (empty.success) {
+      expect(empty.data.otherFee).toBeUndefined();
+    } else {
+      expect(empty.error.issues.map(issue => issue.path)).toEqual([['otherFee']]);
+    }
+  });
+
+  it('chấp nhận đúng 100 triệu và từ chối khi vượt trần hoặc sai định dạng', () => {
+    expect(invoicePreviewSchema.parse(input({ otherFee: '100000000' })).otherFee).toBe(100000000);
+    for (const otherFee of ['100000001', 'abc']) {
+      expect(invoicePreviewSchema.safeParse(input({ otherFee })).success).toBe(false);
+    }
+  });
 });
 
 describe('invoiceService.generateInvoice — điện', () => {
