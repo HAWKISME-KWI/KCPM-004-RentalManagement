@@ -143,7 +143,7 @@ RENTALMANAGEMENT-KCPM/
 │   └── tests/                 # unit / integration / validation / middleware
 ├── tests/e2e/api/             # CodeceptJS API smoke tests
 ├── docs/                      # SRS, Postman v3, DataTest, Excel, images, Report, TESTING.md
-├── scripts/                   # sonar-scan.mjs
+├── scripts/                   # sonar-scan.mjs, audit-client-img.mjs (+ baseline, test)
 ├── .postman/resources.yaml    # metadata workspace Postman → docs/_Postman
 ├── codecept.conf.ts           # cấu hình CodeceptJS (REST helper)
 └── package.json               # script test/coverage/sonar dùng chung
@@ -492,9 +492,10 @@ Invoke-RestMethod -Uri http://localhost:3000/api/v1/auth/me `
 | `npm run coverage` | Coverage server + client (lcov) | Như trên |
 | `npm run sonar` | Gửi SonarQube (Docker) | `.env.sonar` có `SONAR_TOKEN`, Docker đang chạy |
 | `npm run check` | `coverage` → `sonar` | Như trên |
-| `npm run test:scripts` | Test script sinh Excel/Postman | `npm install` (Node 24) |
+| `npm run test:scripts` | Test script sinh Excel/Postman + audit `<img>` client (23 test) | `npm install` (Node 24) |
 | `npm run excel:generate` | Sinh lại workbook test case | `exceljs` trong devDependencies |
 | `npm run postman:export` | Sinh Postman v2.1 JSON từ YAML v3 | `js-yaml` trong devDependencies |
+| `npm run audit:client-img` | Audit thẻ `<img>` trong client so với `scripts/client-img-baseline.json` (`--strict` để fail khi vượt baseline) | `npm install` |
 | `npm run typecheck` (trong `server/`) | Kiểm tra type với `tsconfig.test.json` | — |
 
 Cấu hình nhanh E2E (tuỳ chọn biến môi trường):
@@ -519,20 +520,21 @@ Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md)
 **Bộ tài liệu kiểm thử đi kèm:**
 
 - Dữ liệu test JSON: [`docs/_DataTest`](docs/_DataTest/README.md) (theo actor
-  `admin` / `auth` / `public` / `user`; mỗi case có `case_id`, `preconditions`,
+  `admin` / `appointment` / `auth` / `public` / `user`; mỗi case có `case_id`, `preconditions`,
   `request`, `expected`, `capture`, kèm tuỳ chọn `executionStatus`, `actualResult`,
-  `notes` để ghi kết quả kiểm chứng; hiện có **15 file / 166 case**).
+  `notes` để ghi kết quả kiểm chứng; hiện có **20 file / 263 case**).
 - Test case Excel: [`docs/_Excel/example-test-cases.xlsx`](docs/_Excel/example-test-cases.xlsx)
   (sheet `INDEX` tổng hợp + mỗi file JSON trong `docs/_DataTest` một sheet 15 cột;
-  hiện có **15 file / 166 test case**, trong đó **50 case** expected 2xx–3xx và
-  **116 case** expected 4xx–5xx; 86 case đã ghi `Passed`). Sinh lại workbook:
+  hiện có **20 file / 263 test case**, trong đó **91 case** expected 2xx–3xx và
+  **172 case** expected 4xx–5xx; 257 case đã ghi `Passed`, 6 `Failed`, 0 `Not Run`). Sinh lại workbook:
   `npm run excel:generate` (xem [`docs/_Excel/README.md`](docs/_Excel/README.md)).
 - Postman: [`docs/_Postman`](docs/_Postman/README.md) — YAML Collection Format v3
   là nguồn (203 request / 26 folder, environment 81 biến), kèm bản
   `RENTALMANAGEMENT-KCPM.postman_collection.json` (v2.1) để import và hiển thị
   request bình thường. Nếu mở file `.request.yaml` chỉ thấy raw YAML, hãy import
   file JSON; sinh lại bằng `npm run postman:export`.
-- Báo cáo tiến độ Sprint-01 (tuần 1), kèm bảng đóng góp thành viên: [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md).
+- Báo cáo tiến độ Sprint-01 (tuần 1), kèm bảng đóng góp thành viên: [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md);
+  Sprint-02 (tuần 2): [`docs/Report/Week_2_Report.md`](docs/Report/Week_2_Report.md).
 
 ---
 
@@ -601,6 +603,7 @@ Mẫu: [`client/.env.example`](client/.env.example).
 | `npm run db:notification-queues`, `db:notification-links` | Delta SQL cho thông báo |
 | `npm run evidence:*` | Kiểm tra/di chuyển ảnh bảo trì |
 | `npm run db:occupancy:seed:dev` | Seed dữ liệu tạm trú cho dev |
+| `npm run db:appt:fixtures` | Dựng fixture `docs/_DataTest/appointment/*`: 2 tin `RENT_OUT` (PENDING + APPROVED hết hạn) trên phòng `803` |
 
 > Các script `db:*` có hậu tố `:preflight` để chạy thử, không thay đổi dữ liệu.
 
@@ -633,6 +636,20 @@ docker-compose). Quy trình gợi ý:
    - chạy `next start` sau reverse proxy (Nginx/Cloudflare...).
 4. **Kiểm tra sau deploy:** `/health`, `/api-docs`, đăng nhập, upload ảnh, gửi OTP,
    chat realtime qua wss.
+
+### 12.1 CI/CD (GitHub Actions)
+
+- `.github/workflows/backend-ci.yml`: job `test` (Postgres service + `prisma db push`
+  + seed + `npm test`) chạy khi `pull_request` chạm `server/**`; job `publish` build
+  và push image `ghcr.io/<repo>/backend`.
+- `.github/workflows/frontend-ci.yml`: job `test` (`npm run lint`, `npm run build`,
+  `node scripts/audit-client-img.mjs --strict`) khi `pull_request` chạm `client/**`;
+  job `publish` push image `ghcr.io/<repo>/frontend`.
+- `push` chỉ trigger trên `main`, `master`, `develop` **và** tag `v*` — nhánh công việc
+  (`K0H2-*`, `Sprint-*`) đi qua đường `pull_request` nên không cần thêm vào `push.branches`
+  (tránh build 2 lần cho cùng 1 commit).
+- Image được gắn tag: `sha-<short>`, `latest` và `type=semver,pattern={{version}}` — push
+  tag dạng `v1.2.3` sẽ tạo image tag `1.2.3`.
 
 ---
 

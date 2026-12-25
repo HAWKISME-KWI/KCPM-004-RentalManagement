@@ -55,7 +55,7 @@ describe('post search HTTP validation + controller boundary behavior', () => {
     });
   });
 
-  it('[BUG] drops roomTypeId while forwarding zero price boundary on GET /posts/search', async () => {
+  it('forwards roomTypeId and zero price boundary on GET /posts/search', async () => {
     const res = await request(app)
       .get('/api/v1/posts/search')
       .query({ roomTypeId: ROOM_TYPE_ID, minPrice: '0', maxPrice: '3500000' });
@@ -63,14 +63,13 @@ describe('post search HTTP validation + controller boundary behavior', () => {
     expect(res.status).toBe(200);
     expect(mocks.searchPosts).toHaveBeenCalledTimes(1);
     expect(mocks.searchPosts.mock.calls[0][0]).toMatchObject({
+      roomTypeId: ROOM_TYPE_ID,
       minPrice: 0,
       maxPrice: 3500000,
     });
-    // Bug hiện tại ở postController.search: không forward roomTypeId xuống service.
-    expect(mocks.searchPosts.mock.calls[0][0]).not.toHaveProperty('roomTypeId');
   });
 
-  it('[BUG] drops roomTypeId while forwarding boundary coordinates and radius on POST /posts/search', async () => {
+  it('forwards roomTypeId, boundary coordinates and radius on POST /posts/search', async () => {
     const res = await request(app).post('/api/v1/posts/search').send({
       roomTypeId: ROOM_TYPE_ID,
       minPrice: 1500000,
@@ -83,27 +82,26 @@ describe('post search HTTP validation + controller boundary behavior', () => {
     expect(res.status).toBe(200);
     expect(mocks.searchPosts).toHaveBeenCalledTimes(1);
     expect(mocks.searchPosts.mock.calls[0][0]).toMatchObject({
+      roomTypeId: ROOM_TYPE_ID,
       minPrice: 1500000,
       maxPrice: 4000000,
       lat: -90,
       lng: 180,
       radius: 1000,
     });
-    // Bug hiện tại ở postController.searchByLocation: không forward roomTypeId xuống service.
-    expect(mocks.searchPosts.mock.calls[0][0]).not.toHaveProperty('roomTypeId');
   });
 
-  it('[BUG] allows negative price and minPrice > maxPrice through validation with 200 instead of 400', async () => {
+  it('rejects negative price and minPrice > maxPrice with 400', async () => {
     const negRes = await request(app)
       .post('/api/v1/posts/search')
       .send({ minPrice: -100000 });
-    expect(negRes.status).toBe(200);
+    expect(negRes.status).toBe(400);
 
     const rangeRes = await request(app)
       .get('/api/v1/posts/search')
       .query({ minPrice: '6000000', maxPrice: '2000000' });
-    expect(rangeRes.status).toBe(200);
-    expect(mocks.searchPosts).toHaveBeenCalledTimes(2);
+    expect(rangeRes.status).toBe(400);
+    expect(mocks.searchPosts).not.toHaveBeenCalled();
   });
 
   it('returns 400 for invalid radius, out-of-range coordinates, or missing lng', async () => {
@@ -126,7 +124,7 @@ describe('post search HTTP validation + controller boundary behavior', () => {
     expect(missingLng.body.errors.some((e: { field: string }) => e.field === 'lat')).toBe(true);
   });
 
-  it('[BUG] rejects empty strings as 400 instead of ignoring them, while handling weird keywords with 200', async () => {
+  it('ignores empty strings with 200 and handles weird keywords safely with 200', async () => {
     const emptyRes = await request(app).post('/api/v1/posts/search').send({
       keyword: '   ',
       minPrice: '',
@@ -137,23 +135,21 @@ describe('post search HTTP validation + controller boundary behavior', () => {
       radius: '',
     });
 
-    // Bug hiện tại: z.coerce.number() ép "" thành 0 (radius=0 fail positive()) và roomTypeId="" fail uuid().
-    expect(emptyRes.status).toBe(400);
-    expect(emptyRes.body.success).toBe(false);
+    expect(emptyRes.status).toBe(200);
+    expect(emptyRes.body.success).toBe(true);
 
     const weirdRes = await request(app)
       .post('/api/v1/posts/search')
       .send({ keyword: "' OR 1=1 -- %_\\ <script>alert(1)</script> 🏠" });
     expect(weirdRes.status).toBe(200);
-    expect(mocks.searchPosts).toHaveBeenCalledTimes(1);
+    expect(mocks.searchPosts).toHaveBeenCalledTimes(2);
   });
 
-  it('[BUG] allows keyword > 200 chars with 200, while rejecting invalid roomTypeId UUID with 400', async () => {
+  it('rejects keyword > 200 chars and invalid roomTypeId UUID with 400', async () => {
     const longKw = await request(app)
       .post('/api/v1/posts/search')
       .send({ keyword: 'x'.repeat(201) });
-    // Bug hiện tại: keyword chưa giới hạn .max(200).
-    expect(longKw.status).toBe(200);
+    expect(longKw.status).toBe(400);
 
     const badRoomType = await request(app)
       .get('/api/v1/posts/search')

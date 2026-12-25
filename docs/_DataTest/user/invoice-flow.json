@@ -1,0 +1,669 @@
+[
+  {
+    "case_id": "METER-BVA-001",
+    "description": "[FR-INV-01] LANDLORD · Tháng 0 và 13 nằm ngoài khoảng 1–12",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/meter-readings",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 0,
+        "year": 2026,
+        "electricityStart": 1000,
+        "electricityEnd": 1120,
+        "waterStart": 100,
+        "waterEnd": 115
+      }
+    },
+    "expected": {
+      "status": 422,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "month"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Failed",
+    "actualResult": "HTTP 400 · Dữ liệu không hợp lệ · errors[].field = month (month=0). Với month=13 cũng trả 400, lỗi month. · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Lặp lại với month=13, mong đợi cùng mã 422 và lỗi month. [INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13."
+  },
+  {
+    "case_id": "METER-BVA-002",
+    "description": "[FR-INV-01] LANDLORD · Chỉ số điện đầu kỳ âm",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/meter-readings",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "electricityStart": -1,
+        "electricityEnd": 1120,
+        "waterStart": 100,
+        "waterEnd": 115
+      }
+    },
+    "expected": {
+      "status": 422,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "electricityStart"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Failed",
+    "actualResult": "HTTP 400 · Dữ liệu không hợp lệ · errors[].field = electricityStart · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13."
+  },
+  {
+    "case_id": "METER-BVA-003",
+    "description": "[FR-INV-01] LANDLORD · Điện cuối kỳ 999 nhỏ hơn đầu kỳ 1000",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/meter-readings",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "electricityStart": 1000,
+        "electricityEnd": 999,
+        "waterStart": 100,
+        "waterEnd": 115
+      }
+    },
+    "expected": {
+      "status": 422,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "electricityEnd"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Failed",
+    "actualResult": "HTTP 400 · Dữ liệu không hợp lệ · errors[].field = electricityEnd · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13."
+  },
+  {
+    "case_id": "METER-AUTHZ-004",
+    "description": "[FR-INV-01] TENANT, STAFF thiếu INVOICES và LANDLORD khác lần lượt thử ghi chỉ số",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "room_exists",
+      "active_contract_exists",
+      "landlord_other_exists",
+      "staff_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/meter-readings",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "electricityStart": 1000,
+        "electricityEnd": 1120,
+        "waterStart": 100,
+        "waterEnd": 115
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 · Bạn không có quyền thực hiện hành động này. STAFF 403, LANDLORD khác 403. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Dùng tenant04, staff01 và landlord01 trên phòng K0H2-13-BL5. Chủ trọ sở hữu phòng được phép ghi."
+  },
+  {
+    "case_id": "METER-BUS-005",
+    "description": "[FR-INV-01] LANDLORD bỏ cả hai chỉ số đầu, kế thừa kỳ tháng 10",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/meter-readings",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 11,
+        "year": 2026,
+        "electricityEnd": 1000,
+        "waterEnd": 100
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.electricityStart": 900,
+        "data.waterStart": 90,
+        "data.month": 11,
+        "data.year": 2026
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "BL-5 trên DB dev: node server/scripts/seed-bl5-dev.js chuyển T-101 sang RENTED, tạo hợp đồng ACTIVE cho tenant.test@rental.local và hóa đơn UNPAID 5.790.000 đồng từ chỉ số có sẵn tháng 11/2026. Bộ Postman dùng node server/scripts/seed-bl5-dev.js --flow cho phòng riêng K0H2-13-BL5, tenant04, kỳ 10/2026 có chỉ số cuối 900/90 và hóa đơn UNPAID 3.500.000 đồng. API thêm kỳ 11/2026 cho phòng riêng."
+    },
+    "capture": {
+      "reading_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 · 11/2026, điện 900 → 1000, nước 90 → 100. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Chạy trước khi ghi kỳ 12. Khi chạy lại dùng phòng thử mới với kỳ trước tương ứng."
+  },
+  {
+    "case_id": "METER-GET-006",
+    "description": "[FR-INV-01] LANDLORD xem kỳ gần nhất sau khi ghi tháng 11",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/meter-readings/latest",
+      "headers": {},
+      "path": {},
+      "query": {
+        "roomId": "@room.id"
+      },
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.id": "@captured.reading_id",
+        "data.month": 11,
+        "data.year": 2026,
+        "data.electricityEnd": 1000,
+        "data.waterEnd": 100
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · Trả đúng ID bản ghi 11/2026, điện cuối 1000, nước cuối 100. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  },
+  {
+    "case_id": "METER-POST-007",
+    "description": "[FR-INV-01] LANDLORD ghi chỉ số hợp lệ kỳ 12/2026",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/meter-readings",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "electricityStart": 1000,
+        "electricityEnd": 1120,
+        "waterStart": 100,
+        "waterEnd": 115
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.month": 12,
+        "data.year": 2026,
+        "data.electricityStart": 1000,
+        "data.electricityEnd": 1120,
+        "data.waterStart": 100,
+        "data.waterEnd": 115
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "meter_reading_created_2026_12"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 · Điện 1000 → 1120, nước 100 → 115. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  },
+  {
+    "case_id": "METER-BUS-008",
+    "description": "[FR-INV-01] LANDLORD ghi lại cùng phòng, tháng và năm",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/meter-readings",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "electricityStart": 1000,
+        "electricityEnd": 1120,
+        "waterStart": 100,
+        "waterEnd": 115
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 · Đã ghi nhận chỉ số cho phòng này vào tháng 12/2026 · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Jira chấp nhận cả 400 và 409. Xác nhận chỉ một bản ghi tháng 12."
+  },
+  {
+    "case_id": "INV-EP-001",
+    "description": "[FR-INV-02] LANDLORD gửi otherFee rỗng, xử lý như bỏ qua tham số khi xem trước",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/invoices/preview",
+      "headers": {},
+      "path": {},
+      "query": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "otherFee": ""
+      },
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.ready": true,
+        "data.fees.totalAmount": "3645000.00"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Failed",
+    "actualResult": "HTTP 400 · Dữ liệu không hợp lệ · errors[].field = otherFee khi gửi otherFee= · Mong đợi HTTP 200 theo JSON (cần xác nhận cách xử lý chuỗi rỗng). · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "[INVOICE-FIX] server/src/validations/resource.validation.ts:245 và numeric.ts:28. Giả định chuỗi rỗng là bỏ qua theo mô tả schema. Chuẩn hóa trước optional để không ép thành số 0."
+  },
+  {
+    "case_id": "INV-EP-002",
+    "description": "[FR-INV-02] LANDLORD nhập phụ phí không phải số khi xem trước",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/invoices/preview",
+      "headers": {},
+      "path": {},
+      "query": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "otherFee": "abc"
+      },
+      "body": {}
+    },
+    "expected": {
+      "status": 422,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "otherFee"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Failed",
+    "actualResult": "HTTP 400 · Dữ liệu không hợp lệ · errors[].field = otherFee · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13."
+  },
+  {
+    "case_id": "INV-PREVIEW-003",
+    "description": "[FR-INV-02] LANDLORD đối chiếu tiền phòng, điện, nước theo đồng hồ và phụ phí",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/invoices/preview",
+      "headers": {},
+      "path": {},
+      "query": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "otherFee": 50000
+      },
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.ready": true,
+        "data.fees.roomFee": "3000000.00",
+        "data.fees.electricityFee": "420000.00",
+        "data.fees.waterFee": "225000.00",
+        "data.fees.otherFee": "50000.00",
+        "data.fees.totalAmount": "3695000.00"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · ready=true. 3000000 + 120 × 3500 + 15 × 15000 + 50000 = 3695000 đồng. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  },
+  {
+    "case_id": "INV-GEN-004",
+    "description": "[FR-INV-02, FR-INV-05] LANDLORD phát hành, TENANT kiểm tra thông báo INVOICE",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/invoices/generate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "otherFee": 50000
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "UNPAID",
+        "data.totalAmount": "3695000",
+        "data.paidAt": null
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "invoice_created_unpaid_2026_12_and_tenant_notified"
+    },
+    "capture": {
+      "invoice_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 · UNPAID 3695000 đồng. GET /api/v1/notifications trả 200, có type=INVOICE và referenceId trùng ID hóa đơn. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Trước khi thanh toán, dùng tenant04 gọi GET /api/v1/notifications?unreadOnly=false&limit=20, đối chiếu type và referenceId."
+  },
+  {
+    "case_id": "INV-BUS-005",
+    "description": "[FR-INV-02] LANDLORD phát hành trùng kỳ 12/2026",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists",
+      "unpaid_invoice_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/invoices/generate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "month": 12,
+        "year": 2026,
+        "otherFee": 50000
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false,
+        "code": "INVOICE_EXISTS"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 409 · Hóa đơn tháng này đã được tạo rồi · INVOICE_EXISTS · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  },
+  {
+    "case_id": "INV-AUTHZ-006",
+    "description": "[FR-INV-02] LANDLORD khác xác nhận thanh toán hóa đơn của chủ trọ A",
+    "actor": "user",
+    "preconditions": [
+      "landlord_other_exists",
+      "room_exists",
+      "active_contract_exists",
+      "unpaid_invoice_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/invoices/:id/pay",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.invoice_id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 · Bạn không có quyền thao tác trên hóa đơn này · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Dùng landlord01 trước khi chủ sở hữu thanh toán. Jira cho phép 403 hoặc 404."
+  },
+  {
+    "case_id": "INV-PAY-007",
+    "description": "[FR-INV-02, FR-INV-04] LANDLORD thanh toán rồi gửi lại cùng ID",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists",
+      "unpaid_invoice_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/invoices/:id/pay",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.invoice_id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "PAID",
+        "data.totalAmount": "3695000",
+        "data.electricityStart": 1000,
+        "data.electricityEnd": 1120
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "invoice_2026_12_paid_once"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · PAID, có paidAt, tổng 3695000, điện 1000 → 1120. Lần hai HTTP 400, hóa đơn đã thanh toán. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Gửi lại PATCH với chính ID vừa trả. Mong đợi 400, giữ nguyên tiền và chỉ số. Không thanh toán kỳ BL-5."
+  },
+  {
+    "case_id": "INV-IDOR-008",
+    "description": "[FR-INV-03] TENANT xem hóa đơn cá nhân, tenant khác không thấy hóa đơn của phòng thử",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/invoices/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · tenant04 thấy tháng 10 UNPAID và tháng 12 PAID, mọi dòng đều thuộc người gọi. tenant05 trả 200, không thấy hai hóa đơn này. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Gọi lần lượt bằng tenant04 và tenant05. Kiểm tra tenantId từng dòng và đối chiếu ID hóa đơn vừa tạo."
+  }
+]

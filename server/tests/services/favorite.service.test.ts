@@ -29,17 +29,11 @@ describe('favoriteService', () => {
     vi.resetAllMocks();
   });
 
-  it('[BUG] queries DB with empty/whitespace postId and returns 404 instead of 400 validation error', async () => {
-    mocks.postFindUnique.mockResolvedValue(null);
-
+  it('rejects empty/whitespace postId with 400 validation error without querying DB', async () => {
     await expect(favoriteService.toggleFavorite('user-1', '   ')).rejects.toMatchObject({
-      statusCode: 404,
-      message: 'Bài đăng không tồn tại',
+      statusCode: 400,
     });
-    expect(mocks.postFindUnique).toHaveBeenCalledWith({
-      where: { id: '   ' },
-      select: { id: true },
-    });
+    expect(mocks.postFindUnique).not.toHaveBeenCalled();
   });
 
   it('throws 404 when post does not exist', async () => {

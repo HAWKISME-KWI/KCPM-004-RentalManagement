@@ -1,0 +1,447 @@
+[
+  {
+    "case_id": "OCC-AUTHZ-001",
+    "description": "[FR-OCC-01] LANDLORD khai báo thay người thuê",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/occupancy-declarations",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "occupants": 2
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 · Bạn không có quyền thực hiện hành động này · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  },
+  {
+    "case_id": "OCC-BUS-002",
+    "description": "[FR-OCC-04] TENANT khác không có hợp đồng ACTIVE tại phòng thử",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/occupancy-declarations",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "occupants": 2
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "code": "NO_ACTIVE_RENTAL"
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 · Bạn không có hợp đồng thuê đang hiệu lực cho phòng này · NO_ACTIVE_RENTAL · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Dùng tenant05. Hợp đồng ACTIVE thuộc tenant04. Chấp nhận 400 hoặc 403."
+  },
+  {
+    "case_id": "OCC-POST-003",
+    "description": "[FR-OCC-01] TENANT có hợp đồng ACTIVE khai báo hai người",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/occupancy-declarations",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "occupants": 2
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING",
+        "data.occupants": 2
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "occupancy_created_pending_2"
+    },
+    "capture": {
+      "initial_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 · PENDING · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Dùng tenant04 trên phòng K0H2-13-BL5 có sức chứa 4 người."
+  },
+  {
+    "case_id": "OCC-AUTHZ-004",
+    "description": "[FR-OCC-02] Chủ trọ khác thử xác minh hồ sơ đang chờ",
+    "actor": "user",
+    "preconditions": [
+      "landlord_other_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/occupancy-declarations/:id/verify",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.initial_id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 404 · Chủ trọ khác không thể xác minh khai báo. Jira chấp nhận 403 hoặc 404. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Dùng landlord01. Chấp nhận 403 hoặc 404. Sau đó dùng chủ phòng xác minh bản này, mong đợi HTTP 200 VERIFIED."
+  },
+  {
+    "case_id": "OCC-BUS-005",
+    "description": "[FR-OCC-03] TENANT đổi từ 2 thành 3 người, kiểm tra lịch sử qua GET /my",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/occupancy-declarations",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@room.id",
+        "occupants": 3
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING",
+        "data.occupants": 3
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "previous_occupancy_superseded_new_pending_3"
+    },
+    "capture": {
+      "pending_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 · Bản mới PENDING, GET /my trả bản cũ SUPERSEDED. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Khai lại sau khi xác minh bản 2 người. Hai ID phải khác nhau."
+  },
+  {
+    "case_id": "OCC-GET-006",
+    "description": "[FR-OCC-03] TENANT xem lịch sử và đối chiếu hai ID",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/occupancy-declarations/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · Tìm thấy đúng bản 3 người PENDING và bản 2 người SUPERSEDED. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Đối chiếu pending_id và initial_id trong data theo ID, không lấy mặc định phần tử đầu."
+  },
+  {
+    "case_id": "OCC-GET-007",
+    "description": "[FR-OCC-03] LANDLORD sở hữu xem lịch sử phòng",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/occupancy-declarations/room/:roomId",
+      "headers": {},
+      "path": {
+        "roomId": "@room.id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.history.0.status": "PENDING",
+        "data.history.1.status": "SUPERSEDED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · Lịch sử gồm 3 người PENDING và 2 người SUPERSEDED. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  },
+  {
+    "case_id": "OCC-GET-008",
+    "description": "[FR-OCC-04] TENANT có hợp đồng ACTIVE xem lịch sử phòng",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/occupancy-declarations/room/:roomId",
+      "headers": {},
+      "path": {
+        "roomId": "@room.id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.history.0.status": "PENDING",
+        "data.history.1.status": "SUPERSEDED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · Hai ID trong history trùng hai khai báo của tenant04. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  },
+  {
+    "case_id": "OCC-AUTHZ-009",
+    "description": "[FR-OCC-03] Chủ trọ khác đọc lịch sử phòng",
+    "actor": "user",
+    "preconditions": [
+      "landlord_other_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/occupancy-declarations/room/:roomId",
+      "headers": {},
+      "path": {
+        "roomId": "@room.id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 · Bạn không có quyền xem thông tin số người ở của phòng này · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Dùng landlord01. Chấp nhận 403 hoặc 404."
+  },
+  {
+    "case_id": "OCC-VERIFY-010",
+    "description": "[FR-OCC-02] LANDLORD lấy hàng đợi và xác minh đúng bản 3 người",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/occupancy-declarations/:id/verify",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.pending_id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "VERIFIED",
+        "data.occupants": 3
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "occupancy_verified_3"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · VERIFIED. GET /pending trước đó trả 200 và có đúng ID PENDING của phòng. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "GET /api/v1/occupancy-declarations/pending trước PATCH, tìm đúng pending_id của phòng thử."
+  },
+  {
+    "case_id": "OCC-EP-011",
+    "description": "[FR-OCC-02] LANDLORD từ chối bản mới, bỏ trường reason",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/occupancy-declarations/:id/reject",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.reject_id"
+      },
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 422,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [
+        "data"
+      ],
+      "validation_errors": [
+        "reason"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Failed",
+    "actualResult": "HTTP 400 · Dữ liệu không hợp lệ · errors[].field = reason. POST chuẩn bị trả 201 PENDING. · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": "Chuẩn bị bằng POST /api/v1/occupancy-declarations của tenant04 với occupants=2 sau OCC-VERIFY-010. Lưu data.id làm reject_id. Bản 3 người chuyển SUPERSEDED, bản 2 người PENDING. [OCC-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13."
+  },
+  {
+    "case_id": "OCC-REJECT-012",
+    "description": "[FR-OCC-02] LANDLORD gửi lý do cho cùng bản PENDING",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "room_exists",
+      "active_contract_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/occupancy-declarations/:id/reject",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@captured.reject_id"
+      },
+      "query": {},
+      "body": {
+        "reason": "Số người khai báo vượt quá sức chứa của phòng."
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "REJECTED",
+        "data.rejectionReason": "Số người khai báo vượt quá sức chứa của phòng."
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "occupancy_rejected_with_reason"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 · REJECTED, rejectionReason trùng lý do gửi lên. · Postman, xác nhận ngày 24/12/2026.",
+    "notes": ""
+  }
+]

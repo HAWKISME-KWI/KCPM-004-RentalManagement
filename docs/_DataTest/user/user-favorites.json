@@ -3,12 +3,17 @@
     "case_id": "USER-FAV-001",
     "description": "TENANT bấm lưu bài đăng yêu thích lần đầu trả 200 và isFavorited=true",
     "actor": "user",
-    "preconditions": ["tenant_exists", "approved_post_exists"],
+    "preconditions": [
+      "tenant_exists",
+      "approved_post_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/favorites/:postId",
       "headers": {},
-      "path": { "postId": "@post.id" },
+      "path": {
+        "postId": "@post.id"
+      },
       "query": {},
       "body": {}
     },
@@ -23,18 +28,26 @@
       "validation_errors": [],
       "database_change": "favorite_created"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 — Đã lưu bài đăng",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "USER-FAV-002",
     "description": "TENANT bấm bỏ lưu bài đăng liên tiếp (lần 2) trả 200 và isFavorited=false",
     "actor": "user",
-    "preconditions": ["tenant_exists", "approved_post_exists"],
+    "preconditions": [
+      "tenant_exists",
+      "approved_post_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/favorites/:postId",
       "headers": {},
-      "path": { "postId": "@post.id" },
+      "path": {
+        "postId": "@post.id"
+      },
       "query": {},
       "body": {}
     },
@@ -49,13 +62,18 @@
       "validation_errors": [],
       "database_change": "favorite_deleted"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 — Đã bỏ lưu bài đăng",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "USER-FAV-003",
     "description": "TENANT xem danh sách bài đăng đã lưu yêu thích trả 200",
     "actor": "user",
-    "preconditions": ["tenant_exists"],
+    "preconditions": [
+      "tenant_exists"
+    ],
     "request": {
       "method": "GET",
       "endpoint": "/api/v1/favorites",
@@ -73,18 +91,25 @@
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "USER-FAV-004",
     "description": "Lưu yêu thích với postId không tồn tại trả 404 rõ ràng, không lỗi 500",
     "actor": "user",
-    "preconditions": ["tenant_exists"],
+    "preconditions": [
+      "tenant_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/favorites/:postId",
       "headers": {},
-      "path": { "postId": "00000000-0000-0000-0000-000000000000" },
+      "path": {
+        "postId": "00000000-0000-0000-0000-000000000000"
+      },
       "query": {},
       "body": {}
     },
@@ -94,22 +119,31 @@
         "success": false,
         "message": "Bài đăng không tồn tại"
       },
-      "json_absent": ["data"],
+      "json_absent": [
+        "data"
+      ],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 404 — Bài đăng không tồn tại",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "USER-FAV-GUARD-005",
     "description": "Chưa đăng nhập gọi POST /favorites/:postId bị chặn với 401",
     "actor": "public",
-    "preconditions": ["approved_post_exists"],
+    "preconditions": [
+      "approved_post_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/favorites/:postId",
       "headers": {},
-      "path": { "postId": "@post.id" },
+      "path": {
+        "postId": "@post.id"
+      },
       "query": {},
       "body": {}
     },
@@ -118,10 +152,15 @@
       "json_paths": {
         "success": false
       },
-      "json_absent": ["data"],
+      "json_absent": [
+        "data"
+      ],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 401 — Bạn chưa đăng nhập",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   }
 ]

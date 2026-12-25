@@ -9,6 +9,7 @@ import { meterReadingService } from '../../src/services/meterReading.service';
  */
 const mocks = vi.hoisted(() => ({
   roomFindUnique: vi.fn(),
+  contractFindFirst: vi.fn(),
   readingFindFirst: vi.fn(),
   readingFindUnique: vi.fn(),
   readingCreate: vi.fn(),
@@ -17,6 +18,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../src/config/db', () => ({
   default: {
     room: { findUnique: mocks.roomFindUnique },
+    contract: { findFirst: mocks.contractFindFirst },
     meterReading: {
       findFirst: mocks.readingFindFirst,
       findUnique: mocks.readingFindUnique,
@@ -45,6 +47,7 @@ const expectAppError = async (promise: Promise<unknown>, statusCode: number, cod
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.contractFindFirst.mockResolvedValue({ id: 'active-contract' });
   mocks.roomFindUnique.mockResolvedValue({
     id: ROOM_ID,
     property: { landlordId: LANDLORD_ID },
@@ -60,6 +63,32 @@ beforeEach(() => {
     id: 'reading-1',
     ...data,
   }));
+});
+
+describe('K0H2-13 · FR-INV-01', () => {
+  it('không ghi khi phòng chưa có hợp đồng ACTIVE', async () => {
+    mocks.contractFindFirst.mockResolvedValue(null);
+    await expectAppError(meterReadingService.createReading(LANDLORD_ID, baseInput()), 400, 'ROOM_NOT_RENTED');
+    expect(mocks.readingCreate).not.toHaveBeenCalled();
+  });
+
+  it('chặn chỉ số cuối kỳ cao hơn đầu kỳ kế tiếp', async () => {
+    mocks.readingFindFirst.mockResolvedValueOnce({ electricityStart: 499, waterStart: 200 });
+    await expectAppError(meterReadingService.createReading(LANDLORD_ID, baseInput()), 400, 'READING_INCONSISTENT_WITH_NEXT_PERIOD');
+    expect(mocks.readingCreate).not.toHaveBeenCalled();
+  });
+
+  it('latest ưu tiên năm rồi tháng của đúng phòng', async () => {
+    await meterReadingService.getLatest(LANDLORD_ID, ROOM_ID);
+    expect(mocks.readingFindFirst).toHaveBeenCalledWith({
+      where: { roomId: ROOM_ID }, orderBy: [{ year: 'desc' }, { month: 'desc' }],
+    });
+  });
+
+  it('latest không tiết lộ chỉ số phòng của chủ trọ khác', async () => {
+    await expectAppError(meterReadingService.getLatest('other', ROOM_ID), 404);
+    expect(mocks.readingFindFirst).not.toHaveBeenCalled();
+  });
 });
 
 describe('meterReadingService.createReading', () => {

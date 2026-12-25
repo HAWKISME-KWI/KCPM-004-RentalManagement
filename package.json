@@ -13,8 +13,9 @@
     "excel:generate": "node scripts/generate-testcase-excel.mjs",
     "sonar": "node scripts/sonar-scan.mjs",
     "check": "npm run coverage && npm run sonar",
-    "test:scripts": "node --test scripts/generate-testcase-excel.test.mjs scripts/export-postman-json.test.mjs",
-    "postman:export": "node scripts/export-postman-json.mjs"
+    "test:scripts": "node --test scripts/generate-testcase-excel.test.mjs scripts/export-postman-json.test.mjs scripts/audit-client-img.test.mjs",
+    "postman:export": "node scripts/export-postman-json.mjs",
+    "audit:client-img": "node scripts/audit-client-img.mjs"
   },
   "dependencies": {
     "express-rate-limit": "^8.7.1",

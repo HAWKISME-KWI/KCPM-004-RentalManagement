@@ -1,0 +1,917 @@
+[
+  {
+    "case_id": "APPT-001",
+    "description": "Đặt lịch hợp lệ, tạo notification APPOINTMENT",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "approved_post_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "appointment_created; notification_APPOINTMENT_created"
+    },
+    "capture": {
+      "appointment_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 201
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-002",
+    "description": "Hẹn dưới 1 tiếng",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "approved_post_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "{{$isoTimestamp}}",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "appointmentTime"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-003",
+    "description": "Hẹn trên 365 ngày",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "approved_post_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "2028-01-01T03:00:00.000Z",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "appointmentTime"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-004",
+    "description": "Thiếu cả roomId và postId",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "approved_post_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — validate `roomId`: \"Vui lòng truyền roomId hoặc postId để đặt lịch\" (thiếu cả roomId và postId)."
+  },
+  {
+    "case_id": "APPT-005",
+    "description": "GET /my chỉ thấy lịch của mình",
+    "actor": "tenant",
+    "preconditions": [
+      "appointment_exists",
+      "tenant_other_exists",
+      "other_appointment_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/appointments/my",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-006",
+    "description": "Tenant không được xác nhận",
+    "actor": "tenant",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.appointment_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CONFIRMED"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-007",
+    "description": "Không hoàn thành lịch PENDING",
+    "actor": "landlord",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.appointment_id"
+      },
+      "query": {},
+      "body": {
+        "status": "COMPLETED"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-008",
+    "description": "Landlord xác nhận",
+    "actor": "landlord",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.appointment_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CONFIRMED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "CONFIRMED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "appointment_status_updated"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-009",
+    "description": "Landlord hoàn thành lịch CONFIRMED",
+    "actor": "landlord",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_confirmed"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.appointment_id"
+      },
+      "query": {},
+      "body": {
+        "status": "COMPLETED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "COMPLETED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "appointment_status_updated"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP 200 — chủ trọ hoàn tất lịch CONFIRMED, `data.status = COMPLETED`."
+  },
+  {
+    "case_id": "APPT-010",
+    "description": "Tạo lịch hẹn mới, lưu lại ID",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists",
+      "approved_post_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.status": "PENDING"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "appointment_created; notification_APPOINTMENT_created"
+    },
+    "capture": {
+      "appointment_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 201
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-011",
+    "description": "Tenant hủy lịch PENDING",
+    "actor": "tenant",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_pending"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.appointment_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CANCELLED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "CANCELLED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "appointment_status_updated"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-012",
+    "description": "Không xác nhận lại lịch đã hủy",
+    "actor": "landlord",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_cancelled"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.appointment_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CONFIRMED"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP status đúng mong đợi."
+  },
+  {
+    "case_id": "APPT-013",
+    "description": "Tenant khác hủy lịch hẹn",
+    "actor": "tenant_other",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_confirmed"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@capture.appointment_id"
+      },
+      "query": {},
+      "body": {
+        "status": "CANCELLED"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thay đổi lịch hẹn này\" (tenant khác không hủy được lịch CONFIRMED)."
+  },
+  {
+    "case_id": "APPT-014",
+    "description": "LANDLORD gọi POST",
+    "actor": "landlord",
+    "preconditions": [
+      "room_exists",
+      "approved_post_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thực hiện hành động này\" (route `POST /appointments` chỉ mở cho TENANT)."
+  },
+  {
+    "case_id": "APPT-015",
+    "description": "Phòng RENTED",
+    "actor": "tenant",
+    "preconditions": [
+      "room_rented_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.rentedRoomId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Phòng hiện không sẵn sàng để xem\" (phòng T-101 đang RENTED)."
+  },
+  {
+    "case_id": "APPT-016",
+    "description": "Phòng có hợp đồng ACTIVE",
+    "actor": "tenant",
+    "preconditions": [
+      "room_active_contract_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.activeContractRoomId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Phòng hiện không sẵn sàng để xem\" (phòng T-101 đang có hợp đồng ACTIVE của tenant.test)."
+  },
+  {
+    "case_id": "APPT-017",
+    "description": "Post PENDING",
+    "actor": "tenant",
+    "preconditions": [
+      "pendingPostId_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "postId": "@fixture.pendingPostId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Bài đăng chưa được duyệt hoặc đã hết hạn\" (tin fixture `f0000000-…-0017` đang PENDING)."
+  },
+  {
+    "case_id": "APPT-018",
+    "description": "Post hết hạn",
+    "actor": "tenant",
+    "preconditions": [
+      "expiredPostId_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "postId": "@fixture.expiredPostId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Bài đăng chưa được duyệt hoặc đã hết hạn\" (tin fixture `f0000000-…-0018`, APPROVED nhưng `expiredAt` trong quá khứ)."
+  },
+  {
+    "case_id": "APPT-019",
+    "description": "Post không phải RENT_OUT",
+    "actor": "tenant",
+    "preconditions": [
+      "nonRentOutPostId_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "postId": "@fixture.nonRentOutPostId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Chỉ bài đăng cho thuê phòng mới cho phép đặt lịch xem\" (tin FIND_ROOMMATE đã duyệt)."
+  },
+  {
+    "case_id": "APPT-020",
+    "description": "Tự đặt lịch phòng của mình",
+    "actor": "tenant",
+    "preconditions": [
+      "own_room_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.ownRoomId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Phòng hiện không sẵn sàng để xem\" (phòng T-101 là phòng tenant.test đang thuê)."
+  },
+  {
+    "case_id": "APPT-021",
+    "description": "STAFF gọi POST",
+    "actor": "staff",
+    "preconditions": [
+      "room_exists",
+      "approved_post_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "@fixture.appointmentTime",
+        "note": "Muốn xem phòng vào cuối tuần."
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thực hiện hành động này\" (STAFF không có quyền đặt lịch)."
+  },
+  {
+    "case_id": "APPT-022",
+    "description": "Tenant hoàn thành lịch CONFIRMED",
+    "actor": "tenant",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_confirmed"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@fixture.confirmedAppointmentId"
+      },
+      "query": {},
+      "body": {
+        "status": "COMPLETED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "COMPLETED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "appointment_status_updated"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP 200 — tenant hoàn tất lịch CONFIRMED của mình, `data.status = COMPLETED`."
+  },
+  {
+    "case_id": "APPT-023",
+    "description": "Tenant khác không được hoàn thành",
+    "actor": "tenant_other",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_confirmed"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@fixture.confirmedAppointmentId"
+      },
+      "query": {},
+      "body": {
+        "status": "COMPLETED"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thay đổi lịch hẹn này\" (tenant khác không hoàn tất được)."
+  },
+  {
+    "case_id": "APPT-024",
+    "description": "Tenant hủy lịch CONFIRMED",
+    "actor": "tenant",
+    "preconditions": [
+      "appointment_exists",
+      "appointment_confirmed"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/appointments/{id}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {
+        "id": "@fixture.confirmedAppointmentId"
+      },
+      "query": {},
+      "body": {
+        "status": "CANCELLED"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.status": "CANCELLED"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "appointment_status_updated"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP 200 — tenant hủy lịch CONFIRMED của mình, `data.status = CANCELLED`."
+  }
+]

@@ -34,6 +34,7 @@
     "db:occupancy:seed:dev:preflight": "node scripts/seed-dev-occupancy.js",
     "db:demand:reconcile": "node scripts/reconcile-room-demand.js --confirm",
     "db:demand:reconcile:preflight": "node scripts/reconcile-room-demand.js",
+    "db:appt:fixtures": "node scripts/seed-appointment-fixtures.js",
     "typecheck": "tsc -p tsconfig.test.json",
     "test": "node scripts/run-tests.js",
     "test:coverage": "node scripts/run-tests.js --coverage"

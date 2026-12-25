@@ -11,6 +11,12 @@ import { roomUpdateSchema } from '../../src/validations/resource.validation';
 const ROOM_ID = '11111111-1111-4111-8111-111111111111';
 
 describe('occupancyDeclarationSchema', () => {
+  it('K0H2-13 · chấp nhận hai biên 1 và 50 người', () => {
+    for (const occupants of [1, 50]) {
+      expect(occupancyDeclarationSchema.parse({ roomId: ROOM_ID, occupants }).occupants).toBe(occupants);
+    }
+  });
+
   it('nhận số nguyên dương (kể cả dạng chuỗi)', () => {
     expect(occupancyDeclarationSchema.parse({ roomId: ROOM_ID, occupants: 3 })).toEqual({
       roomId: ROOM_ID,
@@ -35,6 +41,13 @@ describe('occupancyDeclarationSchema', () => {
 });
 
 describe('occupancyRejectionSchema', () => {
+  it('K0H2-13 · giới hạn lý do 3–2000 ký tự sau khi trim', () => {
+    expect(occupancyRejectionSchema.parse({ reason: '  abc  ' }).reason).toBe('abc');
+    expect(occupancyRejectionSchema.safeParse({ reason: '  ab  ' }).success).toBe(false);
+    expect(occupancyRejectionSchema.safeParse({ reason: 'a'.repeat(2000) }).success).toBe(true);
+    expect(occupancyRejectionSchema.safeParse({ reason: 'a'.repeat(2001) }).success).toBe(false);
+  });
+
   it('lý do bắt buộc và tối thiểu 3 ký tự', () => {
     expect(() => occupancyRejectionSchema.parse({ reason: '' })).toThrow();
     expect(() => occupancyRejectionSchema.parse({ reason: '  a ' })).toThrow();
