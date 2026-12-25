@@ -34,7 +34,7 @@ describe('postService.searchPosts boundary and filter behavior', () => {
     mocks.queryRaw.mockResolvedValue([]);
   });
 
-  it('[BUG] ignores 0 as falsy instead of applying exact zero price bounds', async () => {
+  it('applies exact zero price bounds instead of ignoring 0 as falsy', async () => {
     await postService.searchPosts({
       minPrice: 0,
       maxPrice: 0,
@@ -43,11 +43,13 @@ describe('postService.searchPosts boundary and filter behavior', () => {
     });
 
     const where = mocks.postCount.mock.calls[0][0].where;
-    // Bug hiện tại: `if (minPrice || maxPrice || ...)` coi 0 là falsy nên không tạo filter room.
-    expect(where.room).toBeUndefined();
+    expect(where.room).toEqual({
+      status: 'AVAILABLE',
+      priceMonthly: { gte: 0, lte: 0 },
+    });
   });
 
-  it('[BUG] overwrites minPrice with maxPrice when both are passed together with roomTypeId', async () => {
+  it('applies both minPrice and maxPrice together with roomTypeId', async () => {
     const roomTypeId = '11111111-1111-4111-8111-111111111111';
     await postService.searchPosts({
       roomTypeId,
@@ -58,11 +60,10 @@ describe('postService.searchPosts boundary and filter behavior', () => {
     });
 
     const where = mocks.postCount.mock.calls[0][0].where;
-    // Bug hiện tại: spread 2 lần key `priceMonthly` làm `{ lte: 5000000 }` ghi đè mất `{ gte: 2000000 }`.
     expect(where.room).toEqual({
       status: 'AVAILABLE',
       roomTypeId,
-      priceMonthly: { lte: 5000000 },
+      priceMonthly: { gte: 2000000, lte: 5000000 },
     });
   });
 

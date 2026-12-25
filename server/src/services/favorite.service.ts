@@ -4,16 +4,19 @@ import { AppError } from '../utils/AppError';
 export const favoriteService = {
   // Thêm/Xóa khỏi danh sách yêu thích (Toggle)
   toggleFavorite: async (userId: string, postId: string) => {
-    const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } });
+    const id = postId?.trim();
+    if (!id) throw new AppError('postId không hợp lệ', 400);
+
+    const post = await prisma.post.findUnique({ where: { id }, select: { id: true } });
     if (!post) throw new AppError('Bài đăng không tồn tại', 404);
     const existing = await prisma.favorite.findUnique({
-      where: { userId_postId: { userId, postId } }
+      where: { userId_postId: { userId, postId: id } }
     });
 
     if (existing) {
       // Nếu đã lưu rồi thì bấm lần nữa là Hủy lưu
       try {
-        await prisma.favorite.delete({ where: { userId_postId: { userId, postId } } });
+        await prisma.favorite.delete({ where: { userId_postId: { userId, postId: id } } });
       } catch (err: any) {
         if (err?.code !== 'P2025') throw err;
       }
@@ -21,7 +24,7 @@ export const favoriteService = {
     } else {
       // Chưa lưu thì thêm vào
       try {
-        await prisma.favorite.create({ data: { userId, postId } });
+        await prisma.favorite.create({ data: { userId, postId: id } });
       } catch (err: any) {
         if (err?.code !== 'P2002') throw err;
       }
