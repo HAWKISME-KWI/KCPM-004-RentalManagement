@@ -34,7 +34,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 403
     },
@@ -76,7 +76,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -118,7 +118,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -160,7 +160,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -202,7 +202,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -244,7 +244,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -287,9 +287,11 @@
     "capture": {
       "rental_request_id": "data.id"
     },
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 201
+    },
+    "notes": "HTTP 201 — tạo yêu cầu mới, `data.status = SUBMITTED` (tenant02 đã hủy yêu cầu đầu tiên trước đó)."
   },
   {
     "case_id": "REQ-008",
@@ -326,7 +328,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 409
     },
@@ -364,7 +366,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 403
     },
@@ -403,7 +405,7 @@
       "database_change": "rental_request_status_updated"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 200
     },
@@ -446,9 +448,11 @@
     "capture": {
       "rental_request_id": "data.id"
     },
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 201
+    },
+    "notes": "HTTP 201 — tạo lại yêu cầu sau khi yêu cầu trước đã CANCELLED, `data.status = SUBMITTED`."
   },
   {
     "case_id": "REQ-012",
@@ -483,7 +487,7 @@
       "database_change": "rental_request_status_updated"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 200
     },
@@ -520,7 +524,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -557,9 +561,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — validate `status`: enum chỉ nhận APPROVED|REJECTED|CANCELLED|SIGNED."
   },
   {
     "case_id": "REQ-015",
@@ -598,9 +604,11 @@
     "capture": {
       "rental_request_id": "data.id"
     },
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 201
+    },
+    "notes": "HTTP 201 — tạo yêu cầu cuối sau khi yêu cầu trước đã REJECTED, `data.status = SUBMITTED`."
   },
   {
     "case_id": "REQ-016",
@@ -628,7 +636,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 200
     },
@@ -670,9 +678,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — validate `occupantsCount`: \"Too big: expected number to be <=50\"."
   },
   {
     "case_id": "REQ-018",
@@ -710,9 +720,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — validate `note`: \"Too big: expected string to have <=5000 characters\"."
   },
   {
     "case_id": "REQ-019",
@@ -746,9 +758,11 @@
       "database_change": "rental_request_approved; draft_contract_created; notification_CONTRACT_created"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP 200 — chủ trọ duyệt yêu cầu: yêu cầu APPROVED, phòng 803 → RENTED, tin của phòng → CLOSED."
   },
   {
     "case_id": "REQ-020",
@@ -782,14 +796,16 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền cập nhật yêu cầu này\" (landlord khác PATCH yêu cầu của chủ trọ khác)."
   },
   {
     "case_id": "REQ-021",
     "description": "Hủy sau CONTRACT_READY",
-    "actor": "tenant",
+    "actor": "tenant02",
     "preconditions": [
       "rental_request_exists",
       "rental_request_contract_ready"
@@ -818,8 +834,10 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Yêu cầu đã được xử lý\" (yêu cầu đang CONTRACT_READY sau khi chủ trọ tạo hợp đồng nháp). Actor đúng là tenant02 (chủ yêu cầu), file gốc ghi `tenant`."
   }
 ]

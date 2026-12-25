@@ -20,11 +20,11 @@ docs/
 | --- | --- | --- |
 | `_SRS` | [`_SRS/README.md`](_SRS/README.md) | SRS đầy đủ: 20 nhóm yêu cầu chức năng, NFR, mô hình dữ liệu, use case, ma trận truy vết. |
 | `_Postman` | [`_Postman/README.md`](_Postman/README.md) | 203 request / 26 folder nghiệp vụ; YAML v3 là source, kèm bản JSON v2.1 để import/render request trong Postman; environment `RENTALMANAGEMENT-LOCAL` (81 biến). |
-| `_DataTest` | [`_DataTest/README.md`](_DataTest/README.md) | Định dạng case JSON, quy ước `case_id`, preconditions, cách test đọc dữ liệu. Hiện có 15 file / 166 case theo 4 actor `admin`, `auth`, `public`, `user`. |
-| `_Excel` | [`_Excel/README.md`](_Excel/README.md) | `example-test-cases.xlsx`: sheet `INDEX` tổng hợp + mỗi file JSON trong `_DataTest` một sheet test case 15 cột (15 sheet, 166 case, 86 case đã `Passed`). |
+| `_DataTest` | [`_DataTest/README.md`](_DataTest/README.md) | Định dạng case JSON, quy ước `case_id`, preconditions, cách test đọc dữ liệu. Hiện có 20 file / 263 case theo 5 actor `admin`, `appointment`, `auth`, `public`, `user`. |
+| `_Excel` | [`_Excel/README.md`](_Excel/README.md) | `example-test-cases.xlsx`: sheet `INDEX` tổng hợp + mỗi file JSON trong `_DataTest` một sheet test case 15 cột (20 sheet, 263 case: 257 `Passed`, 6 `Failed`, 0 `Not Run`). |
 | `images` | [`images/README.md`](images/README.md) | Quy ước đặt tên và nhúng ảnh vào tài liệu. |
-| — | [`TESTING.md`](TESTING.md) | Chạy unit/integration/E2E, coverage, SonarQube, xử lý lỗi thường gặp. |
-| `Report` | [`Report/README.md`](Report/README.md) | Báo cáo tiến độ theo tuần/sprint — hiện có [`Report/Week_1_Report.md`](Report/Week_1_Report.md) (Sprint-01 tuần 1: bảng đóng góp thành viên, commit, phạm vi thay đổi, số liệu kiểm thử). |
+| — | [`TESTING.md`](TESTING.md) | Chạy unit/integration/E2E, coverage, SonarQube, audit cảnh báo `<img>` của client, xử lý lỗi thường gặp. |
+| `Report` | [`Report/README.md`](Report/README.md) | Báo cáo tiến độ theo tuần/sprint — hiện có [`Report/Week_1_Report.md`](Report/Week_1_Report.md) (Sprint-01 tuần 1) và [`Report/Week_2_Report.md`](Report/Week_2_Report.md) (Sprint-02: 5 hạng mục `K0H2-10`…`K0H2-15`, 263 case `_DataTest` đã chạy, 726 test server pass). |
 
 ## Đọc theo nhu cầu
 

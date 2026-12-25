@@ -10,7 +10,7 @@ Workbook được sinh hoàn toàn tự động từ JSON — không sửa tay r
 
 | File | Nội dung |
 | --- | --- |
-| `example-test-cases.xlsx` | Sinh từ 15 file JSON (166 test case): sheet `INDEX` + 15 sheet test case `kyc-approval`, `post-moderation`, `auth-login`, `auth-rbac`, `auth-refresh-logout`, `auth-register`, `auth-verify`, `access-guard`, `kyc-guard`, `post-search-bva`, `post-search`, `kyc-flow`, `post-lifecycle`, `user-favorites`, `user-profile`. |
+| `example-test-cases.xlsx` | Sinh từ 20 file JSON (263 test case): sheet `INDEX` + 20 sheet test case `kyc-approval`, `post-moderation`, `appointment`, `rental-request`, `auth-login`, `auth-rbac`, `auth-refresh-logout`, `auth-register`, `auth-verify`, `access-guard`, `kyc-guard`, `post-search-bva`, `post-search`, `contract-lifecycle`, `invoice-flow`, `kyc-flow`, `occupancy-flow`, `post-lifecycle`, `user-favorites`, `user-profile`. |
 
 Workbook được sinh bằng [`../../scripts/generate-testcase-excel.mjs`](../../scripts/generate-testcase-excel.mjs)
 và có test tại [`../../scripts/generate-testcase-excel.test.mjs`](../../scripts/generate-testcase-excel.test.mjs).
@@ -28,7 +28,7 @@ và có test tại [`../../scripts/generate-testcase-excel.test.mjs`](../../scri
 | Cột | Nội dung |
 | --- | --- |
 | `No.` | Số thứ tự file dữ liệu. |
-| `Area` | Thư mục cấp 1 (`Admin`, `Auth`, `Public`, `User`). |
+| `Area` | Thư mục cấp 1 (`Admin`, `Appointment`, `Auth`, `Public`, `User`). |
 | `Module` | Thư mục chứa file JSON. |
 | `Feature` | Tên file JSON đã chuyển Title Case. |
 | `Source file` | Đường dẫn tương đối, ví dụ `auth/auth-login.json`. |
@@ -82,14 +82,18 @@ theo `Passed` / `Failed` / `Blocked`.
 
 Ba cột cuối được **điền sẵn từ JSON** (`executionStatus`, `actualResult`, `notes`)
 để kết quả kiểm chứng đi kèm case; case chưa có `executionStatus` hiển thị
-`Not Run`. Với workbook hiện tại: **86 case `Passed`**, **80 case `Not Run`**.
+`Not Run`. Với workbook hiện tại: **257 case `Passed`**, **6 case `Failed`**
+(5 case `invoice-flow` + 1 case `occupancy-flow` — middleware `validate` trả 400
+thay vì 422 theo Jira), **0 case `Not Run`** (263/263 case đã chạy trên DB dev).
 
-## Số liệu tại lần sinh gần nhất (19/12/2026)
+## Số liệu tại lần sinh gần nhất (25/12/2026)
 
 | Sheet | File JSON | Actor | Số case | 2xx/3xx | 4xx/5xx |
 | --- | --- | --- | ---: | ---: | ---: |
 | `kyc-approval` | `admin/kyc-approval.json` | admin | 9 | 6 | 3 |
 | `post-moderation` | `admin/post-moderation.json` | admin | 9 | 4 | 5 |
+| `appointment` | `appointment/appointment.json` | tenant | 24 | 8 | 16 |
+| `rental-request` | `appointment/rental-request.json` | tenant | 21 | 7 | 14 |
 | `auth-login` | `auth/auth-login.json` | auth | 5 | 1 | 4 |
 | `auth-rbac` | `auth/auth-rbac.json` | auth | 42 | 9 | 33 |
 | `auth-refresh-logout` | `auth/auth-refresh-logout.json` | auth | 8 | 2 | 6 |
@@ -99,11 +103,14 @@ Ba cột cuối được **điền sẵn từ JSON** (`executionStatus`, `actual
 | `kyc-guard` | `public/kyc-guard.json` | public | 2 | 0 | 2 |
 | `post-search-bva` | `public/post-search-bva.json` | public | 13 | 5 | 8 |
 | `post-search` | `public/post-search.json` | public | 11 | 5 | 6 |
+| `contract-lifecycle` | `user/contract-lifecycle.json` | user | 24 | 11 | 13 |
+| `invoice-flow` | `user/invoice-flow.json` | user | 16 | 8 | 8 |
 | `kyc-flow` | `user/kyc-flow.json` | user | 23 | 5 | 18 |
+| `occupancy-flow` | `user/occupancy-flow.json` | user | 12 | 7 | 5 |
 | `post-lifecycle` | `user/post-lifecycle.json` | user | 11 | 4 | 7 |
 | `user-favorites` | `user/user-favorites.json` | user | 5 | 3 | 2 |
 | `user-profile` | `user/user-profile.json` | user | 6 | 2 | 4 |
-| **Tổng** | **15 file** | | **166** | **50** | **116** |
+| **Tổng** | **20 file** | | **263** | **91** | **172** |
 
 Không tính `_examples/example.json` (2 case minh hoạ định dạng, không chạy trực tiếp).
 Dòng `Generated:` trên sheet `INDEX` lấy theo ngày UTC nên có thể lệch 1 ngày so

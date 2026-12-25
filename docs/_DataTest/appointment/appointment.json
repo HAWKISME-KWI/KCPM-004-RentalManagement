@@ -34,7 +34,7 @@
     "capture": {
       "appointment_id": "data.id"
     },
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 201
     },
@@ -74,7 +74,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -114,7 +114,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -151,9 +151,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — validate `roomId`: \"Vui lòng truyền roomId hoặc postId để đặt lịch\" (thiếu cả roomId và postId)."
   },
   {
     "case_id": "APPT-005",
@@ -182,7 +184,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 200
     },
@@ -220,7 +222,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 403
     },
@@ -258,7 +260,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -297,7 +299,7 @@
       "database_change": "appointment_status_updated"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 200
     },
@@ -336,9 +338,11 @@
       "database_change": "appointment_status_updated"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP 200 — chủ trọ hoàn tất lịch CONFIRMED, `data.status = COMPLETED`."
   },
   {
     "case_id": "APPT-010",
@@ -375,7 +379,7 @@
     "capture": {
       "appointment_id": "data.id"
     },
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 201
     },
@@ -414,7 +418,7 @@
       "database_change": "appointment_status_updated"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 200
     },
@@ -452,7 +456,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "PASS",
+    "executionStatus": "Passed",
     "actualResult": {
       "status": 400
     },
@@ -490,9 +494,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thay đổi lịch hẹn này\" (tenant khác không hủy được lịch CONFIRMED)."
   },
   {
     "case_id": "APPT-014",
@@ -526,9 +532,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thực hiện hành động này\" (route `POST /appointments` chỉ mở cho TENANT)."
   },
   {
     "case_id": "APPT-015",
@@ -561,9 +569,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Phòng hiện không sẵn sàng để xem\" (phòng T-101 đang RENTED)."
   },
   {
     "case_id": "APPT-016",
@@ -596,9 +606,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Phòng hiện không sẵn sàng để xem\" (phòng T-101 đang có hợp đồng ACTIVE của tenant.test)."
   },
   {
     "case_id": "APPT-017",
@@ -631,9 +643,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Bài đăng chưa được duyệt hoặc đã hết hạn\" (tin fixture `f0000000-…-0017` đang PENDING)."
   },
   {
     "case_id": "APPT-018",
@@ -666,9 +680,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Bài đăng chưa được duyệt hoặc đã hết hạn\" (tin fixture `f0000000-…-0018`, APPROVED nhưng `expiredAt` trong quá khứ)."
   },
   {
     "case_id": "APPT-019",
@@ -701,9 +717,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Chỉ bài đăng cho thuê phòng mới cho phép đặt lịch xem\" (tin FIND_ROOMMATE đã duyệt)."
   },
   {
     "case_id": "APPT-020",
@@ -736,9 +754,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 400
+    },
+    "notes": "HTTP 400 — \"Phòng hiện không sẵn sàng để xem\" (phòng T-101 là phòng tenant.test đang thuê)."
   },
   {
     "case_id": "APPT-021",
@@ -772,9 +792,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thực hiện hành động này\" (STAFF không có quyền đặt lịch)."
   },
   {
     "case_id": "APPT-022",
@@ -809,9 +831,11 @@
       "database_change": "appointment_status_updated"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP 200 — tenant hoàn tất lịch CONFIRMED của mình, `data.status = COMPLETED`."
   },
   {
     "case_id": "APPT-023",
@@ -845,9 +869,11 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 403
+    },
+    "notes": "HTTP 403 — \"Bạn không có quyền thay đổi lịch hẹn này\" (tenant khác không hoàn tất được)."
   },
   {
     "case_id": "APPT-024",
@@ -882,8 +908,10 @@
       "database_change": "appointment_status_updated"
     },
     "capture": {},
-    "executionStatus": "NOT_RUN",
-    "actualResult": null,
-    "notes": ""
+    "executionStatus": "Passed",
+    "actualResult": {
+      "status": 200
+    },
+    "notes": "HTTP 200 — tenant hủy lịch CONFIRMED của mình, `data.status = CANCELLED`."
   }
 ]

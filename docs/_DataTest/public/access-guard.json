@@ -18,11 +18,16 @@
         "success": false,
         "message": "Bạn chưa đăng nhập"
       },
-      "json_absent": ["data"],
+      "json_absent": [
+        "data"
+      ],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 401 — Bạn chưa đăng nhập",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-access-guard.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-GUARD-002",
@@ -43,11 +48,16 @@
         "success": false,
         "message": "Bạn chưa đăng nhập"
       },
-      "json_absent": ["data"],
+      "json_absent": [
+        "data"
+      ],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 401 — Bạn chưa đăng nhập",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-access-guard.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-GUARD-003",
@@ -68,10 +78,15 @@
         "success": false,
         "message": "Bạn chưa đăng nhập"
       },
-      "json_absent": ["data"],
+      "json_absent": [
+        "data"
+      ],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 401 — Bạn chưa đăng nhập",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-access-guard.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   }
 ]
