@@ -349,7 +349,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14).",
+    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14). Bổ sung theo K0H2-6 (nhánh K0H2-6, commit 8604ded): danh sách report phụ thuộc dữ liệu — DB seed sạch không có report nào nên response chỉ là {success:true, data:[]} (đã xác nhận trên CI), không tồn tại field nào để capture; giữ capture rỗng để runner không báo capture rỗng (server/tests/helpers/data-test-runner.ts:257-260).",
     "executionStatus": "Passed",
     "actualResult": "HTTP status khớp ma trận phân quyền (200/401/403)"
   },
@@ -410,7 +410,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14).",
+    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14). Bổ sung theo K0H2-6 (nhánh K0H2-6, commit 8604ded): hộp thư hỗ trợ phụ thuộc dữ liệu — DB seed sạch không có yêu cầu nào nên response chỉ là {success:true, data:[]} (đã xác nhận trên CI), không tồn tại field nào để capture; giữ capture rỗng để runner không báo capture rỗng (server/tests/helpers/data-test-runner.ts:257-260).",
     "executionStatus": "Passed",
     "actualResult": "HTTP status khớp ma trận phân quyền (200/401/403)"
   },
@@ -781,7 +781,7 @@
       "database_change": "no_data_change"
     },
     "capture": {},
-    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14).",
+    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14). Bổ sung theo K0H2-6 (nhánh K0H2-6, commit 8604ded): DB seed sạch không tạo staff membership nào, và test cũng không được tạo fixture này vì membership hiệu lực sẽ làm kết quả các case STAFF (ví dụ AUTH-RBAC-033) đổi chiếu; response là {success:true, data:[]} nên không có field nào để capture.",
     "executionStatus": "Passed",
     "actualResult": "HTTP status khớp ma trận phân quyền (200/401/403)"
   },
@@ -1012,7 +1012,7 @@
     "capture": {
       "staff_marketplace_total": "meta.total"
     },
-    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14).",
+    "notes": "Chạy bằng server/tests/integration/auth-rbac.integration.test.ts trên DB dev — 42/42 case ✓ (K0H2-14). Bổ sung theo K0H2-6 (nhánh K0H2-6, commit 8604ded): data có thể rỗng trên DB seed sạch nên không capture data.0.*; meta luôn tồn tại (page/limit/total/totalPages) nên capture meta.total.",
     "executionStatus": "Passed",
     "actualResult": "HTTP status khớp ma trận phân quyền (200/401/403)"
   },

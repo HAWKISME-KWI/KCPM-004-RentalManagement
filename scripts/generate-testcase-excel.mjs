@@ -113,10 +113,20 @@ function getJsonFiles(directory, excluded = EXCLUDED_DIRECTORIES) {
     .sort((left, right) => left.localeCompare(right));
 }
 
+/**
+ * Bỏ dấu nháy đơn ở đầu/cuối tên sheet — Excel không cho phép tên bắt đầu/kết thúc bằng `'`.
+ * Duyệt tuần tự thay vì regex để tránh backtracking siêu tuyến tính (SonarQube S8786).
+ */
+function stripEdgeQuotes(value) {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === "'") start += 1;
+  while (end > start && value[end - 1] === "'") end -= 1;
+  return value.slice(start, end);
+}
+
 function sanitizeSheetName(name) {
-  const sanitized = String(name || '')
-    .replace(/[:\\/?*\[\]]/g, '_')
-    .replace(/^'+|'+$/g, '')
+  const sanitized = stripEdgeQuotes(String(name || '').replace(/[:\\/?*\[\]]/g, '_'))
     .trim()
     .slice(0, 31);
 

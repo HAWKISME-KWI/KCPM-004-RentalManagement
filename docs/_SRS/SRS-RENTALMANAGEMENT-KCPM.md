@@ -4,8 +4,8 @@
 
 | Thông tin | Giá trị |
 | --- | --- |
-| Phiên bản tài liệu | 1.0 |
-| Ngày cập nhật | 13/12/2026 |
+| Phiên bản tài liệu | 1.1 |
+| Ngày cập nhật | 26/12/2026 |
 | Phạm vi | Backend API (`server/`), Web client (`client/`), công cụ kiểm thử & tài liệu (`tests/`, `docs/`) |
 | Người đọc | Nhóm phát triển, QA, giảng viên/mentor, người triển khai |
 | Trạng thái | Baseline — phản ánh code hiện tại trong repository |
@@ -45,7 +45,7 @@ test (Vitest/CodeceptJS), dữ liệu test (`docs/_DataTest`) và báo cáo ki�
 
 Trong phạm vi:
 
-- Web app Next.js cho 5 nhóm người dùng: ADMIN, LANDLORD, TENANT, AGENT, STAFF.
+- Web app Next.js cho 4 nhóm người dùng: ADMIN, LANDLORD, TENANT, STAFF.
 - REST API Express/TypeScript (tiền tố `/api/v1`), tài liệu Swagger tại `/api-docs`.
 - Realtime chat/thông báo qua Socket.IO.
 - Tích hợp ngoài: Cloudinary (lưu ảnh), Resend/Mailtrap/Gmail SMTP (email, OTP),
@@ -75,7 +75,7 @@ Ngoài phạm vi:
 | **Room** | Phòng cụ thể trong Property; có giá thuê, diện tích, trạng thái. |
 | **Post** | Tin đăng: cho thuê (`RENT_OUT`), tìm phòng (`FIND_ROOM`), tìm bạn ở ghép (`FIND_ROOMMATE`). |
 | **Rental request** | Yêu cầu thuê phòng của TENANT gửi cho LANDLORD. |
-| **Contract** | Hợp đồng thuê giữa LANDLORD (agent) và TENANT; có ký xác nhận, gia hạn, chấm dứt. |
+| **Contract** | Hợp đồng thuê giữa LANDLORD và TENANT; có ký xác nhận, gia hạn, chấm dứt. |
 | **Occupancy declaration** | Khai báo tạm trú của người thuê, được chủ trọ xác nhận. |
 | **KYC** | Xác minh danh tính (CCCD/CMND + địa chỉ thường trú). |
 | **Maintenance request** | Sự cố bảo trì do TENANT báo cho LANDLORD. |
@@ -98,6 +98,102 @@ Ngoài phạm vi:
 | Test case Excel | [`../_Excel`](../_Excel/README.md) |
 | Seed data & tài khoản test | [`../../server/docs/SEED-DATA.md`](../../server/docs/SEED-DATA.md) |
 | Swagger UI (runtime) | `http://localhost:3000/api-docs` |
+
+### 1.6 Danh mục sơ đồ
+
+Toàn bộ sơ đồ trong tài liệu được viết bằng **Mermaid** (khối mã `mermaid`) để hiển thị
+trực tiếp trên GitHub/VS Code và luôn khớp với text — **không** lưu thêm file ảnh PNG
+riêng trong `docs/images`.
+
+| Sơ đồ | Nội dung | Vị trí |
+| --- | --- | --- |
+| 2.1 | Actors và nhóm quyền chính | §2.3 |
+| 3.1 | Kiến trúc tổng thể và các lớp xử lý | §3.1 |
+| 3.2 | Luồng xử lý một request ở server | §3.2 |
+| 3.3 | Đăng ký → OTP → đăng nhập → refresh token | §3.4 |
+| 4.1 | Vòng đời tin đăng (`PostStatus`) | §4.4 |
+| 4.2 | Vòng đời yêu cầu thuê (`RentalRequestStatus`) | §4.5 |
+| 4.3 | Vòng đời lịch hẹn (`AppointmentStatus`) | §4.6 |
+| 4.4 | Vòng đời hợp đồng (`ContractStatus`) | §4.7 |
+| 4.5 | Vòng đời hoá đơn (`InvoiceStatus`) | §4.8 |
+| 4.6 | Vòng đời task bảo trì (`MaintenanceTaskStatus`) | §4.16 |
+| 6.1 | ERD quan hệ các thực thể cốt lõi | §6.1 |
+| 8.1 | Use case tổng quan theo actor | §8 |
+
+### 1.7 Phân loại yêu cầu: chức năng (FR) và phi chức năng (NFR)
+
+- **FR — yêu cầu chức năng:** hệ thống **làm gì**. Mỗi FR là một hành vi quan sát được qua
+  API/giao diện, gắn với một actor (`Public`, `TENANT`, `LANDLORD`, `STAFF`, `ADMIN`,
+  `Hệ thống`), có mã `FR-<MODULE>-<số>`; mỗi FR truy vết được tới endpoint và tới case kiểm
+  thử ở §7.
+- **NFR — yêu cầu phi chức năng:** hệ thống **làm tốt đến đâu**. Mỗi NFR là một thuộc tính
+  chất lượng (bảo mật, hiệu năng, tin cậy, khả dụng, bảo trì, tương thích, tuân thủ), có mã
+  `NFR-<NHÓM>-<số>` và phải đo/kiểm được bằng ngưỡng hoặc bằng kiểm tra tĩnh — không phải
+  bằng một luồng nghiệp vụ.
+
+**A. Yêu cầu chức năng — 116 yêu cầu / 20 module (§4.1–§4.20)**
+
+| Vị trí | Module (API) | Mã | Số FR |
+| --- | --- | --- | ---: |
+| §4.1 | Xác thực và tài khoản (`/auth`) | `FR-AUTH-01..11` | 11 |
+| §4.2 | Người dùng, hồ sơ và KYC (`/users`) | `FR-USER-01..07` | 7 |
+| §4.3 | Bất động sản và phòng (`/properties`, `/rooms`) | `FR-PROP-01..03`, `FR-ROOM-01..04` | 7 |
+| §4.4 | Tin đăng (`/posts`) | `FR-POST-01..07` | 7 |
+| §4.5 | Yêu cầu thuê (`/rental-requests`) | `FR-REQ-01..05` | 5 |
+| §4.6 | Lịch hẹn xem phòng (`/appointments`) | `FR-APPT-01..04` | 4 |
+| §4.7 | Hợp đồng (`/contracts`) | `FR-CTR-01..08` | 8 |
+| §4.8 | Điện nước và hoá đơn (`/meter-readings`, `/invoices`) | `FR-INV-01..05` | 5 |
+| §4.9 | Khai báo tạm trú (`/occupancy-declarations`) | `FR-OCC-01..05` | 5 |
+| §4.10 | Chat và thông báo (`/chats`, `/notifications`) | `FR-CHAT-01..05`, `FR-NOTI-01..03` | 8 |
+| §4.11 | Yêu thích (`/favorites`) | `FR-FAV-01..02` | 2 |
+| §4.12 | Matching và bạn ở ghép (`/matching`, `/roommate-invitations`) | `FR-MATCH-01..05` | 5 |
+| §4.13 | Đánh giá (`/reviews`) | `FR-REV-01..04` | 4 |
+| §4.14 | Báo cáo và tranh chấp (`/reports`) | `FR-RPT-01..04` | 4 |
+| §4.15 | Hỗ trợ (`/support`) | `FR-SUP-01..04` | 4 |
+| §4.16 | Bảo trì: sự cố và marketplace task (`/maintenance`, `/maintenance-tasks`) | `FR-MNT-01..09` | 9 |
+| §4.17 | Nhân sự: staff marketplace và membership (`/staff-marketplace`, `/staff`) | `FR-STAFF-01..06` | 6 |
+| §4.18 | Thống kê (`/statistics`) | `FR-STAT-01..03` | 3 |
+| §4.19 | Quản trị (`/admin`) | `FR-ADM-01..09` | 9 |
+| §4.20 | Tệp và ảnh riêng tư | `FR-FILE-01..03` | 3 |
+| | **Tổng** | | **116** |
+
+**B. Yêu cầu phi chức năng — 34 yêu cầu / 7 nhóm (§5.1–§5.7)**
+
+| Vị trí | Nhóm chất lượng | Mã | Số NFR |
+| --- | --- | --- | ---: |
+| §5.1 | Bảo mật | `NFR-SEC-01..10` | 10 |
+| §5.2 | Hiệu năng | `NFR-PERF-01..05` | 5 |
+| §5.3 | Độ tin cậy và toàn vẹn dữ liệu | `NFR-REL-01..04` | 4 |
+| §5.4 | Khả dụng và trải nghiệm | `NFR-UX-01..04` | 4 |
+| §5.5 | Khả năng bảo trì và kiểm thử | `NFR-MNT-01..05` | 5 |
+| §5.6 | Tương thích và ngôn ngữ | `NFR-COMP-01..03` | 3 |
+| §5.7 | Tuân thủ | `NFR-LEG-01..03` | 3 |
+| | **Tổng** | | **34** |
+
+**C. Nội dung trong tài liệu không phải FR/NFR**
+
+| Nội dung | Vị trí | Vì sao không tính là FR/NFR |
+| --- | --- | --- |
+| Ràng buộc thiết kế `BR-01`…`BR-04` | §2.5 | ràng buộc kỹ thuật bắt buộc khi thiết kế, không phải hành vi của người dùng |
+| Kiến trúc, repository, quy ước API, cơ chế xác thực | §3.1–§3.4 | mô tả **cách** hiện thực FR/NFR (ví dụ §3.4 hiện thực `NFR-SEC-02`, `NFR-SEC-03`) |
+| Mô hình dữ liệu, enum, quy ước đặt tên DB | §6 | cấu trúc lưu trữ phục vụ FR, không phải yêu cầu kiểm thử độc lập |
+| Ma trận truy vết | §7 | ánh xạ FR → endpoint → `_DataTest` → test |
+| Use case chi tiết | §8 | nhóm nhiều FR thành một luồng nghiệp vụ |
+
+**D. Cách phân biệt các ca dễ nhầm**
+
+| Câu trong tài liệu | Phân loại | Lý do |
+| --- | --- | --- |
+| "OTP tối đa 5 lần thử, hết hạn theo thời gian, lưu HMAC với `OTP_PEPPER`" (§4.1) | **FR-AUTH-11** | hành vi quan sát được: lần thử thứ 6 bị từ chối — test được bằng một request |
+| "Rate limit theo IP cho `/api/v1`" (§5.1) | **NFR-SEC-07** | ngưỡng chất lượng, kiểm bằng nhiều request liên tiếp |
+| "Route ảnh dùng rate limiter riêng và bị loại khỏi access log" (§4.20) | **FR-FILE-02** | quy tắc hành vi của một route cụ thể |
+| "Có test cho service/validation quan trọng; coverage gửi SonarQube" (§5.5) | **NFR-MNT-03** | thuộc tính của quy trình, kiểm qua CI/coverage chứ không qua một luồng |
+| "Mọi API của STAFF phải kiểm tra membership + permission" (§4.17) | **FR-STAFF-06** | quy tắc phân quyền theo từng request; còn "kiểm tra quyền ở mọi endpoint" là **NFR-SEC-05** |
+| "Không cho nộp KYC trùng số CCCD đã được duyệt" (§4.2) | **FR-USER-05** | hành vi nghiệp vụ (chặn lúc nộp); ràng buộc unique ở DB là **NFR-REL-02** |
+
+> Ghi chú phân loại: bộ đặc tả `docs/_DataTest` (mức L3) được sinh từ **FR**; **NFR** chủ yếu
+> kiểm ở mức L5 (lint, typecheck, CI) và các test bảo mật/integration — xem
+> [`../TESTING.md`](../TESTING.md) §4.
 
 ---
 
@@ -139,7 +235,6 @@ hoá đơn hàng tháng → bảo trì → gia hạn/chấm dứt → đánh gi�
 | `ADMIN` | Quản trị nền tảng | Duyệt KYC/tin đăng, quản lý người dùng, blacklist, cấu hình, thống kê toàn hệ thống, xử lý tranh chấp & ticket. |
 | `LANDLORD` | Chủ trọ | Quản lý property/room/tin đăng, xử lý yêu cầu thuê, tạo & quản lý hợp đồng, hoá đơn, chỉ số, bảo trì, mời STAFF. |
 | `TENANT` | Khách thuê | Tìm phòng, yêu thích, đặt lịch, gửi yêu cầu thuê, ký hợp đồng, thanh toán, khai báo tạm trú, báo sự cố, chat, đánh giá. |
-| `AGENT` | Môi giới | Được gắn vào hợp đồng với vai trò agent (hoa hồng), xem dữ liệu được giao. |
 | `STAFF` | Thợ/nhân viên | Nhận task bảo trì từ marketplace, gửi báo giá, cập nhật tiến độ; hoặc quản lý tài sản của LANDLORD theo `StaffPermission`. |
 
 Quyền của STAFF khi làm nhân viên LANDLORD (`StaffPermission`):
@@ -150,6 +245,34 @@ Quyền của STAFF khi làm nhân viên LANDLORD (`StaffPermission`):
 | `MAINTENANCE` | Xử lý sự cố/task bảo trì. |
 | `INVOICES` | Tạo/ xem hoá đơn, ghi chỉ số. |
 | `APPOINTMENTS` | Quản lý lịch hẹn xem phòng. |
+
+**Sơ đồ 2.1 — Actors và nhóm quyền chính** (nguồn: bảng trên + enum `Role`,
+`StaffPermission` trong `server/prisma/schema.prisma`)
+
+```mermaid
+flowchart LR
+  subgraph ACTORS["Actors — enum Role"]
+    ADMIN["ADMIN<br/>Quản trị nền tảng"]
+    LANDLORD["LANDLORD<br/>Chủ trọ"]
+    TENANT["TENANT<br/>Khách thuê"]
+    STAFF["STAFF<br/>Thợ / nhân viên"]
+  end
+
+  subgraph RIGHTS["Quyền chính"]
+    R_ADMIN["Duyệt KYC & tin đăng · quản lý người dùng · blacklist<br/>cấu hình hệ thống · thống kê · xử lý tranh chấp & ticket"]
+    R_LANDLORD["Property / Room / Post · xử lý yêu cầu thuê · hợp đồng<br/>chỉ số & hoá đơn · bảo trì · mời STAFF"]
+    R_TENANT["Tìm phòng · yêu thích · đặt lịch · gửi yêu cầu thuê<br/>ký hợp đồng · tạm trú · báo sự cố · chat · đánh giá"]
+    R_STAFF["Nhận task marketplace · gửi báo giá · cập nhật tiến độ"]
+    R_PERM["StaffMembership.permissions<br/>PROPERTIES_ROOMS · MAINTENANCE<br/>INVOICES · APPOINTMENTS"]
+  end
+
+  ADMIN --> R_ADMIN
+  LANDLORD --> R_LANDLORD
+  TENANT --> R_TENANT
+  STAFF --> R_STAFF
+  LANDLORD -->|"mời + phân quyền"| R_PERM
+  STAFF -->|"khi là nhân viên của LANDLORD"| R_PERM
+```
 
 ### 2.4 Môi trường vận hành
 
@@ -169,7 +292,7 @@ Quyền của STAFF khi làm nhân viên LANDLORD (`StaffPermission`):
 - **BR-01**: Mọi API nghiệp vụ nằm dưới `/api/v1`; response luôn có `success`.
 - **BR-02**: TENANT chỉ được tạo yêu cầu thuê/ hợp đồng khi **KYC đã APPROVED** (`kycGate`).
 - **BR-03**: Tin đăng phải qua kiểm duyệt (`PENDING → APPROVED/REJECTED`) trước khi hiển thị công khai.
-- **BR-04**: STAFF không được mời làm nhân viên nếu role là LANDLORD hoặc STAFF; chỉ TENANT/AGENT/ADMIN hợp lệ.
+- **BR-04**: STAFF không được mời làm nhân viên nếu role là LANDLORD hoặc STAFF; chỉ TENANT/ADMIN hợp lệ.
 - **BR-05**: Mỗi phòng chỉ có **một task bảo trì đang hoạt động** tại một thời điểm.
 - **BR-06**: Ảnh KYC và ảnh hiện trạng bảo trì lưu dạng **private** trên Cloudinary, truy cập bằng URL có chữ ký hết hạn.
 - **BR-07**: Hợp đồng `ACTIVE` mới sinh hoá đơn; hoá đơn `PAID` không được sửa số tiền.
@@ -202,6 +325,45 @@ Quyền của STAFF khi làm nhân viên LANDLORD (`StaffPermission`):
   + signed URL cho dữ liệu riêng tư).
 - Socket.IO dùng chung cổng HTTP của server, xác thực bằng JWT khi handshake.
 
+**Sơ đồ 3.1 — Kiến trúc tổng thể và các lớp xử lý**
+
+```mermaid
+flowchart TB
+  subgraph CLIENT["Web client — Next.js 16 App Router (React 19, Tailwind 4)"]
+    C_AUTH["app/(auth)<br/>đăng nhập · đăng ký · OTP · quên mật khẩu"]
+    C_TENANT["app/(tenant) + app/tenant<br/>tìm phòng · hợp đồng · hoá đơn · tạm trú"]
+    C_LANDLORD["app/landlord<br/>property · tin đăng · hợp đồng · hoá đơn · bảo trì"]
+    C_STAFF["app/staff<br/>task marketplace · membership"]
+    C_ADMIN["app/admin<br/>KYC · kiểm duyệt · người dùng · cấu hình"]
+  end
+
+  subgraph SERVER["API server — Express 4 + TypeScript (cổng 3000)"]
+    RT["routes/ — 29 router, tiền tố /api/v1"]
+    MW["middlewares/<br/>auth · authorize · authorizeStaffOr · kycGate<br/>validate (Zod) · rate-limit · error.middleware"]
+    CTL["controllers/"]
+    SVC["services/ — nghiệp vụ"]
+    ORM["Prisma 6"]
+    SIO["Socket.IO 4<br/>chat · typing"]
+  end
+
+  subgraph INFRA["Hạ tầng dữ liệu & dịch vụ ngoài"]
+    DB[("PostgreSQL / Supabase")]
+    CLD["Cloudinary<br/>public asset · private + signed URL"]
+    MAIL["SMTP / Resend / Gmail<br/>OTP · reset mật khẩu · thông báo"]
+  end
+
+  CLIENT -->|"HTTPS/JSON · Authorization: Bearer"| RT
+  CLIENT <-->|"WebSocket (JWT handshake)"| SIO
+  SIO --> MW
+  RT --> MW --> CTL --> SVC
+  SVC --> ORM --> DB
+  SVC -->|storage.service| CLD
+  SVC -->|email service| MAIL
+```
+
+> Cùng nội dung với sơ đồ ASCII ở trên; sơ đồ Mermaid tách rõ 5 khu vực route của
+> client và nhấn mạnh chuỗi middleware dùng chung cho mọi request.
+
 ### 3.2 Cấu trúc repository
 
 | Thư mục | Nội dung |
@@ -217,6 +379,40 @@ Luồng xử lý chuẩn ở server:
 `route` → `auth/authorize` middleware → `validate` (Zod) → `controller` (parse
 request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 `error.middleware` (map `AppError`, lỗi Prisma P2002/P2025...).
+
+**Sơ đồ 3.2 — Luồng xử lý một request ở server**
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Client (Next.js)
+  participant R as routes/
+  participant A as auth / authorize
+  participant V as validate (Zod)
+  participant K as controller
+  participant S as service
+  participant P as Prisma → PostgreSQL
+  participant E as error.middleware
+
+  C->>R: HTTP request /api/v1/<resource>
+  R->>A: kiểm tra JWT (id, role, authVersion) + role / StaffPermission
+  alt Thiếu hoặc sai token / không đủ quyền
+    A--x C: 401 hoặc 403
+  else Hợp lệ
+    A->>V: gắn req.user, đi tiếp
+    V->>K: body / query / params đã được Zod chuẩn hoá
+    K->>S: gọi nghiệp vụ (kycGate, tenant-scope...)
+    S->>P: truy vấn / ghi dữ liệu
+    P-->>S: bản ghi hoặc lỗi Prisma
+    S-->>K: kết quả nghiệp vụ
+    K-->>C: 200/201 { success, message?, data? }
+  end
+  Note over V,E: Lỗi validate → 400 (middleware hiện tại) / 422 theo §10.3 —<br/>đang thống nhất ở Backlog BL-8 · AppError → status tương ứng ·<br/>Prisma P2002 → 409, P2025 → 404
+```
+
+> Ghi chú: phần lớn lỗi nghiệp vụ được ném từ `service` dưới dạng `AppError` và map
+> tập trung tại `error.middleware` (chỉ còn 4 chỗ controller trả trực tiếp 4xx/5xx);
+> response thành công do controller trả.
 
 ### 3.3 Quy ước API
 
@@ -279,12 +475,47 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 | HTTP hardening | `helmet`, `compression`, CORS theo `CORS_ORIGIN` (nhiều origin phân tách bằng dấu phẩy), giới hạn body 1 MB. |
 | Bí mật | `JWT_SECRET` ≥ 32 ký tự; `OTP_PEPPER` phải khác `JWT_SECRET`/`DB_URL`; cấu hình Cloudinary phải đủ 3 biến hoặc bỏ trống toàn bộ. |
 
+**Sơ đồ 3.3 — Luồng đăng ký → OTP → đăng nhập → refresh token**
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as Client
+  participant A as /api/v1/auth
+  participant DB as PostgreSQL (Prisma)
+  participant M as Email (Resend / SMTP)
+
+  U->>A: POST /register (email, password ≥ 8, fullName)
+  A->>DB: tạo User (isEmailVerified = false) + EmailVerificationCode (HMAC với OTP_PEPPER)
+  A->>M: gửi OTP 6 số
+  A-->>U: 201 (không trả OTP trong response)
+  U->>A: POST /verify-email (email, code)
+  A->>DB: so khớp HMAC, đếm số lần thử (tối đa 5)
+  A-->>U: 200 → isEmailVerified = true
+  U->>A: POST /login (email, password)
+  A->>DB: bcrypt compare + blacklist + isActive (ban → 403 kèm banReason)
+  A-->>U: 200 { token (JWT 2h), refreshToken }
+  U->>A: GET /me (Authorization: Bearer ...)
+  A->>A: verify JWT → { id, role, authVersion }
+  A-->>U: 200 hồ sơ (không có passwordHash)
+  U->>A: POST /refresh (refreshToken)
+  A->>DB: đối chiếu hash + expiresAt + revokedAt
+  A->>DB: cấp refresh token mới, thu hồi token cũ (rotate)
+  A-->>U: 200 { token, refreshToken mới }
+  U->>A: POST /logout (refreshToken)
+  A->>DB: set revokedAt
+```
+
+> Đổi mật khẩu (`/change-password`, `/reset-password`) tăng `authVersion` → mọi access
+> token cũ bị từ chối ở bước `verify JWT`.
+
 ---
 
 ## 4. Yêu cầu chức năng (FR)
 
 > Quy ước mã: `FR-<MODULE>-<số>`. Cột **Ưu tiên**: P1 = bắt buộc, P2 = quan
-> trọng, P3 = mở rộng.
+> trọng, P3 = mở rộng. Tổng **116 FR / 20 module**; bảng phân loại FR ↔ NFR và cách phân
+> biệt ca dễ nhầm: §1.7.
 
 ### 4.1 Xác thực và tài khoản (`/auth`)
 
@@ -338,6 +569,29 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 | FR-POST-06 | ADMIN duyệt/từ chối tin kèm lý do; từ chối gửi thông báo cho người đăng. | ADMIN | P1 |
 | FR-POST-07 | Ẩn thông tin liên hệ/giá khi tin không còn hiệu lực; không lộ dữ liệu nội bộ. | Hệ thống | P3 |
 
+**Sơ đồ 4.1 — Vòng đời tin đăng (`PostStatus`)** (nguồn: FR-POST-01/02/04/06,
+`post.service.ts`, `roomDemand.service.ts`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: người đăng tạo tin (FR-POST-01)
+  PENDING --> APPROVED: ADMIN duyệt (FR-POST-06)
+  PENDING --> REJECTED: ADMIN từ chối kèm lý do
+  REJECTED --> PENDING: người đăng sửa rồi gửi duyệt lại
+  APPROVED --> PENDING: sửa nội dung quan trọng nên phải duyệt lại
+  PENDING --> CLOSED: người đăng đóng tin (FR-POST-04)
+  APPROVED --> CLOSED: người đăng đóng tin hoặc phòng đã có hợp đồng
+  CLOSED --> APPROVED: phòng trống trở lại, hệ thống mở lại tin gần nhất
+  note right of APPROVED
+    Chỉ tin APPROVED mới hiển thị công khai (BR-03).
+    Tin quá expiredAt bị coi là hết hiệu lực khi đặt lịch.
+    Khi hợp đồng ACTIVE, mọi tin PENDING/APPROVED của phòng bị đóng.
+  end note
+  note left of REJECTED
+    Từ chối gửi thông báo POST_REJECTED cho người đăng.
+  end note
+```
+
 ### 4.5 Yêu cầu thuê (`/rental-requests`)
 
 | Mã | Yêu cầu | Actor | Ưu tiên |
@@ -348,6 +602,31 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 | FR-REQ-04 | TENANT huỷ yêu cầu khi chưa sinh hợp đồng. | TENANT | P2 |
 | FR-REQ-05 | Khi duyệt, hệ thống tạo hợp đồng nháp và chuyển yêu cầu sang `CONTRACT_READY`. | Hệ thống | P1 |
 
+**Sơ đồ 4.2 — Vòng đời yêu cầu thuê (`RentalRequestStatus`)** (nguồn: FR-REQ-01…05,
+`rental-request.service.ts`, `contract.service.ts`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> SUBMITTED: TENANT gửi yêu cầu, KYC phải APPROVED (BR-02)
+  SUBMITTED --> APPROVED: LANDLORD duyệt (FR-REQ-03)
+  SUBMITTED --> REJECTED: LANDLORD từ chối kèm lý do
+  SUBMITTED --> CANCELLED: TENANT huỷ (FR-REQ-04)
+  APPROVED --> CONTRACT_READY: hệ thống sinh hợp đồng nháp (FR-REQ-05)
+  APPROVED --> SIGNED: hợp đồng ACTIVE và TENANT đã ký
+  CONTRACT_READY --> SIGNED: hợp đồng ACTIVE và TENANT đã ký
+  APPROVED --> CANCELLED: LANDLORD huỷ khi chưa có hợp đồng ACTIVE
+  APPROVED --> REJECTED: LANDLORD từ chối khi chưa có hợp đồng ACTIVE
+  CONTRACT_READY --> CANCELLED: TENANT huỷ khi chưa sinh hợp đồng
+  REJECTED --> [*]
+  CANCELLED --> [*]
+  SIGNED --> [*]
+  note right of SIGNED
+    Chỉ đạt được khi tồn tại Contract ACTIVE cùng roomId/tenantId
+    và tenantSignedAt khác null. Bước duyệt đồng thời đóng các tin
+    PENDING/APPROVED của phòng và ghi nhận phòng RENTED.
+  end note
+```
+
 ### 4.6 Lịch hẹn xem phòng (`/appointments`)
 
 | Mã | Yêu cầu | Actor | Ưu tiên |
@@ -356,6 +635,28 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 | FR-APPT-02 | LANDLORD xác nhận/huỷ/hoàn tất lịch hẹn; trạng thái `PENDING/CONFIRMED/CANCELLED/COMPLETED`. | LANDLORD | P1 |
 | FR-APPT-03 | Gửi thông báo `APPOINTMENT` cho hai bên mỗi khi trạng thái đổi. | Hệ thống | P2 |
 | FR-APPT-04 | Chặn đặt lịch trùng khung giờ với lịch đã `CONFIRMED` của cùng phòng. | Hệ thống | P2 |
+
+**Sơ đồ 4.3 — Vòng đời lịch hẹn xem phòng (`AppointmentStatus`)** (nguồn: FR-APPT-01…04,
+`appointment.service.ts` — bảng `transitions`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: TENANT đặt lịch (FR-APPT-01)
+  PENDING --> CONFIRMED: LANDLORD xác nhận, chỉ chủ trọ được phép
+  PENDING --> CANCELLED: một trong hai bên huỷ
+  CONFIRMED --> COMPLETED: TENANT hoặc LANDLORD xác nhận đã xem phòng
+  CONFIRMED --> CANCELLED: một trong hai bên huỷ
+  CANCELLED --> [*]
+  COMPLETED --> [*]
+  note right of PENDING
+    Tin phải APPROVED và còn hiệu lực, phòng phải AVAILABLE;
+    chặn trùng khung giờ với lịch CONFIRMED cùng phòng (FR-APPT-04).
+  end note
+  note left of COMPLETED
+    Mỗi lần đổi trạng thái gửi thông báo APPOINTMENT cho hai bên (FR-APPT-03).
+    CANCELLED và COMPLETED là trạng thái cuối, không chuyển tiếp.
+  end note
+```
 
 ### 4.7 Hợp đồng (`/contracts`)
 
@@ -370,6 +671,33 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 | FR-CTR-07 | Tính hoa hồng nền tảng (`Commission`) theo hợp đồng, trạng thái `PENDING/PAID/CANCELLED`. | Hệ thống | P3 |
 | FR-CTR-08 | Chỉ người trong hợp đồng/ADMIN xem được chi tiết; không trả dữ liệu cá nhân ngoài phạm vi. | Hệ thống | P1 |
 
+**Sơ đồ 4.4 — Vòng đời hợp đồng (`ContractStatus`)** (nguồn: FR-CTR-01…06,
+`contract.service.ts`, `contractLifecycle.service.ts`, `admin.service.ts`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: LANDLORD tạo hợp đồng từ yêu cầu đã duyệt (FR-CTR-01)
+  PENDING --> ACTIVE: TENANT ký, phòng chuyển RENTED (FR-CTR-02)
+  ACTIVE --> EXPIRED: hết hạn, giải phóng phòng (FR-CTR-03)
+  EXPIRED --> ACTIVE: yêu cầu gia hạn được APPROVED (FR-CTR-04)
+  ACTIVE --> SUSPENDED: TENANT bị ban, hợp đồng bị treo
+  SUSPENDED --> ACTIVE: ADMIN mở ban cho TENANT
+  PENDING --> TERMINATED: yêu cầu chấm dứt được APPROVED
+  ACTIVE --> TERMINATED: yêu cầu chấm dứt được APPROVED (FR-CTR-05)
+  EXPIRED --> TERMINATED: yêu cầu chấm dứt được APPROVED
+  SUSPENDED --> TERMINATED: yêu cầu chấm dứt được APPROVED
+  TERMINATED --> [*]
+  note right of TERMINATED
+    Chấm dứt đưa phòng RENTED về AVAILABLE, đánh dấu bản khai tạm trú cũ là
+    SUPERSEDED và xử lý hoàn cọc theo DepositRefundStatus (FR-CTR-06).
+    Khi hợp đồng ACTIVE, mọi tin đăng PENDING/APPROVED của phòng bị đóng.
+  end note
+  note left of EXPIRED
+    Gia hạn chỉ thành công khi phòng đang AVAILABLE, nếu không trả
+    409 ROOM_NOT_AVAILABLE. Hệ thống nhắc hết hạn trước 30 ngày.
+  end note
+```
+
 ### 4.8 Điện nước và hoá đơn (`/meter-readings`, `/invoices`)
 
 | Mã | Yêu cầu | Actor | Ưu tiên |
@@ -379,6 +707,25 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 | FR-INV-03 | TENANT xem hoá đơn của mình, xem tổng tiền, chi tiết phí. | TENANT | P1 |
 | FR-INV-04 | Không sửa số tiền/số điện nước của hoá đơn `PAID`; hoá đơn đã phát hành chỉ được huỷ có audit. | Hệ thống | P1 |
 | FR-INV-05 | Gửi thông báo `INVOICE` khi phát hành hoặc khi quá hạn thanh toán. | Hệ thống | P2 |
+
+**Sơ đồ 4.5 — Vòng đời hoá đơn (`InvoiceStatus`)** (nguồn: FR-INV-01…05,
+`invoice.service.ts`, enum `InvoiceStatus`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> UNPAID: LANDLORD phát hành hoá đơn từ chỉ số điện/nước (FR-INV-02)
+  UNPAID --> PAID: LANDLORD xác nhận đã thanh toán (FR-INV-02)
+  PAID --> [*]
+  note right of PAID
+    Hoá đơn PAID bị khoá: không sửa số tiền, số điện/nước (FR-INV-04, BR-07).
+    Enum InvoiceStatus chỉ có UNPAID và PAID — huỷ hoá đơn đã phát hành xử lý ở
+    tầng nghiệp vụ kèm AuditLog, không có trạng thái CANCELLED.
+  end note
+  note left of UNPAID
+    Gửi thông báo INVOICE khi phát hành và khi quá hạn thanh toán (FR-INV-05).
+    Mỗi phòng chỉ có một hoá đơn cho một kỳ (unique roomId, month, year).
+  end note
+```
 
 ### 4.9 Khai báo tạm trú (`/occupancy-declarations`)
 
@@ -394,7 +741,7 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 
 | Mã | Yêu cầu | Actor | Ưu tiên |
 | --- | --- | --- | --- |
-| FR-CHAT-01 | Tạo/lấy hội thoại 1-1 giữa hai người dùng liên quan (thuê/môi giới/bảo trì). | Đã đăng nhập | P1 |
+| FR-CHAT-01 | Tạo/lấy hội thoại 1-1 giữa hai người dùng liên quan (thuê/bảo trì). | Đã đăng nhập | P1 |
 | FR-CHAT-02 | Gửi tin nhắn văn bản, ảnh, tệp; hiển thị trạng thái đã đọc; hỗ trợ tin nhắn hệ thống (`SYSTEM`). | Đã đăng nhập | P1 |
 | FR-CHAT-03 | Realtime: nhận tin nhắn mới và sự kiện `typing` qua Socket.IO. | Đã đăng nhập | P2 |
 | FR-CHAT-04 | Chỉ thành viên hội thoại được đọc/gửi; chặn truy cập chéo (`chatAccess`). | Hệ thống | P1 |
@@ -461,6 +808,32 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 | FR-MNT-08 | Mỗi phòng chỉ có **một task đang hoạt động** (ràng buộc BR-05). | Hệ thống | P1 |
 | FR-MNT-09 | Ảnh hiện trạng/hoàn thành là private asset, URL có chữ ký + hạn. | Hệ thống | P1 |
 
+**Sơ đồ 4.6 — Vòng đời task bảo trì (`MaintenanceTaskStatus`)** (nguồn: FR-MNT-04…07,
+`maintenanceTask.service.ts`, `maintenanceWorkflow.service.ts`, `maintenanceOffer.service.ts`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> OPEN: LANDLORD tạo task từ sự cố (FR-MNT-03)
+  OPEN --> ASSIGNED: LANDLORD chấp nhận một đơn ứng tuyển (FR-MNT-04)
+  OPEN --> CANCELLED: LANDLORD huỷ task
+  ASSIGNED --> IN_PROGRESS: STAFF bắt đầu làm việc
+  IN_PROGRESS --> SUBMITTED: STAFF nộp ảnh hoàn thành (FR-MNT-07)
+  SUBMITTED --> COMPLETED: LANDLORD nghiệm thu, chấp nhận
+  SUBMITTED --> IN_PROGRESS: LANDLORD trả lại kèm lý do
+  CANCELLED --> [*]
+  COMPLETED --> [*]
+  note right of ASSIGNED
+    Mỗi phòng chỉ có một task đang hoạt động (BR-05).
+    Đơn ứng tuyển của STAFF: PENDING → ACCEPTED/REJECTED/WITHDRAWN;
+    các đơn còn lại chuyển REJECTED khi đã chọn thợ.
+  end note
+  note left of IN_PROGRESS
+    STAFF có thể gửi báo giá (MaintenanceTaskOffer); khi LANDLORD chốt giá,
+    mọi offer PENDING khác chuyển SUPERSEDED (FR-MNT-05).
+    Sự cố nguồn đổi trạng thái theo: IN_PROGRESS → COMPLETED.
+  end note
+```
+
 ### 4.17 Nhân sự: staff marketplace và membership (`/staff-marketplace`, `/staff`)
 
 | Mã | Yêu cầu | Actor | Ưu tiên |
@@ -505,6 +878,8 @@ request) → `service` (nghiệp vụ + Prisma) → response JSON; lỗi đi qua
 ---
 
 ## 5. Yêu cầu phi chức năng (NFR)
+
+> Tổng **34 NFR / 7 nhóm**; bảng phân loại FR ↔ NFR và cách phân biệt ca dễ nhầm: §1.7.
 
 ### 5.1 Bảo mật
 
@@ -598,11 +973,149 @@ Prisma schema: [`server/prisma/schema.prisma`](../../server/prisma/schema.prisma
 | Bảo trì | `MaintenanceRequest`, `MaintenanceRequestImage`, `MaintenanceTask`, `MaintenanceTaskSkill`, `MaintenanceTaskImage`, `MaintenanceTaskApplication`, `MaintenanceTaskOffer` |
 | Nhân sự | `StaffMembership`, `StaffProfile`, `StaffSkill` |
 
+**Sơ đồ 6.1 — ERD quan hệ các thực thể cốt lõi** (nguồn: `server/prisma/schema.prisma`;
+đường nét đứt `..` = liên kết nghiệp vụ **không có khoá ngoại** trong schema)
+
+```mermaid
+erDiagram
+  User ||--o| KycSubmission : "nộp KYC"
+  User ||--o{ Property : "LANDLORD sở hữu"
+  User ||--o{ Post : "đăng tin"
+  User ||--o{ RentalRequest : "TENANT gửi"
+  User ||--o{ Appointment : "TENANT · LANDLORD"
+  User ||--o{ Contract : "TENANT · LANDLORD"
+  User ||--o{ Invoice : "TENANT thanh toán"
+  User ||--o| StaffProfile : "hồ sơ thợ"
+  User ||--o{ StaffMembership : "LANDLORD mời STAFF"
+  User ||--o{ Review : "viết đánh giá"
+  User ||--o{ MaintenanceRequest : "TENANT báo sự cố"
+  User ||--o{ MaintenanceTask : "LANDLORD tạo / STAFF nhận"
+  Property ||--o{ Room : "gồm"
+  RoomType |o--o{ Room : "phân loại"
+  Property ||--o{ Post : "tin đăng"
+  Room |o--o{ Post : "gắn phòng"
+  Post ||--o{ PostImage : "ảnh"
+  Post ||--o{ Favorite : "được lưu"
+  Post |o--o{ RentalRequest : "postId"
+  Post |o--o{ Appointment : "postId"
+  Room ||--o{ RentalRequest : "roomId"
+  Room |o--o{ Appointment : "roomId"
+  Room ||--o{ Contract : "roomId"
+  Room ||--o{ MeterReading : "chỉ số theo kỳ"
+  Room ||--o{ Invoice : "hoá đơn theo kỳ"
+  Room ||--o{ RoomOccupancyDeclaration : "tạm trú"
+  Room ||--o{ MaintenanceRequest : "sự cố"
+  Contract ||--o{ ContractRenewalRequest : "gia hạn"
+  Contract ||--o{ ContractTerminationRequest : "chấm dứt"
+  Contract ||--o{ Commission : "hoa hồng"
+  Contract |o--o{ RoomOccupancyDeclaration : "contractId"
+  ContractTerminationRequest ||--o{ ContractTerminationAttachment : "minh chứng"
+  RoomOccupancyDeclaration |o--o{ Invoice : "occupancyDeclarationId"
+  MeterReading |o..o| Invoice : "cùng roomId, month, year"
+  RentalRequest |o..o| Contract : "sinh hợp đồng nháp"
+  MaintenanceRequest ||--o{ MaintenanceTask : "sourceIssueId"
+  Property ||--o{ MaintenanceTask : "propertyId"
+  MaintenanceTask ||--o{ MaintenanceTaskApplication : "đơn ứng tuyển"
+  MaintenanceTask ||--o{ MaintenanceTaskOffer : "báo giá"
+  MaintenanceTask |o--o{ Conversation : "taskId"
+  Conversation ||--o{ Message : "tin nhắn"
+
+  User {
+    uuid id PK
+    string email UK
+    string password_hash
+    Role role
+    bool is_active
+    int auth_version
+  }
+  KycSubmission {
+    uuid id PK
+    string user_id FK
+    string id_number_hash
+    KycStatus status
+  }
+  Property {
+    uuid id PK
+    string landlord_id FK
+    string name
+    string province
+    string district
+  }
+  Room {
+    uuid id PK
+    string property_id FK
+    string room_type_id FK
+    string room_number
+    decimal price_monthly
+    decimal deposit_amount
+    RoomStatus status
+  }
+  Post {
+    uuid id PK
+    string author_id FK
+    string room_id FK
+    PostType post_type
+    PostStatus status
+    datetime expired_at
+  }
+  RentalRequest {
+    uuid id PK
+    string tenant_id FK
+    string landlord_id FK
+    string room_id FK
+    RentalRequestStatus status
+  }
+  Appointment {
+    uuid id PK
+    string tenant_id FK
+    string landlord_id FK
+    AppointmentStatus status
+  }
+  Contract {
+    uuid id PK
+    string room_id FK
+    string tenant_id FK
+    ContractStatus status
+    datetime start_date
+    datetime end_date
+  }
+  RoomOccupancyDeclaration {
+    uuid id PK
+    string room_id FK
+    string tenant_id FK
+    string contract_id FK
+    OccupancyDeclarationStatus status
+  }
+  Invoice {
+    uuid id PK
+    string room_id FK
+    string tenant_id FK
+    InvoiceStatus status
+    decimal total_amount
+    datetime paid_at
+  }
+  MaintenanceTask {
+    uuid id PK
+    string landlord_id FK
+    string property_id FK
+    string source_issue_id FK
+    string assigned_staff_id FK
+    MaintenanceTaskStatus status
+  }
+```
+
+> Ghi chú: không có khoá ngoại `RentalRequest → Contract` và `MeterReading → Invoice`
+> (hợp đồng chỉ lưu `roomId`/`tenantId`, hoá đơn sao chép lại chỉ số của kỳ tương ứng);
+> quan hệ chúng được suy ra theo `roomId` + `tenantId` + kỳ `month/year`.
+> Schema Prisma còn vài cột legacy dạng `agent_id` (nullable, không API nào đọc/ghi)
+> chưa xoá khỏi DB — sẽ dọn bằng migration ở sprint sau; sơ đồ trên chỉ vẽ các cột
+> đang được hệ thống sử dụng.
+
 ### 6.2 Enum quan trọng
 
 | Enum | Giá trị |
 | --- | --- |
-| `Role` | `ADMIN`, `LANDLORD`, `TENANT`, `AGENT`, `STAFF` |
+| `Role` | `ADMIN`, `LANDLORD`, `TENANT`, `STAFF` |
 | `PostType` / `PostStatus` | `RENT_OUT/FIND_ROOM/FIND_ROOMMATE` · `PENDING/APPROVED/REJECTED/CLOSED` |
 | `RoomStatus` | `AVAILABLE`, `RENTED`, `MAINTENANCE` |
 | `RentalRequestStatus` | `SUBMITTED`, `APPROVED`, `REJECTED`, `CANCELLED`, `CONTRACT_READY`, `SIGNED` |
@@ -614,6 +1127,10 @@ Prisma schema: [`server/prisma/schema.prisma`](../../server/prisma/schema.prisma
 | `KycStatus` | `PENDING`, `APPROVED`, `REJECTED` |
 | `SupportTicketStatus` | `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED` |
 | `DisputeCategory` | `WORK_QUALITY`, `NO_SHOW`, `PRICE_DISPUTE`, `SAFETY`, `HARASSMENT`, `FRAUD`, `PROPERTY_DAMAGE`, `OTHER` |
+
+> Hệ thống chỉ cấp **4 role** trong bảng trên: `auth.validation.ts` chỉ cho tự đăng ký
+> `TENANT`/`LANDLORD`/`STAFF`, còn `ADMIN` do seed tạo. Enum `Role` trong Prisma còn một
+> giá trị cũ đã ngừng dùng — sẽ dọn cùng migration với cột legacy ở §6.1.
 
 ### 6.3 Quy ước đặt tên DB
 
@@ -657,12 +1174,54 @@ liệu test trong `docs/_DataTest` có một sheet test case riêng.
 
 ## 8. Danh sách use case chi tiết
 
+**Sơ đồ 8.1 — Use case tổng quan theo actor** (nguồn: 5 use case chi tiết bên dưới +
+bảng actor §2.3)
+
+```mermaid
+flowchart LR
+  subgraph ACT["Actors"]
+    KH["Khách / người dùng mọi role"]
+    T["TENANT"]
+    L["LANDLORD"]
+    S["STAFF"]
+    A["ADMIN"]
+  end
+
+  subgraph UCS["Use case chi tiết trong §8"]
+    UC01(["UC-01<br/>Đăng ký + xác thực OTP"])
+    UC02(["UC-02<br/>Đăng tin và kiểm duyệt"])
+    UC03(["UC-03<br/>Tìm phòng → hợp đồng → hoá đơn"])
+    UC04(["UC-04<br/>Báo sự cố và thuê thợ marketplace"])
+    UC05(["UC-05<br/>Chấm dứt hợp đồng và hoàn cọc"])
+  end
+
+  KH --> UC01
+  T --> UC01
+  T --> UC03
+  T --> UC04
+  T --> UC05
+  L --> UC02
+  L --> UC03
+  L --> UC04
+  L --> UC05
+  S --> UC04
+  A --> UC01
+  A --> UC02
+  A --> UC03
+  A --> UC05
+```
+
+> Các luồng còn lại (§4.9 tạm trú, §4.10 chat/thông báo, §4.12 ghép trọ, §4.13 đánh
+> giá, §4.14 báo cáo – tranh chấp, §4.15 hỗ trợ, §4.17 nhân sự) được đặc tả ở dạng
+> bảng FR và ma trận truy vết §7; mỗi bảng FR có sơ đồ trạng thái riêng khi có vòng đời
+> trạng thái (§4.4–§4.8, §4.16).
+
 ### UC-01 — Đăng ký và xác thực email bằng OTP
 
 | Bước | Hành động | Kết quả |
 | --- | --- | --- |
 | 1 | Gửi email + mật khẩu + họ tên tới `POST /auth/register`. | Tạo `User` (`isEmailVerified=false`), sinh OTP, gửi email. Trả 201 (không trả OTP). |
-| 2 | Nhập OTP tại `POST /auth/verify-otp`. | Đúng → `isEmailVerified=true`; sai quá 5 lần → 400, phải gửi lại OTP. |
+| 2 | Nhập OTP tại `POST /auth/verify-email` (form `/verify-otp` ở client). | Đúng → `isEmailVerified=true`; sai quá 5 lần → 400, phải gửi lại OTP. |
 | 3 | Đăng nhập `POST /auth/login`. | 200 kèm `token` + `refreshToken`; tài khoản bị ban → 403. |
 | 4 | FE lưu token, gọi `GET /auth/me`. | Trả hồ sơ, **không** có `passwordHash`. |
 
@@ -781,13 +1340,4 @@ Chi tiết: [`../../server/docs/SEED-DATA.md`](../../server/docs/SEED-DATA.md).
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
 | 1.0 | 13/12/2026 | Baseline SRS: 20 nhóm FR, 7 nhóm NFR, mô hình dữ liệu, ma trận truy vết, 5 use case chi tiết. |
-
-
-
-
-
-
-
-
-
-
+| 1.1 | 26/12/2026 | Bổ sung 12 sơ đồ Mermaid (2.1 actors, 3.1 kiến trúc, 3.2 luồng request, 3.3 xác thực, 4.1–4.6 vòng đời trạng thái, 6.1 ERD, 8.1 use case) và mục §1.6 *Danh mục sơ đồ*; đối chiếu lại trạng thái/quyền với code hiện tại (`post.service`, `appointment.service`, `contract.service`, `contractLifecycle.service`, `maintenanceWorkflow.service`); bỏ role `AGENT` khỏi toàn tài liệu (còn **4 role** `ADMIN`/`LANDLORD`/`TENANT`/`STAFF` — sửa §1.2, §2.3 + sơ đồ 2.1, BR-04, FR-CHAT-01, ERD 6.1, enum §6.2, kèm ghi chú cột legacy `agent_id` chờ migration); bổ sung §1.7 *Phân loại yêu cầu: chức năng (FR) và phi chức năng (NFR)* — 116 FR / 20 module, 34 NFR / 7 nhóm, bảng nội dung không phải FR/NFR và bảng ca dễ nhầm. |

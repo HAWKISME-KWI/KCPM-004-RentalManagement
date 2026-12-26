@@ -110,10 +110,12 @@ ORIGINAL_REQUEST.md
 .env.*
 !.env.example
 !.env.sonar.example
+!.env.test.example
 
 # Test, coverage & scanner artifacts
 coverage/
 tests/output/
+server/tests/output/
 .scannerwork/
 
 
