@@ -160,7 +160,7 @@ Chi tiết đầy đủ (kèm cột CI): [`docs/TESTING.md`](../TESTING.md) §6.
 | Dữ liệu nền | `npm --prefix server run db:seed`, `npm --prefix server run db:appt:fixtures` (2 tin `RENT_OUT` phòng `803`) |
 | Biến môi trường | `NODE_ENV=test`; harness: `DATATEST_HARNESS=1`, `DATATEST_REPORT_DIR` (tuỳ chọn `DATATEST_STRICT=1`); server dev `PORT=3000` |
 | Công cụ | Vitest 5.0.5, supertest 7.3.1, Prisma 6.19.3, ExcelJS 4.4, Next 16.4.6 + React 19.3.0 |
-| CI đối chiếu | GitHub Actions `ubuntu-latest`, Node 22, service container `postgres:16` (DB `rental_test`); CI **không** đặt `DATATEST_HARNESS` nên 38 test harness bị skip — **trạng thái tuần 2**, đã xử lý 26/12/2026 ở `K0H2-17` (`Sprint_3_Plan.md`): DB test riêng + `DATATEST_HARNESS=1` → **0 skip** |
+| CI đối chiếu | GitHub Actions `ubuntu-latest`, Node 22, service container `postgres:16` (DB `rental_test`); CI **không** đặt `DATATEST_HARNESS` nên 38 test harness bị skip — **trạng thái tuần 2**, đã xử lý 26/12/2026 ở `K0H2-15` (`Sprint_3_Plan.md`): DB test riêng + `DATATEST_HARNESS=1` → **0 skip** |
 
 ### 5.5. Tài liệu quá trình test (nhật ký thực hiện trong tuần)
 
@@ -449,7 +449,7 @@ Kiểm chứng lại local ngày 25/12/2026:
 ## 11. Kế hoạch Sprint 03 (tuần 3: 26/12/2026 → 01/01/2027)
 
 Chốt trong họp tổng kết Sprint 02 (thứ Sáu 25/12). Phiên bản mục tiêu: **tài liệu
-v1.2**, sản phẩm **`v1.2.0-sprint03`**. Task `K0H2-16`…`K0H2-23` lấy từ Backlog
+v1.2**, sản phẩm **`v1.2.0-sprint03`**. Task `K0H2-15`, `K0H2-16`, `K0H2-18`…`K0H2-23` lấy từ Backlog
 BL-8…BL-14 (§9.3); riêng **`K0H2-24` là task hồi quy bắt buộc** theo luật ở
 [`Report/README.md`](./README.md) — sprint sau **phải** chạy lại test của sprint trước và
 báo kết quả vào báo cáo sprint này.
@@ -461,7 +461,7 @@ báo kết quả vào báo cáo sprint này.
 | Mã task | Nội dung | Người phụ trách | Sản phẩm bàn giao | Tiêu chí Done | Ưu tiên | Nguồn |
 | --- | --- | --- | --- | --- | --- | --- |
 | K0H2-16 | Thống nhất mã lỗi validate: `validate.middleware.ts` trả **422** theo Jira + cập nhật toàn bộ test/DataTest đang kỳ vọng 400 | Lê Văn Tùng | 1 file middleware + 6 case `Failed` + test/DataTest liên quan | **263/263 case `Passed`, 0 `Failed`** | P0 | BL-8 (R1, R2) |
-| K0H2-17 | Bật `DATATEST_HARNESS=1` trong CI + DB test riêng (`DATABASE_URL_TEST`) để 38 test harness hết skip | Lê Nam Khánh | `backend-ci.yml` + script `test:datatest` + `.env.test` mẫu | CI chạy harness xanh, 0 skip | P1 | BL-9, BL-13 |
+| K0H2-15 | Bật `DATATEST_HARNESS=1` trong CI + DB test riêng (`DATABASE_URL_TEST`) để 38 test harness hết skip | Lê Nam Khánh | `backend-ci.yml` + script `test:datatest` + `.env.test` mẫu | CI chạy harness xanh, 0 skip | P1 | BL-9, BL-13 |
 | K0H2-18 | Bổ sung Postman request cho endpoint Sprint 02 (`appointments`, `rental-requests`, `meter-readings`, `invoices`, `occupancy`) | Lê Đăng Khoa | `docs/_Postman` (YAML v3 + JSON v2.1) | ≥ 25 request; `npm run postman:export` + `test:scripts` 23/23 | P1 | BL-10 |
 | K0H2-19 | Test tầng service cho nhánh chặn tự đặt lịch (`appointment.service.ts:112-115`) | Lê Đăng Khoa | 1 file test (+3 test) | nhánh `landlordId === tenantId` được chạy thật | P3 | BL-12 (R3) |
 | K0H2-20 | Dọn 17 cảnh báo `@next/next/no-img-element` (8 file) → `next/image`, hạ baseline `<img>` về 0 | Nguyễn Quang Huy | 8 file client + `scripts/client-img-baseline.json` | `npm --prefix client run lint` 0 error / 0 warning; `audit:client-img --strict` đạt baseline 0 | P3 | BL-11 |
@@ -474,7 +474,7 @@ báo kết quả vào báo cáo sprint này.
 
 | Thành viên | Task tuần 3 | Ghi chú |
 | --- | --- | --- |
-| Lê Nam Khánh | K0H2-17 | Hạ tầng CI + DB test; đồng thời review PR cho cả nhóm |
+| Lê Nam Khánh | K0H2-15 | Hạ tầng CI + DB test; đồng thời review PR cho cả nhóm |
 | Lê Đăng Khoa | K0H2-18, K0H2-19 | Tiếp tục module appointment/rental-request đã làm ở K0H2-11 |
 | Nguyễn Thị Thanh Trúc | K0H2-23, K0H2-24 | Chốt lại toàn bộ trạng thái sau khi Tùng sửa 422 + chạy regression Sprint 02 ngay đầu sprint |
 | Phan Quốc Hùng | K0H2-22 | Fixture cho harness — tiếp nối K0H2-12 |
@@ -504,7 +504,7 @@ báo kết quả vào báo cáo sprint này.
 | Rủi ro | Đối sách |
 | --- | --- |
 | Đổi 400 → 422 làm hỏng nhiều test/DataTest đang kỳ vọng 400 (K0H2-16) | Làm P0 đầu sprint, chạy lại toàn bộ 770 test sau khi đổi; cập nhật đặc tả Jira nếu chọn giữ 400 |
-| DB dev bị ghi bởi harness/seed | Tách DB test riêng (K0H2-17) trước khi bật harness trong CI |
+| DB dev bị ghi bởi harness/seed | Tách DB test riêng (K0H2-15) trước khi bật harness trong CI |
 | Thành viên tiếp tục không có bàn giao | Báo cáo ghi 0% đúng quy ước và báo leader trong họp giữa tuần (thứ Ba 29/12) |
 
 **Định hướng Sprint 04 (tuần 4, dự kiến `02/01/2027 → 08/01/2027`)** — bản nháp, chốt
@@ -513,7 +513,7 @@ tại họp tổng kết Sprint 03 ngày 01/01/2027:
 | Mã dự kiến | Nội dung | Căn cứ |
 | --- | --- | --- |
 | K0H2-25 | **Regression bắt buộc**: chạy lại toàn bộ test Sprint 03 và ghi kết quả vào `Week_4_Report.md` §5.6 | Luật hồi quy — việc đầu tiên của mọi sprint |
-| K0H2-26 | Đưa **L4 E2E (CodeceptJS smoke)** vào CI và bật harness DataTest trên DB test riêng (`DATABASE_URL_TEST`) | L4 chưa chạy ở tuần 2 (`§5.2`); BL-9/K0H2-17 |
+| K0H2-26 | Đưa **L4 E2E (CodeceptJS smoke)** vào CI và bật harness DataTest trên DB test riêng (`DATABASE_URL_TEST`) | L4 chưa chạy ở tuần 2 (`§5.2`); BL-9/K0H2-15 |
 | K0H2-27 | Dọn cột legacy `agent_id` + giá trị enum `Role` cũ khỏi Prisma bằng migration | SRS v1.1 chỉ còn 4 role `ADMIN`/`LANDLORD`/`TENANT`/`STAFF` |
 | K0H2-28 | Bổ sung đặc tả `_DataTest` + test cho các module chưa có: chat, bảo trì (request/task/offer), review, ticket & tranh chấp, ở ghép, quản lý nhân viên | Đối chiếu ma trận truy vết SRS §7 với 20 file `_DataTest` hiện có |
 | K0H2-29 | Chốt báo cáo tuần 4 (v1.3) + kế hoạch Sprint 05 | Quy ước báo cáo |

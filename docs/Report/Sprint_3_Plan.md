@@ -43,14 +43,14 @@
 
 ## 3. Bảng task Sprint 03 (chốt từ Sprint-02)
 
-`K0H2-16`…`K0H2-23` là các task được **lập trong Sprint-02** (Backlog `BL-8`…`BL-14`);
+`K0H2-15`, `K0H2-16`, `K0H2-18`…`K0H2-23` là các task được **lập trong Sprint-02** (Backlog `BL-8`…`BL-14`);
 `K0H2-24` là task **hồi quy bắt buộc** theo luật ở [`Report/README.md`](./README.md).
 
 | Mã | Nội dung | Người phụ trách | Ưu tiên | Ước lượng | Nguồn |
 | --- | --- | --- | --- | ---: | --- |
 | K0H2-24 | **Regression bắt buộc đầu sprint**: chạy lại toàn bộ test Sprint-02 (70 file / 770 test server + 14 test client + 23 test script + 263 case `_DataTest`) | Nguyễn Thị Thanh Trúc | **P0** | 3 h | Luật hồi quy |
 | K0H2-16 | Thống nhất mã lỗi validate: `validate.middleware.ts` trả **422** + cập nhật test/DataTest đang kỳ vọng 400 | Lê Văn Tùng | **P0** | 8 h | BL-8 |
-| K0H2-17 | Bật `DATATEST_HARNESS=1` trong CI + DB test riêng (`DATABASE_URL_TEST`) | Lê Nam Khánh | P1 | 4 h | BL-9, BL-13 |
+| K0H2-15 | Bật `DATATEST_HARNESS=1` trong CI + DB test riêng (`DATABASE_URL_TEST`) | Lê Nam Khánh | P1 | 4 h | BL-9, BL-13 |
 | K0H2-18 | Bổ sung Postman request cho endpoint Sprint-02 (`appointments`, `rental-requests`, `meter-readings`, `invoices`, `occupancy`) | Lê Đăng Khoa | P1 | 5 h | BL-10 |
 | K0H2-23 | Chạy lại toàn bộ 263 case trên DB dev + sinh lại Excel 20 sheet + chốt trạng thái | Nguyễn Thị Thanh Trúc | P1 | 5 h | — |
 | K0H2-22 | Script/CI tạo lại fixture `appointment/*` trước khi chạy harness | Phan Quốc Hùng | P3 | 2 h | BL-14 |
@@ -60,7 +60,7 @@
 | | **Tổng** | 6 người | | **34 h** | |
 
 **Thứ tự bắt buộc (đường găng):** `K0H2-24` (ngày 1, không phụ thuộc gì) →
-`K0H2-16` (P0, chặn `K0H2-23`) → `K0H2-17` (hạ tầng DB test, chặn `K0H2-22`) →
+`K0H2-16` (P0, chặn `K0H2-23`) → `K0H2-15` (hạ tầng DB test, chặn `K0H2-22`) →
 `K0H2-23` (chốt 263/263) → `K0H2-18` / `K0H2-19` / `K0H2-20` / `K0H2-21` làm song song.
 
 ## 4. Làm rõ từng task (phạm vi, việc phải làm, tiêu chí Done)
@@ -100,7 +100,7 @@
 - **Tiêu chí Done:** **263/263 `Passed`, 0 `Failed`**; `npm --prefix server test` không có
   test đỏ; mọi lỗi Zod đi qua middleware đều trả 422.
 
-### K0H2-17 — Harness DataTest chạy trong CI trên DB test riêng (P1, Khánh)
+### K0H2-15 — Harness DataTest chạy trong CI trên DB test riêng (P1, Khánh)
 
 - **Bằng chứng:** `.github/workflows/backend-ci.yml` đã có service `postgres:16` với DB
   `rental_test` nhưng **không** đặt `DATATEST_HARNESS` → 4 suite DataTest (38 test) bị skip;
@@ -175,7 +175,7 @@
 | Ngày | Việc chính | Ai |
 | --- | --- | --- |
 | 26/12 (T7) | Chốt mốc xuất phát: push `main` + tag `v1.1.0-sprint02`, tách nhánh `Sprint-03`; **chạy regression Sprint-02 (`K0H2-24`)** ngay trong ngày | Khánh (tag/nhánh), Trúc (regression) |
-| 27–28/12 (CN–T2) | `K0H2-16` bước 1–2 (đổi middleware sang 422 + rà 81 case) — P0; `K0H2-17` dựng DB test riêng | Tùng, Khánh |
+| 27–28/12 (CN–T2) | `K0H2-16` bước 1–2 (đổi middleware sang 422 + rà 81 case) — P0; `K0H2-15` dựng DB test riêng | Tùng, Khánh |
 | 29/12 (T3) | **Họp giữa sprint**: kiểm tra đường găng, xác nhận ai đã có commit; `K0H2-18` bắt đầu | Cả nhóm |
 | 30–31/12 (T4–T5) | `K0H2-16` bước 3–4 (14 assert + chạy lại 770 test & harness); `K0H2-19`, `K0H2-20`, `K0H2-21`, `K0H2-22` | Tùng, Khoa, Huy, Hùng |
 | 01/01 (T6) | `K0H2-23` chốt 263/263 + sinh lại Excel; viết `Week_3_Report.md` v1.2 (7 phần kiểm thử, §5.6 regression); họp tổng kết, merge `Sprint-03` → `main`, tag `v1.2.0-sprint03` | Trúc, Khánh, cả nhóm |
@@ -187,7 +187,7 @@
 | 5.1 Mục đích & tiêu chí | Mục đích: đóng `BL-8` (hết 6 case `Failed`), đưa harness vào CI, **không hồi quy**. Tiêu chí vào: baseline §2 tái lập được. Tiêu chí ra: M1–M5 §1 đạt |
 | 5.2 Mức độ L1–L5 | L1: 59 file / 669 test (+3 test `K0H2-19`, + test `K0H2-21`) · L2: 63 test · L3: 263 case (mong đợi 263 `Passed`) + harness chạy trong CI · **L4 E2E: đã vào CI** (`codeceptjs-e2e.yml`, smoke `@smoke` + `@auth`, 26/12) · L5: lint 0 warning, baseline `<img>` = 0, SonarQube trong CI (`sonarqube.yml`) |
 | 5.3 Độc lập thiết kế test | 81 case cập nhật 400 → 422 do **Tùng** làm (người sửa middleware) → **Bán độc lập (grey-box)**; **Trúc** chạy lại toàn bộ và ghi trạng thái (người ≠ người sửa) → nâng mức độc lập của kết quả |
-| 5.4 Môi trường kiểm thử | Local Windows 11 + Node 24.14.0; **DB test riêng** cho harness (`K0H2-17`, Supabase `cfmitdwalbqolhjjtxle` qua session pooler IPv4, sinh `server/.env.test` bằng `npm run db:test:env`); CI `ubuntu-latest` + `postgres:16` (`rental_test`) và `DATABASE_URL_TEST`; seed 4 role + 1 `RoomType`; 3 workflow: `backend-ci.yml`, `sonarqube.yml`, `codeceptjs-e2e.yml`; chi tiết [`../TESTING.md`](../TESTING.md) §6 |
+| 5.4 Môi trường kiểm thử | Local Windows 11 + Node 24.14.0; **DB test riêng** cho harness (`K0H2-15`, Supabase `cfmitdwalbqolhjjtxle` qua session pooler IPv4, sinh `server/.env.test` bằng `npm run db:test:env`); CI `ubuntu-latest` + `postgres:16` (`rental_test`) và `DATABASE_URL_TEST`; seed 4 role + 1 `RoomType`; 3 workflow: `backend-ci.yml`, `sonarqube.yml`, `codeceptjs-e2e.yml`; chi tiết [`../TESTING.md`](../TESTING.md) §6 |
 | 5.5 Quá trình test | Nhật ký theo ngày (26/12 → 01/01) — đối chiếu lại được bằng lệnh §12 |
 | 5.6 Regression Sprint-02 | **`K0H2-24`**: 70 file / 770 test server + 14 test client + 23 test script + 263 case → kết luận **`0` test Sprint-02 hỏng mới** |
 | 5.7 Kết quả tổng hợp | Điền khi chạy: mỗi dòng gắn nhãn L1–L5 |
@@ -202,7 +202,7 @@
 | --- | --- | --- |
 | `K0H2-16` | `FR-INV-01`, `FR-INV-02`, `FR-OCC-02` | 5 case `Failed` là các ca biên của 3 yêu cầu này; `INV-EP-001` là ca phụ phí rỗng |
 | `K0H2-19` | `FR-APPT-01`, `FR-APPT-04` | nhánh chặn chủ nhà tự đặt lịch cho phòng của mình |
-| `K0H2-17`, `K0H2-22` | `NFR-MNT-03`, `NFR-MNT-04` | test chạy tự động, dữ liệu test tách khỏi code |
+| `K0H2-15`, `K0H2-22` | `NFR-MNT-03`, `NFR-MNT-04` | test chạy tự động, dữ liệu test tách khỏi code |
 | `K0H2-18` | `NFR-MNT-05` | tài liệu API: Postman collection v3 |
 | `K0H2-20` | `NFR-PERF-04`, `NFR-UX-01` | client dùng `next/image`, trạng thái loading/empty/error |
 | `K0H2-21` | `NFR-SEC-07` | rate limit theo IP cho `/api/v1` |
@@ -212,7 +212,7 @@
 
 | Thành viên | Task | Ước lượng | Ghi chú |
 | --- | --- | ---: | --- |
-| Lê Nam Khánh | `K0H2-17` | 4 h | Hạ tầng CI + DB test; tạo tag/nhánh `Sprint-03`; review PR cả nhóm |
+| Lê Nam Khánh | `K0H2-15` | 4 h | Hạ tầng CI + DB test; tạo tag/nhánh `Sprint-03`; review PR cả nhóm |
 | Lê Đăng Khoa | `K0H2-18`, `K0H2-19` | 6 h | Tiếp nối module appointment/rental-request (`K0H2-11`) |
 | Nguyễn Thị Thanh Trúc | `K0H2-24`, `K0H2-23` | 8 h | Regression ngày đầu; chốt trạng thái sau khi Tùng sửa 422 |
 | Phan Quốc Hùng | `K0H2-22` | 2 h | Fixture cho harness — tiếp nối `K0H2-12` |
@@ -226,14 +226,14 @@
 | --- | --- | --- |
 | Đổi 400 → 422 ảnh hưởng 81 case `_DataTest` + 14 assert (`K0H2-16`) | Cao | Làm P0 từ ngày 2; chạy lại 770 test sau mỗi bước; nếu phải giữ 400 thì chốt lại với mentor và cập nhật Jira + đặc tả |
 | `INV-EP-001` (chuỗi rỗng) cần **quyết định nghiệp vụ**: `""` là bỏ qua hay là lỗi? | Trung bình | Chốt trong họp giữa sprint 29/12; nếu là lỗi thì sửa đặc tả case thay vì sửa code |
-| DB dev bị ghi bởi harness/seed | Trung bình | `K0H2-17` tách DB test **trước** khi bật harness trong CI |
+| DB dev bị ghi bởi harness/seed | Trung bình | `K0H2-15` tách DB test **trước** khi bật harness trong CI |
 | Thành viên không có bàn giao (Huy 0% ở tuần 2) | Trung bình | Giao 2 task nhỏ P3 + nhắc trong họp 29/12; báo cáo tuần 3 vẫn ghi 0% nếu không có commit (đúng quy ước) |
 | Tag `v1.1.0-sprint02` chưa tạo → nhánh `Sprint-03` mất mốc so sánh | Thấp | Tạo tag **trước** khi tách nhánh (việc ngày 26/12) |
 
 ## 10. Definition of Done của Sprint 03
 
 - [ ] `263/263` case `_DataTest` `Passed`, `0 Failed`, `0 Not Run`; Excel 20 sheet sinh lại bằng `npm run excel:generate`
-- [x] CI chạy cả harness DataTest; không còn 38 test skip vì thiếu biến môi trường (26/12/2026 — `K0H2-17`, harness 38/38 pass trên DB test riêng)
+- [x] CI chạy cả harness DataTest; không còn 38 test skip vì thiếu biến môi trường (26/12/2026 — `K0H2-15`, harness 38/38 pass trên DB test riêng)
 - [ ] `npm --prefix client run lint` 0 error / 0 warning; `audit:client-img --strict` đạt baseline 0
 - [ ] `npm --prefix server test`, `npm --prefix client test`, `npm run test:scripts` xanh
 - [ ] `K0H2-24` chạy xong ngay ngày đầu, kết quả ở `Week_3_Report.md` §5.6: **0 test Sprint-02 hỏng mới**
