@@ -378,6 +378,14 @@ Quyền `GITHUB_TOKEN`: cả 4 workflow khai báo `permissions: contents: read` 
 alert CodeQL `actions/missing-workflow-permissions` — thiếu block này GitHub mở alert mức Medium
 ("Workflow does not contain permissions") trên tab *Security and quality* và cảnh báo trong log job.
 
+SonarQube trên CI: workflow `sonarqube.yml` **luôn** chạy coverage + chuẩn hoá lcov (artifact
+`coverage-lcov`), còn bước *SonarQube Scan* / *Quality Gate* chỉ chạy khi có secret
+`SONAR_TOKEN` + `SONAR_HOST_URL` **và** runner GitHub gọi được `${SONAR_HOST_URL}/api/system/status`
+(bước pre-check `Kiem tra SonarQube host co truy cap duoc tu runner`). Vì runner không nối được
+SonarQube chạy ở máy cá nhân (`http://localhost:9000`), CI sẽ cảnh báo và bỏ qua 2 bước này —
+muốn có kết quả scan trên CI thì tạo project trên **SonarCloud** (`https://sonarcloud.io`, public
+repo miễn phí), thêm `sonar.organization=<org>` vào `sonar-project.properties` và đặt lại 2 secret.
+
 ## Tài liệu & dữ liệu kiểm thử liên quan
 
 | Tài liệu | Vị trí | Dùng để |
