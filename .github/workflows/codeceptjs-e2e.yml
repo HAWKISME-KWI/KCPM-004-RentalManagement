@@ -1,0 +1,108 @@
+name: E2E CodeceptJS
+
+# Chạy E2E API bằng CodeceptJS: dựng DB test (container postgres:16 cục bộ) ->
+# seed -> build + start server -> `npx codeceptjs run --steps` (tests/e2e/api/**).
+# Dùng container riêng (không dùng Supabase test) để job E2E độc lập, không giành
+# DB với Backend CI / SonarQube và không cần secret.
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    paths:
+      - 'tests/**'
+      - 'codecept.conf.ts'
+      - 'steps_file.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'server/**'
+      - '.github/workflows/codeceptjs-e2e.yml'
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      # DB test riêng của job này — trùng tên DB với service container bên dưới.
+      DB_URL: postgresql://postgres:postgres@localhost:5432/rental_test
+      JWT_SECRET: ci-test-secret-with-at-least-32-characters
+      OTP_PEPPER: ci-test-otp-pepper-with-at-least-32-characters
+      OTP_PEPPER_VERSION: '1'
+      CORS_ORIGIN: http://localhost:3000,http://localhost:3001
+      # Server chạy cổng 3000; CodeceptJS đọc E2E_BASE_URL trong codecept.conf.ts.
+      PORT: '3000'
+      E2E_BASE_URL: http://localhost:3000
+      E2E_ADMIN_EMAIL: admin.test@rental.local
+      E2E_ADMIN_PASSWORD: TestPassword123!
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rental_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rental_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      - name: Cai dat root (CodeceptJS + tsx)
+        run: npm ci
+        env:
+          # E2E hiện chỉ gọi REST, không cần tải browser Playwright (~300 MB).
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      - name: Cai dat server
+        working-directory: server
+        run: npm ci
+
+      - name: Khoi tao DB test (prisma db push + seed)
+        working-directory: server
+        run: npm run db:test:init
+
+      - name: Build server
+        working-directory: server
+        run: npm run build
+
+      - name: Start API server
+        working-directory: server
+        run: |
+          node dist/server.js > "$GITHUB_WORKSPACE/server-e2e.log" 2>&1 &
+
+      - name: Cho server san sang (/health)
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf "$E2E_BASE_URL/health" > /dev/null; then
+              echo "Server san sang sau ${i} lan thu"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Server khong khoi dong duoc sau 60s"
+          cat server-e2e.log || true
+          exit 1
+
+      - name: Chay CodeceptJS
+        run: npx codeceptjs run --steps
+
+      - name: Upload ket qua CodeceptJS
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeceptjs-output
+          path: |
+            tests/output
+            server-e2e.log
+          if-no-files-found: ignore

@@ -1,0 +1,122 @@
+name: SonarQube
+
+# Quét chất lượng code + coverage (lcov của server + client) đẩy lên SonarQube.
+# Secret cần cấu hình (Settings -> Secrets and variables -> Actions):
+#   SONAR_HOST_URL  URL SonarQube (vd http://sonarqube.example.com, SonarCloud: https://sonarcloud.io)
+#   SONAR_TOKEN     token có quyền "Execute Analysis" trên project `rentalmanagement-kcpm`
+# Thiếu secret thì 2 bước scan/quality-gate được bỏ qua (workflow vẫn xanh) để fork/PR
+# từ repo không có secret không bị đỏ giả.
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    paths:
+      - 'server/**'
+      - 'client/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'sonar-project.properties'
+      - '.github/workflows/sonarqube.yml'
+  workflow_dispatch:
+
+jobs:
+  sonar:
+    runs-on: ubuntu-latest
+    # Dùng chung group với backend-ci.yml: cả hai cùng ghi vào DB test Supabase.
+    concurrency:
+      group: datatest-db
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      DATABASE_URL_TEST: ${{ secrets.DATABASE_URL_TEST || 'postgresql://postgres:postgres@localhost:5432/rental_test' }}
+      JWT_SECRET: ci-test-secret-with-at-least-32-characters
+      OTP_PEPPER: ci-test-otp-pepper-with-at-least-32-characters
+      OTP_PEPPER_VERSION: '1'
+      CORS_ORIGIN: http://localhost:3000
+      DATATEST_HARNESS: '1'
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rental_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rental_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Sonar cần lịch sử commit để gán blame cho từng dòng (new code / issue).
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Cai dat server
+        working-directory: server
+        run: |
+          npm ci
+          npx prisma generate
+
+      - name: Cai dat client
+        working-directory: client
+        run: npm ci
+
+      - name: Khoi tao DB test (prisma db push + seed)
+        working-directory: server
+        run: npm run db:test:init
+
+      - name: Coverage server (-> server/coverage/lcov.info)
+        working-directory: server
+        run: npm run test:coverage
+
+      - name: Coverage client (-> client/coverage/lcov.info)
+        working-directory: client
+        run: npm run test:coverage
+
+      - name: Upload coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: |
+            server/coverage/lcov.info
+            client/coverage/lcov.info
+          if-no-files-found: ignore
+
+      - name: Canh bao thieu secret SonarQube
+        if: env.SONAR_TOKEN == ''
+        run: |
+          echo "::warning::Thieu secret SONAR_TOKEN / SONAR_HOST_URL - bo qua buoc quet SonarQube."
+
+      - name: SonarQube Scan
+        if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          # Ghi đè phiên bản trong sonar-project.properties theo nhánh + số lần chạy.
+          args: -Dsonar.projectVersion=${{ github.ref_name }}-${{ github.run_number }}
+
+      - name: SonarQube Quality Gate
+        if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 10
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}

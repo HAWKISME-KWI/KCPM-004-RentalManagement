@@ -17,6 +17,25 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Mọi job/workflow cùng ghi vào DB test Supabase (project test riêng) dùng chung
+    # group này để không giẫm dữ liệu của nhau — `sonarqube.yml` cũng dùng `datatest-db`.
+    concurrency:
+      group: datatest-db
+      cancel-in-progress: false
+    env:
+      # DB test: ưu tiên Supabase test project qua secret DATABASE_URL_TEST
+      # (session pooler IPv4 — host db.<ref>.supabase.co chỉ có IPv6 nên runner không nối được).
+      # Chưa cấu hình secret thì fallback service container postgres:16 bên dưới.
+      DATABASE_URL_TEST: ${{ secrets.DATABASE_URL_TEST || 'postgresql://postgres:postgres@localhost:5432/rental_test' }}
+      JWT_SECRET: ci-test-secret-with-at-least-32-characters
+      OTP_PEPPER: ci-test-otp-pepper-with-at-least-32-characters
+      OTP_PEPPER_VERSION: '1'
+      CORS_ORIGIN: http://localhost:3000
+      # 4 suite harness DataTest (38 case) tự skip nếu thiếu cờ này — xem
+      # server/tests/helpers/data-test-runner.ts.
+      DATATEST_HARNESS: '1'
+      DATATEST_STRICT: '1'
+      DATATEST_REPORT_DIR: ${{ github.workspace }}/server/tests/output/datatest
     services:
       postgres:
         image: postgres:16
@@ -43,22 +62,19 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: npx prisma generate
-      - run: npx prisma db push --skip-generate
-        env:
-          DB_URL: postgresql://postgres:postgres@localhost:5432/rental_test
-      - run: npx ts-node prisma/seed.ts
-        env:
-          NODE_ENV: test
-          DB_URL: postgresql://postgres:postgres@localhost:5432/rental_test
-          JWT_SECRET: ci-test-secret-with-at-least-32-characters
+      - name: Khoi tao DB test (prisma db push + seed)
+        run: npm run db:test:init
       - run: npm run build
       - run: npm run typecheck
-      - run: npm test
-        env:
-          NODE_ENV: test
-          DB_URL: postgresql://postgres:postgres@localhost:5432/rental_test
-          JWT_SECRET: ci-test-secret-with-at-least-32-characters
-          CORS_ORIGIN: http://localhost:3000
+      - name: Test (unit + integration + harness DataTest)
+        run: npm test
+      - name: Upload bao cao harness DataTest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datatest-report
+          path: server/tests/output/datatest
+          if-no-files-found: ignore
 
   publish:
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))

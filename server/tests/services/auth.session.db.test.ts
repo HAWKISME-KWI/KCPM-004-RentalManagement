@@ -25,6 +25,15 @@ import { authService } from '../../src/services/auth.service';
 const PASSWORD = 'Batch4#Pass1';
 const EMAIL_PREFIX = 'batch4.session.';
 
+/**
+ * Timeout riêng cho file này (mặc định vitest là 30s). DB test là Supabase remote:
+ * mỗi query 0.4–3s, riêng `R4a`/`R4b` cần ~25 round trip (tạo 2 fixture, đăng nhập,
+ * giữ khóa row `users`, 2 luồng nghiệp vụ xếp hàng, đọc lại 3 bảng) nên 30s không
+ * đủ khi đường truyền chậm. Không nới `testTimeout` toàn cục để test không-DB vẫn
+ * fail nhanh khi treo.
+ */
+const DB_TEST_TIMEOUT = 90000;
+
 const sleep = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
 
 const fixtureUserIds: string[] = [];
@@ -122,7 +131,9 @@ const countUsersRowLockWaiters = async (blockerPid: number) => {
 };
 
 const waitForUsersRowLockWaiters = async (expected: number, blockerPid: number) => {
-  const deadline = Date.now() + 10000;
+  // 25s: mỗi vòng poll là 1 query trên DB remote (0.4–3s) và luồng nghiệp vụ còn
+  // phải chạy vài query trước khi chạm `FOR UPDATE`; 10s không đủ khi mạng chậm.
+  const deadline = Date.now() + 25000;
   let waiting = 0;
   while (Date.now() < deadline) {
     waiting = await countUsersRowLockWaiters(blockerPid);
@@ -156,7 +167,9 @@ const holdFixtureRowLock = (userId: string): RowLockBlocker => {
     const rows = await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid()::int AS pid`;
     markPid(rows[0].pid);
     await held;
-  }, { timeout: 25000, maxWait: 15000 });
+    // 45s < `DB_TEST_TIMEOUT` (90s): transaction giữ khóa tự hủy trước khi vitest
+    // cắt test, để `finally` vẫn kịp nhả khóa cho bước dọn dẹp của file.
+  }, { timeout: 45000, maxWait: 20000 });
   // Nuốt cảnh báo unhandled rejection; lỗi thật vẫn nổi lên khi test await `committed`.
   committed.catch(() => undefined);
 
@@ -243,7 +256,7 @@ const withTransactionFault = async <T>(fault: TxFault, run: () => Promise<T>): P
 };
 
 describe('session lifecycle against a real database', () => {
-  it("R1': deactivation revokes every live refresh token of the fixture account", async () => {
+  it("R1': deactivation revokes every live refresh token of the fixture account", { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
 
@@ -269,7 +282,7 @@ describe('session lifecycle against a real database', () => {
     expect(await isFixtureUserActive(user.id)).toBe(false);
   });
 
-  it('R2: a pre-ban refresh token is rejected and stays revoked', async () => {
+  it('R2: a pre-ban refresh token is rejected and stays revoked', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
     const session = await loginFixture(user.email);
@@ -292,7 +305,7 @@ describe('session lifecycle against a real database', () => {
     expect(await totalTokenCount(user.id)).toBe(1);
   });
 
-  it('R3: a failed refresh never creates a replacement token', async () => {
+  it('R3: a failed refresh never creates a replacement token', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
     const session = await loginFixture(user.email);
@@ -312,7 +325,7 @@ describe('session lifecycle against a real database', () => {
     expect(await totalTokenCount(user.id)).toBe(1);
   });
 
-  it('R4a: a refresh queued behind a deactivation is rejected and leaves no live token', async () => {
+  it('R4a: a refresh queued behind a deactivation is rejected and leaves no live token', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
     const session = await loginFixture(user.email);
@@ -336,7 +349,7 @@ describe('session lifecycle against a real database', () => {
     expect(await totalTokenCount(user.id)).toBe(1);
   });
 
-  it('R4b: a rotation that wins the lock race is revoked by the deactivation right behind it', async () => {
+  it('R4b: a rotation that wins the lock race is revoked by the deactivation right behind it', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
     const session = await loginFixture(user.email);
@@ -363,7 +376,7 @@ describe('session lifecycle against a real database', () => {
     await expect(authService.refresh(rotationResult.value.refreshToken)).rejects.toMatchObject({ statusCode: 401 });
   });
 
-  it('R5: two concurrent rotations of one token yield exactly one success', async () => {
+  it('R5: two concurrent rotations of one token yield exactly one success', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const session = await loginFixture(user.email);
     const originalHash = hashToken(session.refreshToken);
@@ -389,7 +402,7 @@ describe('session lifecycle against a real database', () => {
     expect((await tokenRow(winner.value.refreshToken))?.revokedAt).toBeNull();
   });
 
-  it('R6: repeated deactivation is idempotent and never duplicates live sessions', async () => {
+  it('R6: repeated deactivation is idempotent and never duplicates live sessions', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
     await loginFixture(user.email);
@@ -415,7 +428,7 @@ describe('session lifecycle against a real database', () => {
     expect(await deactivationAuditCount(user.id)).toBe(4);
   });
 
-  it('T12: access-token authentication and refresh both reject a deactivated account', async () => {
+  it('T12: access-token authentication and refresh both reject a deactivated account', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
     const session = await loginFixture(user.email);
@@ -453,7 +466,7 @@ describe('session lifecycle against a real database', () => {
     expect(await totalTokenCount(user.id)).toBe(1);
   });
 
-  it('rollback: a failed session write leaves no orphan refresh token', async () => {
+  it('rollback: a failed session write leaves no orphan refresh token', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const failure = new Error('refresh_tokens insert failed');
 
@@ -472,7 +485,7 @@ describe('session lifecycle against a real database', () => {
     expect(await liveTokenCount(user.id)).toBe(1);
   });
 
-  it('rollback: a failed replacement insert restores the claimed token', async () => {
+  it('rollback: a failed replacement insert restores the claimed token', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const session = await loginFixture(user.email);
     const failure = new Error('replacement insert failed');
@@ -496,7 +509,7 @@ describe('session lifecycle against a real database', () => {
     expect(await totalTokenCount(user.id)).toBe(2);
   });
 
-  it('rollback: a failed revocation keeps the account active and the session live', async () => {
+  it('rollback: a failed revocation keeps the account active and the session live', { timeout: DB_TEST_TIMEOUT }, async () => {
     const user = await createFixtureUser();
     const admin = await createFixtureUser('ADMIN');
     const session = await loginFixture(user.email);
@@ -533,7 +546,7 @@ afterAll(async () => {
     await prisma.user.deleteMany({ where: { id: { in: fixtureUserIds } } });
   }
   await prisma.$disconnect();
-});
+}, DB_TEST_TIMEOUT);
 
 
 

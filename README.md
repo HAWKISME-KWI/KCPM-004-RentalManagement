@@ -91,6 +91,67 @@ client/ (Next.js 16, React 19)  ──HTTP/JSON──▶  server/ (Express 4, Ty
                                                        └─▶ SMTP / Resend / Gmail (OTP, email)
 ```
 
+**Sơ đồ 2.1 — Kiến trúc tổng thể** (Mermaid, hiển thị trực tiếp trên GitHub/VS Code)
+
+```mermaid
+flowchart TB
+  subgraph CLIENT["Web client — Next.js 16 App Router"]
+    P_PUB["(tenant) — trang công khai<br/>rooms · roommates · about · support"]
+    P_AUTH["(auth) — login · register · verify-otp<br/>forgot/set-password"]
+    P_TEN["tenant/ — KYC · contracts · invoices · tạm trú · bảo trì"]
+    P_LAN["landlord/ — property · tin đăng · hợp đồng · hoá đơn · bảo trì"]
+    P_STA["staff/ — task marketplace · membership"]
+    P_ADM["admin/ — KYC · kiểm duyệt · người dùng · cấu hình"]
+  end
+
+  subgraph SERVER["API server — Express 4 + TypeScript (cổng 3000)"]
+    RT["routes/ — 29 router, tiền tố /api/v1"]
+    MW["middlewares/ — auth · authorize · authorizeStaffOr<br/>kycGate · validate (Zod) · rate-limit"]
+    CTL["controllers/"]
+    SVC["services/ — nghiệp vụ"]
+    ORM["Prisma 6"]
+    SIO["Socket.IO 4 — chat · typing"]
+  end
+
+  DB[("PostgreSQL / Supabase")]
+  CLD["Cloudinary<br/>public · private + signed URL"]
+  MAIL["SMTP / Resend / Gmail — OTP · email"]
+
+  CLIENT -->|"HTTPS/JSON · Authorization: Bearer"| RT
+  CLIENT <-->|"WebSocket (JWT handshake)"| SIO
+  SIO --> MW
+  RT --> MW --> CTL --> SVC
+  SVC --> ORM --> DB
+  SVC -->|"storage.service"| CLD
+  SVC -->|"email service"| MAIL
+```
+
+**Sơ đồ 2.2 — Luồng request và xác thực**
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as Người dùng (Next.js)
+  participant A as /api/v1/auth
+  participant R as route → middleware → controller → service
+  participant DB as PostgreSQL (Prisma)
+
+  U->>A: POST /register → nhận OTP 6 số qua email
+  U->>A: POST /verify-email (mã 6 số, tối đa 5 lần thử)
+  U->>A: POST /login → access token (2h) + refresh token
+  U->>R: GET /api/v1/posts (Authorization: Bearer ...)
+  alt Token hợp lệ
+    R->>R: verify JWT { id, role, authVersion } + kiểm tra quyền
+    R->>DB: truy vấn nghiệp vụ (input đã được Zod validate)
+    DB-->>R: bản ghi
+    R-->>U: 200 { success, data, pagination? }
+  else Thiếu/sai token hoặc không đủ quyền
+    R--xU: 401 / 403 (lỗi map tập trung tại error.middleware)
+  end
+  U->>A: POST /refresh → rotate refresh token
+  U->>A: POST /logout → thu hồi refresh token
+```
+
 | Lớp | Công nghệ chính |
 | --- | --- |
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4, lucide-react, socket.io-client |
@@ -113,7 +174,9 @@ trung tại `error.middleware`.
 khi refresh; `authVersion` vô hiệu hoá token cũ khi đổi mật khẩu/ban; OTP email
 lưu HMAC với `OTP_PEPPER`; KYC gate chặn các hành động thuê khi chưa xác minh.
 
-Chi tiết đầy đủ: [`docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md).
+Chi tiết đầy đủ + 12 sơ đồ Mermaid (actors, kiến trúc, luồng request, vòng đời trạng
+thái, ERD, use case): [`docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md)
+— danh mục sơ đồ ở mục `1.6` của SRS.
 
 ---
 
@@ -147,6 +210,27 @@ RENTALMANAGEMENT-KCPM/
 ├── .postman/resources.yaml    # metadata workspace Postman → docs/_Postman
 ├── codecept.conf.ts           # cấu hình CodeceptJS (REST helper)
 └── package.json               # script test/coverage/sonar dùng chung
+```
+
+**Sơ đồ 3.1 — Quan hệ giữa các thư mục trong repository**
+
+```mermaid
+flowchart LR
+  subgraph REPO["RENTALMANAGEMENT-KCPM"]
+    CL["client/<br/>Next.js 16 · React 19 · Tailwind 4"]
+    SV["server/<br/>Express 4 · Prisma 6 · Socket.IO"]
+    E2E["tests/e2e/api/<br/>CodeceptJS 4 + Playwright"]
+    DOCS["docs/<br/>_SRS · _Postman · _DataTest · _Excel · images · Report"]
+    SCR["scripts/<br/>sonar-scan · audit-client-img"]
+  end
+
+  CL -->|"REST /api/v1 + Socket.IO"| SV
+  SV --> DB[("PostgreSQL / Supabase")]
+  SV --> CLD["Cloudinary"]
+  SV --> MAIL["SMTP / Resend / Gmail"]
+  E2E -->|"gọi API thật"| SV
+  DOCS -.->|"đặc tả FR/NFR · collection · dữ liệu test"| E2E
+  SCR -.->|"coverage → SonarQube"| SV
 ```
 
 Các thư mục sinh ra khi chạy (đã gitignore): `node_modules`, `.next`, `dist`,
@@ -484,9 +568,12 @@ Invoke-RestMethod -Uri http://localhost:3000/api/v1/auth/me `
 
 | Lệnh | Phạm vi | Yêu cầu trước khi chạy |
 | --- | --- | --- |
-| `npm test` (trong `server/`) | Unit + integration + validation (Vitest) | `server/.env` (đọc bởi `src/config/env.ts` + `scripts/run-tests.js`) + DB đã `db:test:init`/`db:test:seed` |
+| `npm test` (trong `server/`) | Unit + integration + validation (Vitest) | `server/.env.test` (hoặc `DATABASE_URL_TEST`) + DB test đã `db:test:init` |
+| `npm run db:test:env -- --db-url "<pooler-url>"` (trong `server/`) | Sinh `server/.env.test` (gitignored) với secret ngẫu nhiên | Chuỗi kết nối **session pooler** của project test |
+| `npm run db:test:init` (trong `server/`) | `prisma db push` + seed lên DB test (`db:test:push` / `db:test:seed` để chạy lẻ) | `server/.env.test` hoặc `DATABASE_URL_TEST` |
+| `npm run test:datatest` / `test:datatest:strict` (trong `server/`) | 4 suite harness DataTest (38 case) trên DB test | Như `npm test`; `--strict` fail khi lệch kỳ vọng |
 | `npm test` (trong `client/`) | Unit test client (Vitest) | Không cần DB |
-| `npm run test:e2e` | API E2E CodeceptJS (toàn bộ) | Server đang chạy + DB dev đã seed |
+| `npm run test:e2e` | API E2E CodeceptJS (toàn bộ) | Server đang chạy + DB đã seed (`db:test:init`) |
 | `npm run test:e2e:smoke` | E2E tag `@smoke` | Server + DB |
 | `npm run test:e2e:auth` | E2E luồng đăng nhập `@auth` | Server + DB |
 | `npm run coverage` | Coverage server + client (lcov) | Như trên |
@@ -534,7 +621,8 @@ Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md)
   request bình thường. Nếu mở file `.request.yaml` chỉ thấy raw YAML, hãy import
   file JSON; sinh lại bằng `npm run postman:export`.
 - Báo cáo tiến độ Sprint-01 (tuần 1), kèm bảng đóng góp thành viên: [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md);
-  Sprint-02 (tuần 2): [`docs/Report/Week_2_Report.md`](docs/Report/Week_2_Report.md).
+  Sprint-02 (tuần 2): [`docs/Report/Week_2_Report.md`](docs/Report/Week_2_Report.md);
+  kế hoạch Sprint-03 (**chỉ là kế hoạch**, chưa thực hiện): [`docs/Report/Sprint_3_Plan.md`](docs/Report/Sprint_3_Plan.md).
 
 ---
 
@@ -639,9 +727,23 @@ docker-compose). Quy trình gợi ý:
 
 ### 12.1 CI/CD (GitHub Actions)
 
-- `.github/workflows/backend-ci.yml`: job `test` (Postgres service + `prisma db push`
-  + seed + `npm test`) chạy khi `pull_request` chạm `server/**`; job `publish` build
+- `.github/workflows/backend-ci.yml`: job `test` (`npm run db:test:init` → build →
+  typecheck → `npm test`) chạy khi `pull_request` chạm `server/**`; job `publish` build
   và push image `ghcr.io/<repo>/backend`.
+  - DB test: secret `DATABASE_URL_TEST` (Supabase **project test riêng**, session pooler
+    IPv4); chưa có secret thì fallback service container `postgres:16` / DB `rental_test`.
+  - Đặt sẵn `DATATEST_HARNESS=1` + `DATATEST_STRICT=1` + `DATATEST_REPORT_DIR` nên 4 suite
+    harness DataTest (38 case) **chạy thật** (trước đây bị skip); báo cáo JSON được upload
+    thành artifact `datatest-report`.
+  - `concurrency: datatest-db` — dùng chung với `sonarqube.yml` để 2 job không ghi vào DB
+    test cùng lúc.
+- `.github/workflows/sonarqube.yml`: `npm run test:coverage` (server + client, sinh lcov) →
+  `sonarqube-scan-action@v9` → `sonarqube-quality-gate-action@v1`; cần secret
+  `SONAR_HOST_URL` + `SONAR_TOKEN`, thiếu thì 2 bước này bị bỏ qua (workflow vẫn xanh).
+- `.github/workflows/codeceptjs-e2e.yml`: E2E API — service container `postgres:16`
+  (`rental_test`) → `db:test:init` → `npm run build` → `node dist/server.js` → chờ `/health`
+  → `npx codeceptjs run --steps`; artifact `codeceptjs-output` (`tests/output` +
+  `server-e2e.log`). Job này không cần secret và không dùng DB test Supabase.
 - `.github/workflows/frontend-ci.yml`: job `test` (`npm run lint`, `npm run build`,
   `node scripts/audit-client-img.mjs --strict`) khi `pull_request` chạm `client/**`;
   job `publish` push image `ghcr.io/<repo>/frontend`.
@@ -672,7 +774,7 @@ docker-compose). Quy trình gợi ý:
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 | --- | --- | --- |
 | Server không khởi động, log "Lỗi cấu hình biến môi trường" | Thiếu `DB_URL`, `JWT_SECRET` ngắn, Cloudinary cấu hình thiếu biến | Sửa `server/.env`, đảm bảo đủ 3 biến Cloudinary hoặc bỏ trống cả 3. |
-| Prisma `P1001: Can't reach database server` | `DB_URL` sai, DB chưa chạy, firewall/Supabase pause | Kiểm tra chuỗi kết nối, bật DB, chạy `npm run db:sync` lại. |
+| Prisma `P1001: Can't reach database server` | `DB_URL` sai, DB chưa chạy, firewall/Supabase pause — hoặc dùng host `db.<ref>.supabase.co` (chỉ có bản ghi **IPv6**, máy/runner không nối được) | Dùng **session pooler** `postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:5432/postgres`; kiểm tra chuỗi kết nối, bật DB, chạy `npm run db:test:init` lại. |
 | Client báo lỗi CORS | `CORS_ORIGIN` không chứa `http://localhost:3001` | Cập nhật `CORS_ORIGIN` (nhiều origin cách nhau bằng dấu phẩy), restart server. |
 | Gọi API trả 401 ngay sau khi đăng nhập | Token hết hạn/`authVersion` đổi/đồng hồ lệch | Đăng nhập lại, kiểm tra giờ hệ thống. |
 | Upload ảnh trả 503 | Chưa cấu hình Cloudinary | Điền đủ `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET`. |
@@ -691,7 +793,7 @@ docker-compose). Quy trình gợi ý:
 | Tài liệu | Nội dung |
 | --- | --- |
 | [`docs/README.md`](docs/README.md) | Mục lục toàn bộ tài liệu trong `docs/` |
-| [`docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md) | Đặc tả yêu cầu hệ thống đầy đủ |
+| [`docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](docs/_SRS/SRS-RENTALMANAGEMENT-KCPM.md) | Đặc tả yêu cầu hệ thống đầy đủ — kèm 12 sơ đồ Mermaid (danh mục ở §1.6) |
 | [`docs/_Postman/README.md`](docs/_Postman/README.md) | Collection Format v3, biến môi trường, thứ tự chạy |
 | [`docs/_DataTest/README.md`](docs/_DataTest/README.md) | Định dạng dữ liệu test JSON |
 | [`docs/_Excel/README.md`](docs/_Excel/README.md) | Bộ test case Excel sinh từ JSON (sheet `INDEX` + sheet theo file) |
