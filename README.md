@@ -754,10 +754,13 @@ docker-compose). Quy trình gợi ý:
   `sonarqube-quality-gate-action@v1`; quét trên **SonarCloud** nên cần secret
   `SONAR_HOST_URL=https://sonarcloud.io` + `SONAR_TOKEN` và runner gọi được
   `${SONAR_HOST_URL}/api/system/status` (pre-check) — thiếu secret / không nối được host thì
-  2 bước scan/gate bị bỏ qua kèm cảnh báo (workflow vẫn xanh). `projectKey`/`organization`
-  truyền qua Variables `SONAR_PROJECT_KEY`/`SONAR_ORGANIZATION` (mặc định
-  `HAWKISME-KWI_KCPM-004-RentalManagement` / `hawkisme-kwi`) để local vẫn dùng key
-  `rentalmanagement-kcpm` trên SonarQube Docker.
+  2 bước scan/gate bị bỏ qua kèm cảnh báo (workflow vẫn xanh). `projectKey`/`organization`/
+  `projectName` truyền qua Variables `SONAR_PROJECT_KEY`/`SONAR_ORGANIZATION`/
+  `SONAR_PROJECT_NAME` (mặc định `HAWKISME-KWI_KCPM-004-RentalManagement` /
+  `hawkisme-kwi` / `KCPM-004-RentalManagement`) để local vẫn dùng key
+  `rentalmanagement-kcpm` trên SonarQube Docker. Trên SonarCloud phải **tắt Automatic
+  Analysis** (Administration → Analysis Method) vì CI đã quét thủ công — bật cả hai sẽ
+  báo lỗi *automatic analysis is enabled*.
 - `.github/workflows/codeceptjs-e2e.yml`: E2E API — service container `postgres:16`
   (`rental_test`) → `db:test:init` → `npm run build` → `node dist/server.js` → chờ `/health`
   → `npx codeceptjs run --steps`; artifact `codeceptjs-output` (`tests/output` +

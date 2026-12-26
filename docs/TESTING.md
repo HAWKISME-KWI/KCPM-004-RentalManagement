@@ -386,17 +386,23 @@ duoc tu runner`). Runner GitHub không nối được SonarQube ở máy cá nh�
 nên `SONAR_HOST_URL` phải là host công khai:
 
 1. sonarcloud.io → *Log in with GitHub* → `+` → *Analyze new project* → chọn tổ chức
-   `HAWKISME-KWI` + repo `KCPM-004-RentalManagement`; **tắt Automatic Analysis** (đã phân tích
-   bằng CI) → ở trang *Setup* chọn *With GitHub Actions* và copy token.
-2. GitHub → Settings → Secrets and variables → **Actions**: `SONAR_HOST_URL=https://sonarcloud.io`,
+   `HAWKISME-KWI` + repo `KCPM-004-RentalManagement` → ở trang *Setup* chọn *With GitHub
+   Actions* và copy token.
+2. **Tắt Automatic Analysis** (bắt buộc, vì CI quét thủ công bằng `sonarqube-scan-action`):
+   SonarCloud → project `KCPM-004-RentalManagement` → **Administration → Analysis Method →
+   Automatic Analysis = Off**. Nếu để bật, lần scan trên CI sẽ báo lỗi
+   *"You are running manual analysis while automatic analysis is enabled"* và job đỏ; sau khi
+   tắt, mỗi push/pull request chỉ còn 1 lần phân tích do workflow `sonarqube.yml` gửi lên.
+3. GitHub → Settings → Secrets and variables → **Actions**: `SONAR_HOST_URL=https://sonarcloud.io`,
    `SONAR_TOKEN=<token vừa copy>`.
-3. Đối chiếu *Project Information* trên SonarCloud: `Project key` (mặc định
-   `HAWKISME-KWI_KCPM-004-RentalManagement`) và `Organization key` (mặc định `hawkisme-kwi`);
-   workflow truyền `-Dsonar.projectKey` / `-Dsonar.organization` từ **Variables**
-   `SONAR_PROJECT_KEY` / `SONAR_ORGANIZATION` (không khai báo thì dùng giá trị mặc định trên) —
-   lệch key thì sửa biến trên GitHub, không cần sửa code.
-4. Local vẫn quét SonarQube Docker `http://localhost:9000` với key `rentalmanagement-kcpm`
-   trong `sonar-project.properties` — không bị ảnh hưởng.
+4. Đối chiếu *Project Information* trên SonarCloud: `Project key` (mặc định
+   `HAWKISME-KWI_KCPM-004-RentalManagement`), `Organization key` (mặc định `hawkisme-kwi`) và
+   `Project name` (mặc định `KCPM-004-RentalManagement`); workflow truyền
+   `-Dsonar.projectKey` / `-Dsonar.organization` / `-Dsonar.projectName` từ **Variables**
+   `SONAR_PROJECT_KEY` / `SONAR_ORGANIZATION` / `SONAR_PROJECT_NAME` (không khai báo thì dùng
+   giá trị mặc định trên) — lệch key/tên thì sửa biến trên GitHub, không cần sửa code.
+5. Local vẫn quét SonarQube Docker `http://localhost:9000` với key `rentalmanagement-kcpm`
+   và tên `RENTALMANAGEMENT-KCPM` trong `sonar-project.properties` — không bị ảnh hưởng.
 
 ## Tài liệu & dữ liệu kiểm thử liên quan
 

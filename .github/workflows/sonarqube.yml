@@ -136,14 +136,17 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
           # CI quét trên SonarCloud (project import từ GitHub) nên phải ghi đè
-          # projectKey/organization: key trên SonarCloud có dạng <org>_<repo>.
+          # projectKey/organization/projectName: key trên SonarCloud có dạng
+          # <org>_<repo>, tên project là tên repo. sonar-project.properties vẫn giữ
+          # giá trị local (key `rentalmanagement-kcpm`, tên `RENTALMANAGEMENT-KCPM`)
+          # để `npm run sonar` (SonarQube Docker) không bị ảnh hưởng.
           # Có thể sửa nhanh bằng Variables (Settings -> Secrets and variables ->
-          # Actions -> Variables): SONAR_PROJECT_KEY / SONAR_ORGANIZATION.
-          # Local `npm run sonar` (SonarQube Docker) vẫn dùng key
-          # `rentalmanagement-kcpm` trong sonar-project.properties.
+          # Actions -> Variables): SONAR_PROJECT_KEY / SONAR_ORGANIZATION /
+          # SONAR_PROJECT_NAME.
           args: >
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'HAWKISME-KWI_KCPM-004-RentalManagement' }}
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'hawkisme-kwi' }}
+            -Dsonar.projectName=${{ vars.SONAR_PROJECT_NAME || 'KCPM-004-RentalManagement' }}
             -Dsonar.projectVersion=${{ github.ref_name }}-${{ github.run_number }}
 
       - name: SonarQube Quality Gate
