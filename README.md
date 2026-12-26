@@ -751,8 +751,13 @@ docker-compose). Quy trình gợi ý:
     test cùng lúc.
 - `.github/workflows/sonarqube.yml`: `npm run test:coverage` (server + client, sinh lcov) →
   `node scripts/normalize-lcov.mjs all` → `sonarqube-scan-action@v9` →
-  `sonarqube-quality-gate-action@v1`; cần secret `SONAR_HOST_URL` + `SONAR_TOKEN`,
-  thiếu thì 2 bước scan/gate bị bỏ qua (workflow vẫn xanh).
+  `sonarqube-quality-gate-action@v1`; quét trên **SonarCloud** nên cần secret
+  `SONAR_HOST_URL=https://sonarcloud.io` + `SONAR_TOKEN` và runner gọi được
+  `${SONAR_HOST_URL}/api/system/status` (pre-check) — thiếu secret / không nối được host thì
+  2 bước scan/gate bị bỏ qua kèm cảnh báo (workflow vẫn xanh). `projectKey`/`organization`
+  truyền qua Variables `SONAR_PROJECT_KEY`/`SONAR_ORGANIZATION` (mặc định
+  `HAWKISME-KWI_KCPM-004-RentalManagement` / `hawkisme-kwi`) để local vẫn dùng key
+  `rentalmanagement-kcpm` trên SonarQube Docker.
 - `.github/workflows/codeceptjs-e2e.yml`: E2E API — service container `postgres:16`
   (`rental_test`) → `db:test:init` → `npm run build` → `node dist/server.js` → chờ `/health`
   → `npx codeceptjs run --steps`; artifact `codeceptjs-output` (`tests/output` +

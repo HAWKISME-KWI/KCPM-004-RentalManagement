@@ -378,13 +378,25 @@ Quyền `GITHUB_TOKEN`: cả 4 workflow khai báo `permissions: contents: read` 
 alert CodeQL `actions/missing-workflow-permissions` — thiếu block này GitHub mở alert mức Medium
 ("Workflow does not contain permissions") trên tab *Security and quality* và cảnh báo trong log job.
 
-SonarQube trên CI: workflow `sonarqube.yml` **luôn** chạy coverage + chuẩn hoá lcov (artifact
-`coverage-lcov`), còn bước *SonarQube Scan* / *Quality Gate* chỉ chạy khi có secret
-`SONAR_TOKEN` + `SONAR_HOST_URL` **và** runner GitHub gọi được `${SONAR_HOST_URL}/api/system/status`
-(bước pre-check `Kiem tra SonarQube host co truy cap duoc tu runner`). Vì runner không nối được
-SonarQube chạy ở máy cá nhân (`http://localhost:9000`), CI sẽ cảnh báo và bỏ qua 2 bước này —
-muốn có kết quả scan trên CI thì tạo project trên **SonarCloud** (`https://sonarcloud.io`, public
-repo miễn phí), thêm `sonar.organization=<org>` vào `sonar-project.properties` và đặt lại 2 secret.
+SonarQube trên CI (dùng **SonarCloud**, repo public nên miễn phí): workflow `sonarqube.yml`
+**luôn** chạy coverage + chuẩn hoá lcov (artifact `coverage-lcov`), còn bước *SonarQube Scan* /
+*Quality Gate* chỉ chạy khi có secret `SONAR_TOKEN` + `SONAR_HOST_URL` **và** runner GitHub gọi
+được `${SONAR_HOST_URL}/api/system/status` (bước pre-check `Kiem tra SonarQube host co truy cap
+duoc tu runner`). Runner GitHub không nối được SonarQube ở máy cá nhân (`http://localhost:9000`),
+nên `SONAR_HOST_URL` phải là host công khai:
+
+1. sonarcloud.io → *Log in with GitHub* → `+` → *Analyze new project* → chọn tổ chức
+   `HAWKISME-KWI` + repo `KCPM-004-RentalManagement`; **tắt Automatic Analysis** (đã phân tích
+   bằng CI) → ở trang *Setup* chọn *With GitHub Actions* và copy token.
+2. GitHub → Settings → Secrets and variables → **Actions**: `SONAR_HOST_URL=https://sonarcloud.io`,
+   `SONAR_TOKEN=<token vừa copy>`.
+3. Đối chiếu *Project Information* trên SonarCloud: `Project key` (mặc định
+   `HAWKISME-KWI_KCPM-004-RentalManagement`) và `Organization key` (mặc định `hawkisme-kwi`);
+   workflow truyền `-Dsonar.projectKey` / `-Dsonar.organization` từ **Variables**
+   `SONAR_PROJECT_KEY` / `SONAR_ORGANIZATION` (không khai báo thì dùng giá trị mặc định trên) —
+   lệch key thì sửa biến trên GitHub, không cần sửa code.
+4. Local vẫn quét SonarQube Docker `http://localhost:9000` với key `rentalmanagement-kcpm`
+   trong `sonar-project.properties` — không bị ảnh hưởng.
 
 ## Tài liệu & dữ liệu kiểm thử liên quan
 

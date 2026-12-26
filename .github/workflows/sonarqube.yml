@@ -1,9 +1,10 @@
 name: SonarQube
 
-# Quét chất lượng code + coverage (lcov của server + client) đẩy lên SonarQube.
+# Quét chất lượng code + coverage (lcov của server + client) đẩy lên SonarQube/SonarCloud.
 # Secret cần cấu hình (Settings -> Secrets and variables -> Actions):
-#   SONAR_HOST_URL  URL SonarQube (vd http://sonarqube.example.com, SonarCloud: https://sonarcloud.io)
-#   SONAR_TOKEN     token có quyền "Execute Analysis" trên project `rentalmanagement-kcpm`
+#   SONAR_HOST_URL  URL máy chủ Sonar. CI dùng SonarCloud: https://sonarcloud.io
+#                   (KHÔNG dùng http://localhost:9000 - runner GitHub không nối được máy cá nhân)
+#   SONAR_TOKEN     token SonarCloud của project đã import từ GitHub
 # Thiếu secret thì 2 bước scan/quality-gate được bỏ qua (workflow vẫn xanh) để fork/PR
 # từ repo không có secret không bị đỏ giả. Nếu SONAR_HOST_URL không truy cập được từ runner
 # (vd SonarQube chạy local http://localhost:9000) thì bước pre-check cảnh báo và cũng bỏ qua
@@ -134,8 +135,16 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
-          # Ghi đè phiên bản trong sonar-project.properties theo nhánh + số lần chạy.
-          args: -Dsonar.projectVersion=${{ github.ref_name }}-${{ github.run_number }}
+          # CI quét trên SonarCloud (project import từ GitHub) nên phải ghi đè
+          # projectKey/organization: key trên SonarCloud có dạng <org>_<repo>.
+          # Có thể sửa nhanh bằng Variables (Settings -> Secrets and variables ->
+          # Actions -> Variables): SONAR_PROJECT_KEY / SONAR_ORGANIZATION.
+          # Local `npm run sonar` (SonarQube Docker) vẫn dùng key
+          # `rentalmanagement-kcpm` trong sonar-project.properties.
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'HAWKISME-KWI_KCPM-004-RentalManagement' }}
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'hawkisme-kwi' }}
+            -Dsonar.projectVersion=${{ github.ref_name }}-${{ github.run_number }}
 
       - name: SonarQube Quality Gate
         if: steps.sonar_host.outputs.reachable == 'true'
