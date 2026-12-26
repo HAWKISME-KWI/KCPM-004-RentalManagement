@@ -22,6 +22,8 @@ jobs:
     concurrency:
       group: datatest-db
       cancel-in-progress: false
+    permissions:
+      contents: read
     env:
       # DB test: ưu tiên Supabase test project qua secret DATABASE_URL_TEST
       # (session pooler IPv4 — host db.<ref>.supabase.co chỉ có IPv6 nên runner không nối được).

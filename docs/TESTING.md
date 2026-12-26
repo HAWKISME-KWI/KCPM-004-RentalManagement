@@ -72,6 +72,10 @@ npm run coverage:normalize  # chỉ chuẩn hoá lại lcov đã có (node scrip
   coverage v8 + lcov).
 - Server: `server/vitest.config.ts` đã bật coverage v8 + lcov; có thể chạy
   1 file cụ thể: `cd server && npx vitest run tests/utils/geo.test.ts --coverage`.
+- `--coverage` cần `@vitest/coverage-v8` khai báo **trong `devDependencies`** của
+  từng package (`server/` và `client/`, hiện `5.0.5` — khớp `vitest`). Nếu thiếu
+  khai báo, máy local vẫn chạy được (do `node_modules` có sẵn) nhưng CI (`npm ci`)
+  báo `MISSING DEPENDENCY Cannot find dependency '@vitest/coverage-v8'`.
 - Sau khi vitest ghi lcov, `scripts/normalize-lcov.mjs` đổi `SF:` từ đường dẫn
   tương đối theo package + backslash (`src\app.ts`, `lib\api.ts`) thành đường dẫn
   tương đối theo repo root, forward slash (`server/src/app.ts`, `client/lib/api.ts`)

@@ -799,6 +799,7 @@ docker-compose). Quy trình gợi ý:
 | `next/image` báo hostname chưa cấu hình | Ảnh từ host lạ | Thêm hostname vào `images.remotePatterns` trong `client/next.config.ts`. |
 | `npm run sonar` lỗi | Docker chưa chạy/thiếu `SONAR_TOKEN` | Bật Docker, tạo `.env.sonar` từ `.env.sonar.example`. |
 | SonarQube báo coverage ≈ 0% / Quality Gate fail `new_coverage` | Chưa chạy `npm run coverage` trước khi scan, hoặc lcov còn đường dẫn `src\app.ts` (chưa chuẩn hoá) | Chạy `npm run coverage` (tự chuẩn hoá lcov) rồi `npm run sonar`; xem cảnh báo `[lcov]`/`[sonar]` khi chạy. |
+| CI báo `MISSING DEPENDENCY Cannot find dependency '@vitest/coverage-v8'` | `@vitest/coverage-v8` chưa khai báo trong `devDependencies` của package đó — máy local vẫn chạy được vì `node_modules` đã có sẵn, còn CI `npm ci` thì không | Khai báo trong `devDependencies` rồi `npm install` để sync `package-lock.json` (đã có ở cả `server/` và `client/`, bản `5.0.5` khớp `vitest`). |
 
 ---
 
