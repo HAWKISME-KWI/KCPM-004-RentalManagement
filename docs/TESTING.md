@@ -373,6 +373,11 @@ Biện pháp tăng tính độc lập:
 Ghi chú môi trường: `authLimiter` (10 request / 15 phút / IP) áp cho cả đăng nhập hợp lệ
 nên chạy script HTTP lặp lại dễ dính `429` — khởi động lại server dev để reset bộ đếm.
 
+Quyền `GITHUB_TOKEN`: cả 4 workflow khai báo `permissions: contents: read` ở **cấp workflow**
+(job `publish` khai báo thêm `packages: write`, job `sonar` thêm `pull-requests: read`) để đóng
+alert CodeQL `actions/missing-workflow-permissions` — thiếu block này GitHub mở alert mức Medium
+("Workflow does not contain permissions") trên tab *Security and quality* và cảnh báo trong log job.
+
 ## Tài liệu & dữ liệu kiểm thử liên quan
 
 | Tài liệu | Vị trí | Dùng để |

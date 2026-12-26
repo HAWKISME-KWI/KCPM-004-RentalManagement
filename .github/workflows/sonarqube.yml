@@ -19,6 +19,11 @@ on:
       - '.github/workflows/sonarqube.yml'
   workflow_dispatch:
 
+# Quyen toi thieu cho GITHUB_TOKEN (CodeQL actions/missing-workflow-permissions).
+# Job `sonar` can them pull-requests: read nen khai bao lai day du trong job.
+permissions:
+  contents: read
+
 jobs:
   sonar:
     runs-on: ubuntu-latest

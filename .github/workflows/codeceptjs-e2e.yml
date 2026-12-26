@@ -18,6 +18,11 @@ on:
       - '.github/workflows/codeceptjs-e2e.yml'
   workflow_dispatch:
 
+# Quyen toi thieu cho GITHUB_TOKEN (CodeQL actions/missing-workflow-permissions).
+# Job nao can them quyen thi khai bao `permissions:` rieng trong job do.
+permissions:
+  contents: read
+
 jobs:
   e2e:
     runs-on: ubuntu-latest

@@ -14,6 +14,12 @@ on:
       - 'client/**'
       - '.github/workflows/frontend-ci.yml'
 
+# Quyen toi thieu cho GITHUB_TOKEN (CodeQL actions/missing-workflow-permissions).
+# Job nao can them quyen thi khai bao `permissions:` rieng trong job do
+# (vd job `publish` can packages: write de day image len GHCR).
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
