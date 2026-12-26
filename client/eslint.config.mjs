@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Báo cáo coverage sinh tự động khi chạy `npm run test:coverage`
+    // (không phải code nguồn nên không cần lint).
+    "coverage/**",
   ]),
 ]);
 

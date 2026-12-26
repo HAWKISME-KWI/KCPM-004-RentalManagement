@@ -7,10 +7,14 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "minPrice": -1 }
+      "body": {
+        "minPrice": -1
+      }
     },
     "expected": {
       "status": 400,
@@ -19,10 +23,15 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["minPrice"],
+      "validation_errors": [
+        "minPrice"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ · errors[].field = minPrice",
+    "notes": "Chạy lại trên DB dev 25/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) sau fix K0H2-10 — khớp kỳ vọng (bug B1 (minPrice âm) đã fix)."
   },
   {
     "case_id": "PUBLIC-POST-BVA-002",
@@ -34,7 +43,9 @@
       "endpoint": "/api/v1/posts/search",
       "headers": {},
       "path": {},
-      "query": { "maxPrice": -500000 },
+      "query": {
+        "maxPrice": -500000
+      },
       "body": {}
     },
     "expected": {
@@ -44,10 +55,15 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["maxPrice"],
+      "validation_errors": [
+        "maxPrice"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ · errors[].field = maxPrice",
+    "notes": "Chạy lại trên DB dev 25/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) sau fix K0H2-10 — khớp kỳ vọng (bug B1 (maxPrice âm) đã fix)."
   },
   {
     "case_id": "PUBLIC-POST-BVA-003",
@@ -57,10 +73,15 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "minPrice": 5000000, "maxPrice": 2000000 }
+      "body": {
+        "minPrice": 5000000,
+        "maxPrice": 2000000
+      }
     },
     "expected": {
       "status": 400,
@@ -69,32 +90,52 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["minPrice"],
+      "validation_errors": [
+        "minPrice"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ · errors[].field = minPrice",
+    "notes": "Chạy lại trên DB dev 25/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) sau fix K0H2-10 — khớp kỳ vọng (bug B3 (minPrice > maxPrice) đã fix)."
   },
   {
     "case_id": "PUBLIC-POST-BVA-004",
     "description": "Khoảng giá biên hợp lệ minPrice=0 và maxPrice=0 trả 200 (không lỗi 500)",
     "actor": "public",
-    "preconditions": ["approved_post_exists"],
+    "preconditions": [
+      "approved_post_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "minPrice": 0, "maxPrice": 0, "page": 1, "limit": 10 }
+      "body": {
+        "minPrice": 0,
+        "maxPrice": 0,
+        "page": 1,
+        "limit": 10
+      }
     },
     "expected": {
       "status": 200,
-      "json_paths": { "success": true, "meta.page": 1 },
+      "json_paths": {
+        "success": true,
+        "meta.page": 1
+      },
       "json_absent": [],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-POST-BVA-005",
@@ -104,10 +145,15 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "minArea": 40, "maxArea": 20 }
+      "body": {
+        "minArea": 40,
+        "maxArea": 20
+      }
     },
     "expected": {
       "status": 400,
@@ -116,20 +162,29 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["minArea"],
+      "validation_errors": [
+        "minArea"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ · errors[].field = minArea",
+    "notes": "Chạy lại trên DB dev 25/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) sau fix K0H2-10 — khớp kỳ vọng (bug B4 (minArea > maxArea) đã fix)."
   },
   {
     "case_id": "PUBLIC-POST-BVA-006",
     "description": "Tất cả filter là chuỗi rỗng hoặc khoảng trắng trả 200 mặc định, không ép thành 0",
     "actor": "public",
-    "preconditions": ["approved_post_exists"],
+    "preconditions": [
+      "approved_post_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -144,22 +199,33 @@
     },
     "expected": {
       "status": 200,
-      "json_paths": { "success": true, "meta.page": 1, "meta.limit": 10 },
+      "json_paths": {
+        "success": true,
+        "meta.page": 1,
+        "meta.limit": 10
+      },
       "json_absent": [],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
+    "notes": "Chạy lại trên DB dev 25/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) sau fix K0H2-10 — khớp kỳ vọng (bug B7 (chuỗi rỗng bị ép thành 0) đã fix)."
   },
   {
     "case_id": "PUBLIC-POST-BVA-007",
     "description": "Lọc theo loại phòng roomTypeId hợp lệ kết hợp khoảng giá trả 200",
     "actor": "public",
-    "preconditions": ["approved_post_exists"],
+    "preconditions": [
+      "approved_post_exists"
+    ],
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -170,12 +236,17 @@
     },
     "expected": {
       "status": 200,
-      "json_paths": { "success": true },
+      "json_paths": {
+        "success": true
+      },
       "json_absent": [],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-POST-BVA-008",
@@ -185,19 +256,30 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "lat": -90, "lng": -180, "radius": 1000 }
+      "body": {
+        "lat": -90,
+        "lng": -180,
+        "radius": 1000
+      }
     },
     "expected": {
       "status": 200,
-      "json_paths": { "success": true },
+      "json_paths": {
+        "success": true
+      },
       "json_absent": [],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-POST-RBVA-009",
@@ -207,10 +289,16 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "lat": 90.0001, "lng": 106.7009, "radius": 5 }
+      "body": {
+        "lat": 90.0001,
+        "lng": 106.7009,
+        "radius": 5
+      }
     },
     "expected": {
       "status": 400,
@@ -219,10 +307,15 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["lat"],
+      "validation_errors": [
+        "lat"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-POST-RBVA-010",
@@ -232,10 +325,16 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "lat": 10.7769, "lng": -180.0001, "radius": 5 }
+      "body": {
+        "lat": 10.7769,
+        "lng": -180.0001,
+        "radius": 5
+      }
     },
     "expected": {
       "status": 400,
@@ -244,10 +343,15 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["lng"],
+      "validation_errors": [
+        "lng"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-POST-RBVA-011",
@@ -257,10 +361,16 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "lat": 10.7769, "lng": 106.7009, "radius": 1000.01 }
+      "body": {
+        "lat": 10.7769,
+        "lng": 106.7009,
+        "radius": 1000.01
+      }
     },
     "expected": {
       "status": 400,
@@ -269,10 +379,15 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["radius"],
+      "validation_errors": [
+        "radius"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-POST-BVA-012",
@@ -282,19 +397,28 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
-      "body": { "keyword": "' OR 1=1 -- %_\\ <script>alert(1)</script> 🏠" }
+      "body": {
+        "keyword": "' OR 1=1 -- %_\\ <script>alert(1)</script> 🏠"
+      }
     },
     "expected": {
       "status": 200,
-      "json_paths": { "success": true },
+      "json_paths": {
+        "success": true
+      },
       "json_absent": [],
       "validation_errors": [],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
   },
   {
     "case_id": "PUBLIC-POST-BVA-013",
@@ -304,7 +428,9 @@
     "request": {
       "method": "POST",
       "endpoint": "/api/v1/posts/search",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "path": {},
       "query": {},
       "body": {
@@ -322,9 +448,14 @@
         "message": "Dữ liệu không hợp lệ"
       },
       "json_absent": [],
-      "validation_errors": ["keyword"],
+      "validation_errors": [
+        "keyword"
+      ],
       "database_change": "no_data_change"
     },
-    "capture": {}
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ · errors[].field = keyword",
+    "notes": "Chạy lại trên DB dev 25/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) sau fix K0H2-10 — khớp kỳ vọng (bug B6 (keyword 201 ký tự) đã fix)."
   }
 ]

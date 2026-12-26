@@ -1,0 +1,13 @@
+{
+  "total": 17,
+  "files": {
+    "app/(tenant)/page.tsx": 7,
+    "app/(tenant)/rooms/[id]/apply/page.tsx": 1,
+    "app/(tenant)/rooms/[id]/book-viewing/page.tsx": 1,
+    "app/(tenant)/rooms/map/page.tsx": 2,
+    "app/(tenant)/tenant/appointments/page.tsx": 1,
+    "app/(tenant)/tenant/favorites/page.tsx": 1,
+    "app/(tenant)/tenant/rental-requests/page.tsx": 1,
+    "app/admin/landlords/kyc/[id]/page.tsx": 3
+  }
+}

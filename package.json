@@ -7,14 +7,16 @@
     "test:e2e:auth": "codeceptjs run --steps --grep @auth",
     "test:client": "npm --prefix client test",
     "test:server": "npm --prefix server test",
-    "coverage:client": "npm --prefix client run test:coverage",
-    "coverage:server": "npm --prefix server run test:coverage",
+    "coverage:client": "npm --prefix client run test:coverage && node scripts/normalize-lcov.mjs client",
+    "coverage:server": "npm --prefix server run test:coverage && node scripts/normalize-lcov.mjs server",
     "coverage": "npm run coverage:server && npm run coverage:client",
+    "coverage:normalize": "node scripts/normalize-lcov.mjs all",
     "excel:generate": "node scripts/generate-testcase-excel.mjs",
     "sonar": "node scripts/sonar-scan.mjs",
     "check": "npm run coverage && npm run sonar",
-    "test:scripts": "node --test scripts/generate-testcase-excel.test.mjs scripts/export-postman-json.test.mjs",
-    "postman:export": "node scripts/export-postman-json.mjs"
+    "test:scripts": "node --test scripts/generate-testcase-excel.test.mjs scripts/export-postman-json.test.mjs scripts/audit-client-img.test.mjs scripts/normalize-lcov.test.mjs",
+    "postman:export": "node scripts/export-postman-json.mjs",
+    "audit:client-img": "node scripts/audit-client-img.mjs"
   },
   "dependencies": {
     "express-rate-limit": "^8.7.1",

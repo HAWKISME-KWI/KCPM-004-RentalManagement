@@ -1,0 +1,155 @@
+name: SonarQube
+
+# Quét chất lượng code + coverage (lcov của server + client) đẩy lên SonarQube/SonarCloud.
+# Secret cần cấu hình (Settings -> Secrets and variables -> Actions):
+#   SONAR_HOST_URL  URL máy chủ Sonar. CI dùng SonarCloud: https://sonarcloud.io
+#                   (KHÔNG dùng http://localhost:9000 - runner GitHub không nối được máy cá nhân)
+#   SONAR_TOKEN     token SonarCloud của project đã import từ GitHub
+# Thiếu secret thì 2 bước scan/quality-gate được bỏ qua (workflow vẫn xanh) để fork/PR
+# từ repo không có secret không bị đỏ giả. Nếu SONAR_HOST_URL không truy cập được từ runner
+# (vd SonarQube chạy local http://localhost:9000) thì bước pre-check cảnh báo và cũng bỏ qua
+# scan/quality-gate; trỏ SonarCloud (https://sonarcloud.io) thì quét bình thường.
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    paths:
+      - 'server/**'
+      - 'client/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'sonar-project.properties'
+      - '.github/workflows/sonarqube.yml'
+  workflow_dispatch:
+
+# Quyen toi thieu cho GITHUB_TOKEN (CodeQL actions/missing-workflow-permissions).
+# Job `sonar` can them pull-requests: read nen khai bao lai day du trong job.
+permissions:
+  contents: read
+
+jobs:
+  sonar:
+    runs-on: ubuntu-latest
+    # Dùng chung group với backend-ci.yml: cả hai cùng ghi vào DB test Supabase.
+    concurrency:
+      group: datatest-db
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      DATABASE_URL_TEST: ${{ secrets.DATABASE_URL_TEST || 'postgresql://postgres:postgres@localhost:5432/rental_test' }}
+      JWT_SECRET: ci-test-secret-with-at-least-32-characters
+      OTP_PEPPER: ci-test-otp-pepper-with-at-least-32-characters
+      OTP_PEPPER_VERSION: '1'
+      CORS_ORIGIN: http://localhost:3000
+      DATATEST_HARNESS: '1'
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rental_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rental_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Sonar cần lịch sử commit để gán blame cho từng dòng (new code / issue).
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Cai dat server
+        working-directory: server
+        run: |
+          npm ci
+          npx prisma generate
+
+      - name: Cai dat client
+        working-directory: client
+        run: npm ci
+
+      - name: Khoi tao DB test (prisma db push + seed)
+        working-directory: server
+        run: npm run db:test:init
+
+      - name: Coverage server (-> server/coverage/lcov.info)
+        working-directory: server
+        run: npm run test:coverage
+
+      - name: Coverage client (-> client/coverage/lcov.info)
+        working-directory: client
+        run: npm run test:coverage
+
+      - name: Chuan hoa duong dan LCOV cho SonarQube (server/src/..., client/lib/...)
+        run: node scripts/normalize-lcov.mjs all
+
+      - name: Upload coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: |
+            server/coverage/lcov.info
+            client/coverage/lcov.info
+          if-no-files-found: ignore
+
+      - name: Canh bao thieu secret SonarQube
+        if: env.SONAR_TOKEN == ''
+        run: |
+          echo "::warning::Thieu secret SONAR_TOKEN / SONAR_HOST_URL - bo qua buoc quet SonarQube."
+
+      - name: Kiem tra SonarQube host co truy cap duoc tu runner
+        id: sonar_host
+        if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
+        run: |
+          # Runner GitHub khong ket noi duoc SonarQube chay o may ca nhan (vd
+          # http://localhost:9000) -> bo qua scan kem canh bao thay vi de job do.
+          if curl -sf --max-time 10 "$SONAR_HOST_URL/api/system/status" > /dev/null; then
+            echo "reachable=true" >> "$GITHUB_OUTPUT"
+            echo "SonarQube host truy cap duoc: $SONAR_HOST_URL"
+          else
+            echo "reachable=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Khong ket noi duoc SONAR_HOST_URL ($SONAR_HOST_URL) tu runner GitHub - bo qua buoc quet SonarQube."
+          fi
+
+      - name: SonarQube Scan
+        if: steps.sonar_host.outputs.reachable == 'true'
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          # CI quét trên SonarCloud (project import từ GitHub) nên phải ghi đè
+          # projectKey/organization: key trên SonarCloud có dạng <org>_<repo>.
+          # Có thể sửa nhanh bằng Variables (Settings -> Secrets and variables ->
+          # Actions -> Variables): SONAR_PROJECT_KEY / SONAR_ORGANIZATION.
+          # Local `npm run sonar` (SonarQube Docker) vẫn dùng key
+          # `rentalmanagement-kcpm` trong sonar-project.properties.
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY || 'HAWKISME-KWI_KCPM-004-RentalManagement' }}
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION || 'hawkisme-kwi' }}
+            -Dsonar.projectVersion=${{ github.ref_name }}-${{ github.run_number }}
+
+      - name: SonarQube Quality Gate
+        if: steps.sonar_host.outputs.reachable == 'true'
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 10
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}

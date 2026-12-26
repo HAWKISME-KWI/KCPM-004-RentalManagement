@@ -22,6 +22,9 @@ docs/_DataTest
 ├── admin/                          # actor ADMIN
 │   ├── kyc-approval.json           # 9 case duyệt/từ chối hồ sơ KYC
 │   └── post-moderation.json        # 9 case kiểm duyệt tin đăng + RBAC admin
+├── appointment/                    # module lịch hẹn & yêu cầu thuê (K0H2-11)
+│   ├── appointment.json            # 24 case lịch hẹn xem phòng
+│   └── rental-request.json         # 21 case yêu cầu thuê (duyệt → sinh hợp đồng nháp)
 ├── auth/
 │   ├── auth-login.json             # 5 case đăng nhập
 │   ├── auth-rbac.json              # 42 case phân quyền theo role & chống IDOR
@@ -34,19 +37,24 @@ docs/_DataTest
 │   ├── post-search-bva.json        # 13 case biên bộ lọc tìm kiếm (BVA/RBVA)
 │   └── post-search.json            # 11 case danh sách / tìm kiếm / chi tiết tin
 ├── user/
+│   ├── contract-lifecycle.json     # 24 case vòng đời hợp đồng (ký 2 bên, gia hạn, chấm dứt, hoàn cọc)
+│   ├── invoice-flow.json           # 16 case chỉ số điện/nước, hoá đơn, xác nhận thanh toán
 │   ├── kyc-flow.json               # 23 case nộp KYC, validate CCCD, KYC gate
+│   ├── occupancy-flow.json         # 12 case khai báo tạm trú & xác nhận của chủ trọ
 │   ├── post-lifecycle.json         # 11 case vòng đời tin đăng & từ khoá cấm
 │   ├── user-favorites.json         # 5 case lưu/bỏ lưu tin yêu thích
 │   └── user-profile.json           # 6 case hồ sơ cá nhân
 └── README.md
 ```
 
-### Bộ dữ liệu hiện có (166 case)
+### Bộ dữ liệu hiện có (263 case)
 
 | File | Actor | Số case | 2xx/3xx | 4xx/5xx | Phạm vi |
 | --- | --- | ---: | ---: | ---: | --- |
 | `admin/kyc-approval.json` | `admin` | 9 | 6 | 3 | Duyệt/từ chối hồ sơ KYC, khoá ảnh CCCD sau khi duyệt, chặn duyệt lại, danh sách KYC theo filter, signed URL ảnh. |
 | `admin/post-moderation.json` | `admin` | 9 | 4 | 5 | RBAC route admin (LANDLORD/TENANT bị 403), hàng đợi tin `PENDING`, duyệt/từ chối tin, từ khoá content filter. |
+| `appointment/appointment.json` | `tenant`, `landlord`, `staff`, `tenant_other` | 24 | 8 | 16 | Đặt lịch xem phòng (validate thời gian, roomId, tin không hợp lệ), chuyển trạng thái `PENDING → CONFIRMED → COMPLETED`/`CANCELLED`, RBAC & chống truy cập chéo lịch hẹn. |
+| `appointment/rental-request.json` | `tenant`, `tenant02`, `tenant_other`, `landlord`, `landlord_other` | 21 | 7 | 14 | Gửi yêu cầu thuê (KYC gate, chặn khi còn hoá đơn `UNPAID`, biên `leaseTermMonths`), trùng yêu cầu 409, duyệt/từ chối của chủ trọ, sinh hợp đồng nháp, RBAC/IDOR. |
 | `auth/auth-login.json` | `auth` | 5 | 1 | 4 | Đăng nhập thành công, sai mật khẩu, validate email/password, email không tồn tại. |
 | `auth/auth-rbac.json` | `auth` | 42 | 9 | 33 | Phân quyền theo role (ADMIN/LANDLORD/STAFF/TENANT) và chống truy cập chéo (IDOR) giữa các tenant/landlord. |
 | `auth/auth-refresh-logout.json` | `auth` | 8 | 2 | 6 | Refresh token hợp lệ (xoay vòng token), dùng lại token cũ đã xoay vòng, token đã thu hồi sau logout. |
@@ -56,14 +64,19 @@ docs/_DataTest
 | `public/kyc-guard.json` | `public` | 2 | 0 | 2 | Route KYC (`/users/kyc`, danh sách KYC admin) khi thiếu Bearer token. |
 | `public/post-search-bva.json` | `public` | 13 | 5 | 8 | Biên `minPrice`/`maxPrice`/`minArea`/`maxArea`, toạ độ `lat`/`lng`, bán kính, `roomTypeId`, từ khoá kỳ lạ (BVA/RBVA). |
 | `public/post-search.json` | `public` | 11 | 5 | 6 | Danh sách tin, lọc `postType`, tìm kiếm + meta, tìm theo bản đồ, validate `page`/`limit`/`radius`/`roomTypeId`, chi tiết tin 200/404. |
+| `user/contract-lifecycle.json` | `user` | 24 | 11 | 13 | Tạo hợp đồng `PENDING` (phòng chuyển `RENTED`), ký 2 bên, biên `startDate`/`endDate`/`depositPaid`, gia hạn & yêu cầu chấm dứt, xác nhận hoàn cọc, `forceTerminate` của ADMIN, RBAC/IDOR hợp đồng. |
+| `user/invoice-flow.json` | `user` | 16 | 8 | 8 | Ghi chỉ số điện/nước theo kỳ (`month` 1–12, chỉ số đầu ≤ cuối), xem trước/sinh hoá đơn, xác nhận thanh toán `UNPAID → PAID`, RBAC & IDOR hoá đơn. |
 | `user/kyc-flow.json` | `user` | 23 | 5 | 18 | Nộp KYC (CCCD 9–20 số, 2 ảnh), biên `idNumber`/`permanentAddress`, nộp lại hồ sơ `REJECTED`, trùng CCCD, xem KYC của mình, KYC gate, RBAC route admin KYC. |
+| `user/occupancy-flow.json` | `user` | 12 | 7 | 5 | Khai báo tạm trú của người thuê có hợp đồng `ACTIVE`, xác nhận/từ chối của chủ trọ, RBAC & chống khai báo thay người khác. |
 | `user/post-lifecycle.json` | `user` | 11 | 4 | 7 | Vòng đời tin `PENDING → APPROVED → CLOSED → APPROVED`, từ khoá cấm, RBAC tác giả, KYC gate khi đăng tin ở ghép. |
 | `user/user-favorites.json` | `user` | 5 | 3 | 2 | Lưu/bỏ lưu tin yêu thích, danh sách yêu thích, `postId` không tồn tại, guard khi thiếu token. |
 | `user/user-profile.json` | `user` | 6 | 2 | 4 | `/auth/me`, cập nhật hồ sơ hợp lệ, validate `fullName`/`bio`/`phone`/`dob`. |
 
-Tổng: **166 case** (50 case expected 2xx–3xx, 116 case expected 4xx–5xx), chưa tính
-2 case mẫu trong `_examples/example.json`. Theo actor: `admin` 18, `auth` 74,
-`public` 29, `user` 45.
+Tổng: **263 case** (91 case expected 2xx–3xx, 172 case expected 4xx–5xx), chưa tính
+2 case mẫu trong `_examples/example.json`. Theo actor: `admin` 27, `auth` 32,
+`public` 33, `user` 94; riêng module lịch hẹn/yêu cầu thuê (K0H2-11) khai báo actor
+theo vai trò cụ thể: `tenant` 31, `landlord` 19, `tenant02` 11, `tenant_other` 4,
+`landlord_other` 4, `staff` 8.
 
 - Chọn thư mục theo **actor gọi API**, không theo role của người dùng cuối.
 - Tên file: `<module>-<loại-test>.json` viết thường, nối bằng `-`, ví dụ:
@@ -78,7 +91,7 @@ Xem mẫu đầy đủ tại [`_examples/example.json`](_examples/example.json).
 | --- | --- | --- |
 | `case_id` | ✅ | ID duy nhất, quy ước `<MODULE>-<LOẠI>-<SỐ>`, ví dụ `AUTH-DATA-BVA-001`. |
 | `description` | ✅ | Mô tả ngắn của case (tiếng Việt hoặc tiếng Anh đều được). |
-| `actor` | ✅ | `admin` \| `auth` \| `public` \| `user` — quyết định thư mục và token dùng khi chạy. |
+| `actor` | ✅ | `admin` \| `auth` \| `public` \| `user` — quyết định thư mục và token dùng khi chạy. Riêng `appointment/*` (K0H2-11) khai báo actor theo vai trò cụ thể đang gọi API: `tenant`, `tenant02`, `tenant_other`, `landlord`, `landlord_other`, `staff` (dùng cho case RBAC/IDOR). |
 | `preconditions` | ✅ | Danh sách điều kiện dữ liệu phải có trước (xem bảng bên dưới). Mảng rỗng nếu không cần. |
 | `request` | ✅ | `method`, `endpoint`, `headers`, `path`, `query`, `body`. |
 | `expected` | ✅ | `status`, `json_paths`, `json_absent`, `validation_errors`, `database_change`. |
@@ -87,10 +100,32 @@ Xem mẫu đầy đủ tại [`_examples/example.json`](_examples/example.json).
 | `actualResult` | — | Tuỳ chọn. Kết quả thực tế quan sát được (HTTP code + message) khi chạy case. |
 | `notes` | — | Tuỳ chọn. Ghi chú kiểm chứng / bug ID / tên test file đã phủ case này. |
 
-Trong bộ dữ liệu hiện tại, **86/166 case** đã có `executionStatus: "Passed"` kèm
-`actualResult` (và 90 case có `notes`) — kết quả kiểm chứng của các commit
-K0H2-2…K0H2-6. Các case còn lại chưa có kết quả sẽ hiển thị `Not Run` khi sinh
-Excel (xem [`docs/_Excel/README.md`](../_Excel/README.md)).
+Trong bộ dữ liệu hiện tại, **263/263 case đã chạy** trên DB dev: **257 `Passed`**,
+**6 `Failed`**, **0 case `Not Run`**; 232 case có `actualResult`, 192 case có
+`notes`. 6 case `Failed` còn lại đều là lỗi hợp đồng HTTP: `user/invoice-flow.json`
+(5 — `METER-BVA-001..003`, `INV-EP-001`, `INV-EP-002`) và `user/occupancy-flow.json`
+(1 — `OCC-EP-011`) — middleware `validate` trả **400** trong khi Jira đặc tả **422**;
+chưa sửa code nên để lại sprint sau. 6 case `public/post-search-bva.json`
+(`PUBLIC-POST-BVA-001/002/003/005/006/013`) từng `Failed` ngày 22/12 đã `Passed` khi
+chạy lại ngày 25/12 sau fix K0H2-10. Kết quả đến từ:
+
+- 86 case của các commit K0H2-2…K0H2-6 (service/controller test + Postman tay);
+- 42 case `auth/auth-rbac.json` — `server/tests/integration/auth-rbac.integration.test.ts`;
+- 38 case (`public/*`, `user/user-profile.json`, `user/user-favorites.json`) —
+  bộ chạy `describeDataCases` trong `server/tests/helpers/data-test-runner.ts`
+  (xem [`docs/TESTING.md`](../TESTING.md));
+- 24 case `user/contract-lifecycle.json` — Postman tay trên DB dev + test
+  `server/tests/services/contract.*.test.ts` (K0H2-12);
+- 28 case `user/invoice-flow.json` + `user/occupancy-flow.json` — Postman tay +
+  `invoice.service.test.ts`, `meterReading.service.test.ts`,
+  `occupancy.service.test.ts`, `occupancy.validation.test.ts` (K0H2-13);
+- 22 case đầu của `appointment/*` — script `server/tests/services/appointment-test.js`
+  và `rental-request-test.js` (K0H2-11);
+- 23 case còn lại của `appointment/*` — chạy qua HTTP trên API local
+  (`npm --prefix server run dev`, DB dev) sau khi dựng fixture bằng
+  `npm --prefix server run db:appt:fixtures` (xem
+  [`server/scripts/seed-appointment-fixtures.js`](../../server/scripts/seed-appointment-fixtures.js)):
+  2 tin `RENT_OUT` của phòng `803` — một tin `PENDING`, một tin `APPROVED` đã hết hạn.
 
 ### `request`
 
@@ -100,7 +135,14 @@ Excel (xem [`docs/_Excel/README.md`](../_Excel/README.md)).
 - `body` là object JSON. Có thể dùng **placeholder**:
   - `@<resource>.<field>` — tham chiếu dữ liệu đã seed/khởi tạo trước, ví dụ
     `@tenant.id`, `@post.id`;
-  - `@captured.<tên_biến>` — tham chiếu giá trị do case trước `capture`.
+  - `@captured.<tên_biến>` — tham chiếu giá trị do case trước `capture`;
+  - `@fixture.<tên_biến>` — dữ liệu dựng riêng cho bộ `appointment/*` (K0H2-11):
+    `@fixture.roomId`, `@fixture.ownRoomId`, `@fixture.rentedRoomId`,
+    `@fixture.activeContractRoomId`, `@fixture.appointmentTime`,
+    `@fixture.moveInDate`, `@fixture.expiredPostId`, `@fixture.nonRentOutPostId`,
+    `@fixture.pendingPostId`, `@fixture.confirmedAppointmentId`,
+    `@fixture.submittedRentalRequestId`, `@fixture.contractReadyRentalRequestId`.
+    Bộ này còn dùng `@capture.<tên_biến>` (không có `d`) cho case trước.
 - **Generator** cho dữ liệu biên (boundary value analysis):
 
   ```json
@@ -162,6 +204,21 @@ rộng khi thêm module mới):
 | `tenant_other_exists` | Một tài khoản TENANT khác đã seed — dùng cho case chống truy cập chéo. |
 | `tenant_post_exists` | Tin đăng thuộc `tenant_other` (không thuộc tài khoản gọi API). |
 | `appointment_exists` | Lịch hẹn xem phòng đã tồn tại của tenant/landlord seed — dùng cho các case chống truy cập chéo (IDOR) lịch hẹn. |
+| `appointment_pending` | Lịch hẹn của tenant seed đang `PENDING` — case chặn xác nhận/hoàn tất sai quyền hoặc sai trạng thái. |
+| `appointment_confirmed` | Lịch hẹn đã được chủ trọ xác nhận (`CONFIRMED`) — case hoàn tất/huỷ lịch đã xác nhận. |
+| `appointment_cancelled` | Lịch hẹn đã bị huỷ (`CANCELLED`) — case chặn xác nhận lại lịch đã huỷ. |
+| `other_appointment_exists` | Lịch hẹn của tài khoản KHÁC — case `GET /appointments/my` chỉ trả lịch của chính mình. |
+| `room_rented_exists` | Phòng ở trạng thái `RENTED` — case chặn đặt lịch xem phòng đã cho thuê. |
+| `room_active_contract_exists` | Phòng đang có hợp đồng `ACTIVE` — case chặn đặt lịch/yêu cầu thuê mới. |
+| `own_room_exists` | Phòng tenant đang gọi API thuê (hợp đồng `ACTIVE`) — case chặn tự đặt lịch phòng của mình; service trả 400 "Phòng hiện không sẵn sàng để xem" (nhánh `landlordId === tenantId` trong `appointment.service` không tới được vì route chỉ mở cho `TENANT`). |
+| `pendingPostId_exists` | Tin `RENT_OUT` đang `PENDING` — fixture `f0000000-0000-4000-8000-000000000017` của phòng `803`, dựng bằng `npm --prefix server run db:appt:fixtures`. |
+| `expiredPostId_exists` | Tin `RENT_OUT` đã duyệt nhưng `expiredAt` trong quá khứ — fixture `f0000000-0000-4000-8000-000000000018` (cùng script trên). |
+| `nonRentOutPostId_exists` | Tin không phải loại `RENT_OUT` — case chặn đặt lịch xem phòng. |
+| `tenant_unpaid_invoice_exists` | Tenant gọi API còn hoá đơn `UNPAID` — case chặn gửi yêu cầu thuê (`UNPAID_INVOICES_EXIST`). |
+| `rental_request_exists` | Tenant gọi API đã có yêu cầu thuê — case IDOR/huỷ yêu cầu. |
+| `rental_request_submitted` | Yêu cầu thuê đang `SUBMITTED`/chờ chủ trọ xử lý — case gửi trùng và huỷ trước khi được duyệt. |
+| `rental_request_rejected` | Yêu cầu thuê đã bị chủ trọ từ chối — case chặn huỷ lại yêu cầu đã xử lý. |
+| `rental_request_contract_ready` | Yêu cầu thuê đã được duyệt và sinh hợp đồng nháp — case chặn huỷ sau khi đã có hợp đồng. |
 | `pending_post_exists` | Một tin `PENDING` có sẵn trong hàng đợi kiểm duyệt. |
 | `closed_post_exists` | Một tin `CLOSED` (đã ẩn do phòng có hợp đồng) — kiểm tra không hiển thị công khai. |
 | `banned_keyword_exists` | Bộ lọc nội dung đã có từ khoá bị cấm để case đăng tin chứa từ khoá đó. |

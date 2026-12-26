@@ -79,6 +79,13 @@ async function main() {
     }
   }
 
+  // Loại phòng nền — harness DataTest (`@roomType.id`) và test tích hợp cần ít nhất 1 bản ghi.
+  const roomType = await prisma.roomType.upsert({
+    where: { name: 'Phòng trọ tiêu chuẩn' },
+    update: {},
+    create: { name: 'Phòng trọ tiêu chuẩn' },
+  });
+
   const property = await prisma.property.findFirst({
     where: { landlordId: landlord.id, name: 'Test Property' },
   }) ?? await prisma.property.create({
@@ -98,6 +105,7 @@ async function main() {
   }) ?? await prisma.room.create({
     data: {
       propertyId: property.id,
+      roomTypeId: roomType.id,
       roomNumber: 'T-101',
       priceMonthly: 5000000,
       depositAmount: 5000000,
@@ -106,6 +114,10 @@ async function main() {
       status: RoomStatus.AVAILABLE,
     },
   });
+
+  if (!room.roomTypeId) {
+    await prisma.room.update({ where: { id: room.id }, data: { roomTypeId: roomType.id } });
+  }
 
   const post = await prisma.post.findFirst({
     where: { authorId: landlord.id, title: 'Test Rental Post' },
@@ -141,6 +153,7 @@ async function main() {
     tenant: { id: tenant.id, email: tenant.email },
     extraTestAccounts,
     propertyId: property.id,
+    roomTypeId: roomType.id,
     roomId: room.id,
     postId: post.id,
     password: 'TestPassword123!',
