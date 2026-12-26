@@ -206,7 +206,7 @@ RENTALMANAGEMENT-KCPM/
 │   └── tests/                 # unit / integration / validation / middleware
 ├── tests/e2e/api/             # CodeceptJS API smoke tests
 ├── docs/                      # SRS, Postman v3, DataTest, Excel, images, Report, TESTING.md
-├── scripts/                   # sonar-scan.mjs, audit-client-img.mjs (+ baseline, test)
+├── scripts/                   # sonar-scan.mjs, normalize-lcov.mjs, audit-client-img.mjs (+ baseline, test)
 ├── .postman/resources.yaml    # metadata workspace Postman → docs/_Postman
 ├── codecept.conf.ts           # cấu hình CodeceptJS (REST helper)
 └── package.json               # script test/coverage/sonar dùng chung
@@ -576,10 +576,11 @@ Invoke-RestMethod -Uri http://localhost:3000/api/v1/auth/me `
 | `npm run test:e2e` | API E2E CodeceptJS (toàn bộ) | Server đang chạy + DB đã seed (`db:test:init`) |
 | `npm run test:e2e:smoke` | E2E tag `@smoke` | Server + DB |
 | `npm run test:e2e:auth` | E2E luồng đăng nhập `@auth` | Server + DB |
-| `npm run coverage` | Coverage server + client (lcov) | Như trên |
-| `npm run sonar` | Gửi SonarQube (Docker) | `.env.sonar` có `SONAR_TOKEN`, Docker đang chạy |
+| `npm run coverage` | Coverage server + client (lcov) + chuẩn hoá đường dẫn `SF:` cho SonarQube | Như trên |
+| `npm run coverage:normalize` | Chỉ chuẩn hoá lại lcov đã có (`scripts/normalize-lcov.mjs all`) | `server/coverage/lcov.info`, `client/coverage/lcov.info` |
+| `npm run sonar` | Gửi SonarQube (Docker); in tóm tắt lcov + cảnh báo lcov cũ/chưa chuẩn hoá | `.env.sonar` có `SONAR_TOKEN`, Docker đang chạy |
 | `npm run check` | `coverage` → `sonar` | Như trên |
-| `npm run test:scripts` | Test script sinh Excel/Postman + audit `<img>` client (23 test) | `npm install` (Node 24) |
+| `npm run test:scripts` | Test script sinh Excel/Postman + audit `<img>` client + chuẩn hoá lcov (32 test) | `npm install` (Node 24) |
 | `npm run excel:generate` | Sinh lại workbook test case | `exceljs` trong devDependencies |
 | `npm run postman:export` | Sinh Postman v2.1 JSON từ YAML v3 | `js-yaml` trong devDependencies |
 | `npm run audit:client-img` | Audit thẻ `<img>` trong client so với `scripts/client-img-baseline.json` (`--strict` để fail khi vượt baseline) | `npm install` |
@@ -599,8 +600,19 @@ SonarQube local:
 ```powershell
 Copy-Item .env.sonar.example .env.sonar
 # điền SONAR_TOKEN (và SONAR_HOST_URL nếu khác http://localhost:9000)
-npm run check
+npm run check   # = npm run coverage (sinh + chuẩn hoá lcov) → npm run sonar
 ```
+
+- `npm run coverage` tự gọi `scripts/normalize-lcov.mjs` để đổi `SF:` thành
+  `server/src/app.ts` / `client/lib/api.ts` (forward slash, gốc repo). Thiếu bước
+  này SonarQube không khớp file nào → coverage ≈ 0% → Quality Gate fail dù test xanh.
+- `npm run sonar` in tóm tắt lcov (file, dòng, %, thời điểm sinh) và cảnh báo nếu
+  lcov cũ > 24 giờ hoặc còn đường dẫn chưa chuẩn hoá.
+- Phạm vi **đo** coverage (`sonar.coverage.exclusions`): server `src/**` (trừ
+  `server.ts`), client `lib/**`; UI `client/app|components|context|hooks|types`
+  được kiểm bằng CodeceptJS E2E nên không tính vào coverage unit test.
+- Số liệu 26/12/2026: coverage toàn dự án 49,2% (server 62,6% · client 4,5%);
+  Quality Gate OK — `new_coverage` 87,7% (≥80), `new_violations` 0, duplication 1,10%.
 
 Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -738,8 +750,9 @@ docker-compose). Quy trình gợi ý:
   - `concurrency: datatest-db` — dùng chung với `sonarqube.yml` để 2 job không ghi vào DB
     test cùng lúc.
 - `.github/workflows/sonarqube.yml`: `npm run test:coverage` (server + client, sinh lcov) →
-  `sonarqube-scan-action@v9` → `sonarqube-quality-gate-action@v1`; cần secret
-  `SONAR_HOST_URL` + `SONAR_TOKEN`, thiếu thì 2 bước này bị bỏ qua (workflow vẫn xanh).
+  `node scripts/normalize-lcov.mjs all` → `sonarqube-scan-action@v9` →
+  `sonarqube-quality-gate-action@v1`; cần secret `SONAR_HOST_URL` + `SONAR_TOKEN`,
+  thiếu thì 2 bước scan/gate bị bỏ qua (workflow vẫn xanh).
 - `.github/workflows/codeceptjs-e2e.yml`: E2E API — service container `postgres:16`
   (`rental_test`) → `db:test:init` → `npm run build` → `node dist/server.js` → chờ `/health`
   → `npx codeceptjs run --steps`; artifact `codeceptjs-output` (`tests/output` +
@@ -785,6 +798,7 @@ docker-compose). Quy trình gợi ý:
 | Port 3000/3001 bị chiếm | Tiến trình khác đang dùng | Đổi cổng (`-p`), cập nhật `CORS_ORIGIN`/`NEXT_PUBLIC_API_URL`/`FRONTEND_URL`. |
 | `next/image` báo hostname chưa cấu hình | Ảnh từ host lạ | Thêm hostname vào `images.remotePatterns` trong `client/next.config.ts`. |
 | `npm run sonar` lỗi | Docker chưa chạy/thiếu `SONAR_TOKEN` | Bật Docker, tạo `.env.sonar` từ `.env.sonar.example`. |
+| SonarQube báo coverage ≈ 0% / Quality Gate fail `new_coverage` | Chưa chạy `npm run coverage` trước khi scan, hoặc lcov còn đường dẫn `src\app.ts` (chưa chuẩn hoá) | Chạy `npm run coverage` (tự chuẩn hoá lcov) rồi `npm run sonar`; xem cảnh báo `[lcov]`/`[sonar]` khi chạy. |
 
 ---
 

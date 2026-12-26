@@ -20,6 +20,8 @@ server/
   vitest.config.ts        # coverage lcov -> server/coverage/lcov.info
 scripts/
   sonar-scan.mjs          # chạy sonar-scanner trong Docker
+  normalize-lcov.mjs      # chuẩn hoá SF: của lcov cho SonarQube (server/src/..., client/lib/...)
+  normalize-lcov.test.mjs # test cho script chuẩn hoá lcov (npm run test:scripts)
   audit-client-img.mjs    # đếm thẻ <img> trong client, so với baseline
   client-img-baseline.json # baseline 17 thẻ <img> / 8 file (warning no-img-element)
   audit-client-img.test.mjs # test cho script audit (npm run test:scripts)
@@ -60,15 +62,23 @@ Supabase để không giành DB với Backend CI / SonarQube và không cần se
 ```bash
 npm run test:client         # client/tests/**
 npm run test:server         # server/tests/**
-npm run coverage:client     # -> client/coverage/lcov.info
-npm run coverage:server     # -> server/coverage/lcov.info
+npm run coverage:client     # -> client/coverage/lcov.info (+ chuẩn hoá đường dẫn)
+npm run coverage:server     # -> server/coverage/lcov.info (+ chuẩn hoá đường dẫn)
 npm run coverage            # chạy cả server rồi client
+npm run coverage:normalize  # chỉ chuẩn hoá lại lcov đã có (node scripts/normalize-lcov.mjs all)
 ```
 
 - Client: cấu hình ở `client/vitest.config.ts` (alias `@` trỏ về `client/`,
   coverage v8 + lcov).
 - Server: `server/vitest.config.ts` đã bật coverage v8 + lcov; có thể chạy
   1 file cụ thể: `cd server && npx vitest run tests/utils/geo.test.ts --coverage`.
+- Sau khi vitest ghi lcov, `scripts/normalize-lcov.mjs` đổi `SF:` từ đường dẫn
+  tương đối theo package + backslash (`src\app.ts`, `lib\api.ts`) thành đường dẫn
+  tương đối theo repo root, forward slash (`server/src/app.ts`, `client/lib/api.ts`)
+  — xem mục 3. Muốn chạy riêng vitest (không qua `npm run coverage`) thì gọi
+  `npm run coverage:normalize` trước khi scan SonarQube.
+- Coverage mới nhất (26/12/2026): server **62,6%** (3221/5147 dòng, 134 file),
+  client **4,5%** (56/1251 dòng, 17 file trong `client/lib/**`).
 
 ### Test cần DB (integration) — chạy trên **DB test riêng**
 
@@ -217,7 +227,8 @@ node scripts/audit-client-img.mjs --json              # xuất JSON cho tooling 
 - Script bỏ qua `node_modules`, `.next`, `coverage`, `out`, `build`, `.git` và bỏ qua
   `<img>` đã có `eslint-disable ... no-img-element` ở dòng trước.
 - Test: `scripts/audit-client-img.test.mjs` (fixture + test hồi quy trên repo thật),
-  chạy cùng `npm run test:scripts` (hiện 23 test: 13 của Excel/Postman + 10 của audit).
+  chạy cùng `npm run test:scripts` (hiện 32 test: 13 của Excel/Postman + 10 của audit
+  + 9 của `normalize-lcov`).
 - Báo cáo coverage sinh tự động (`client/coverage/**`) đã được thêm vào
   `globalIgnores` trong `client/eslint.config.mjs` nên không còn bị lint.
 
@@ -239,17 +250,71 @@ Script `scripts/sonar-scan.mjs`:
 - tự đọc `.env.sonar` (biến môi trường thật sẽ được ưu tiên),
 - tự đổi `localhost` -> `host.docker.internal` khi scanner chạy trong container,
 - mount toàn bộ repo vào `/usr/src` và chạy `sonar-scanner-cli`,
+- **in tóm tắt lcov trước khi quét** (số file, dòng đã cover/tổng, %), cảnh báo khi
+  lcov **thiếu**, **cũ > 24 giờ** hoặc `SF:` **chưa chuẩn hoá** (còn backslash /
+  thiếu prefix `server/`–`client/`) — chính 2 lỗi này từng làm coverage trên
+  SonarQube chỉ còn **0,8%** và Quality Gate fail dù test đã xanh,
 - truyền thêm cờ được: `npm run sonar -- -X`.
+
+### Chuẩn hoá đường dẫn lcov (`scripts/normalize-lcov.mjs`)
+
+Vitest chạy trong `server/` hoặc `client/` nên lcov ghi `SF:` tương đối theo
+package và dùng backslash trên Windows (`SF:src\app.ts`, `SF:lib\api.ts`), trong
+khi `sonar.sources=.` khiến SonarQube lấy repo root làm gốc → **không file nào
+khớp** → coverage ≈ 0%. Script này (được gọi tự động trong `npm run coverage:server`
+/ `coverage:client` và trong CI ngay trước bước scan):
+
+- đổi `\` → `/`, bỏ `./`, thêm prefix `server/` hoặc `client/` nếu thiếu, cắt
+  đường dẫn tuyệt đối (`D:/.../server/src/app.ts`) về dạng tương đối,
+- bỏ record có `SF:` trỏ tới file không tồn tại trong repo (tránh Sonar báo file lạ),
+- idempotent, giữ nguyên CRLF/LF và mọi dòng `FN/FNDA/DA/BRDA/LF/LH`,
+- in `[lcov] <file>: x/y file, a/b dòng (p%)`.
+
+### Phạm vi quét & phạm vi đo coverage
 
 Phạm vi quét (`sonar-project.properties`): toàn bộ repo (`sonar.sources=.`),
 test ở `tests/`, `client/tests/`, `server/tests/`; loại trừ `node_modules`,
 `.next`, `dist`, `build`, `coverage`, `.scannerwork`, `public`, `uploads`,
-`prisma/generated`, `package-lock.json`, `tests/output`.
+`prisma/generated`, `package-lock.json`, `tests/output`, `postman/`,
+`docs/_Postman`, `docs/_Excel`.
+
+`sonar.coverage.exclusions` chỉ loại khỏi **mẫu số coverage** (vẫn phân tích tĩnh
+bình thường) những phần không đo bằng unit test:
+
+- `client/app/**`, `client/components/**`, `client/context/**`, `client/hooks/**`,
+  `client/types/**` — UI Next.js, kiểm bằng CodeceptJS E2E (tests/e2e);
+- `server/src/server.ts` (bootstrap, vitest cũng exclude), `**/*.d.ts`;
+- `scripts/**`, `server/scripts/**`, `server/prisma/**`, `**/*.config.*`,
+  `codecept.conf.ts`, `steps_file.ts`, các thư mục test.
+
+`sonar.issue.ignore.multicriteria` tắt riêng `typescript:S2187` cho
+`server/tests/integration/*.integration.test.ts` — các file này chỉ khai báo danh
+sách JSON cho `describeDataCases()` nên Sonar không thấy `it()` trực tiếp.
+
+### Kết quả Quality Gate (26/12/2026, sau khi sửa)
+
+| Điều kiện | Ngưỡng | Trước | Sau |
+| --- | --- | --- | --- |
+| `new_coverage` | ≥ 80% | 0,0% ❌ | **87,7%** ✅ |
+| `new_duplicated_lines_density` | ≤ 3% | 1,17% ✅ | 1,10% ✅ |
+| `new_violations` | 0 | 6 ❌ | **0** ✅ |
+| Coverage toàn dự án | — | 0,8% | 49,2% |
+
+6 issue new-code đã xử lý: `javascript:S2871` (`scripts/audit-client-img.mjs` —
+`sort()` thiếu comparator), `javascript:S8786` (`scripts/generate-testcase-excel.mjs`
+— regex `^'+|'+$` backtracking siêu tuyến tính, thay bằng vòng lặp), và 4 ×
+`typescript:S2187` (ignore có ghi chú ở trên).
+
+Lưu ý: new code period của project là `PREVIOUS_VERSION` nên `new_coverage` chỉ đo
+phần thay đổi so với version trước; coverage toàn dự án vẫn ~49% (server 62,6% +
+client 4,5%) — muốn tăng thì viết thêm unit test cho `client/lib/**` (16/17 file
+chưa có test).
 
 **CI:** `.github/workflows/sonarqube.yml` chạy trên `ubuntu-latest` (Node 22):
 `npm ci` cho `server/` và `client/` → `npm run db:test:init` → `npm run
 test:coverage` (server, `DATATEST_HARNESS=1`) + `npm run test:coverage` (client) →
-`SonarSource/sonarqube-scan-action@v9` → `SonarSource/sonarqube-quality-gate-action@v1`.
+`node scripts/normalize-lcov.mjs all` → `SonarSource/sonarqube-scan-action@v9` →
+`SonarSource/sonarqube-quality-gate-action@v1`.
 Bật bằng 2 secret: `SONAR_HOST_URL`, `SONAR_TOKEN`; **thiếu secret thì job vẫn
 xanh** (bước scan/quality-gate được bỏ qua, chỉ in cảnh báo) để fork/PR không bị
 đỏ giả. Dùng chung `concurrency: datatest-db` với `Backend CI/CD` nên không 2 job

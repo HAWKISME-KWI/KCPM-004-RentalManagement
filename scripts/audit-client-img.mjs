@@ -65,7 +65,8 @@ export function listSourceFiles(rootDirectory) {
     }
   };
   if (fs.existsSync(rootDirectory)) walk(rootDirectory);
-  return collected.sort();
+  // So sánh theo code unit cho kết quả ổn định giữa các máy (localeCompare phụ thuộc locale).
+  return collected.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 }
 
 /**

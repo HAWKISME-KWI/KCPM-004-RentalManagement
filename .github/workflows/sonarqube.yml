@@ -88,6 +88,9 @@ jobs:
         working-directory: client
         run: npm run test:coverage
 
+      - name: Chuan hoa duong dan LCOV cho SonarQube (server/src/..., client/lib/...)
+        run: node scripts/normalize-lcov.mjs all
+
       - name: Upload coverage artifacts
         if: always()
         uses: actions/upload-artifact@v4
