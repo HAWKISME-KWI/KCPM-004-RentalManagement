@@ -512,11 +512,15 @@ tại họp tổng kết Sprint 03 ngày 01/01/2027:
 
 | Mã dự kiến | Nội dung | Căn cứ |
 | --- | --- | --- |
-| K0H2-25 | **Regression bắt buộc**: chạy lại toàn bộ test Sprint 03 và ghi kết quả vào `Week_4_Report.md` §5.6 | Luật hồi quy — việc đầu tiên của mọi sprint |
-| K0H2-26 | Đưa **L4 E2E (CodeceptJS smoke)** vào CI và bật harness DataTest trên DB test riêng (`DATABASE_URL_TEST`) | L4 chưa chạy ở tuần 2 (`§5.2`); BL-9/K0H2-15 |
-| K0H2-27 | Dọn cột legacy `agent_id` + giá trị enum `Role` cũ khỏi Prisma bằng migration | SRS v1.1 chỉ còn 4 role `ADMIN`/`LANDLORD`/`TENANT`/`STAFF` |
-| K0H2-28 | Bổ sung đặc tả `_DataTest` + test cho các module chưa có: chat, bảo trì (request/task/offer), review, ticket & tranh chấp, ở ghép, quản lý nhân viên | Đối chiếu ma trận truy vết SRS §7 với 20 file `_DataTest` hiện có |
-| K0H2-29 | Chốt báo cáo tuần 4 (v1.3) + kế hoạch Sprint 05 | Quy ước báo cáo |
+| K0H2-26 | **Regression bắt buộc**: chạy lại toàn bộ test Sprint 03 và ghi kết quả vào `Week_4_Report.md` §5.6 | Luật hồi quy — việc đầu tiên của mọi sprint |
+| K0H2-27 | Đưa **L4 E2E (CodeceptJS smoke)** vào CI và bật harness DataTest trên DB test riêng (`DATABASE_URL_TEST`) | L4 chưa chạy ở tuần 2 (`§5.2`); BL-9/K0H2-15 |
+| K0H2-28 | Dọn cột legacy `agent_id` + giá trị enum `Role` cũ khỏi Prisma bằng migration | SRS v1.1 chỉ còn 4 role `ADMIN`/`LANDLORD`/`TENANT`/`STAFF` |
+| K0H2-29 | Bổ sung đặc tả `_DataTest` + test cho các module chưa có: chat, bảo trì (request/task/offer), review, ticket & tranh chấp, ở ghép, quản lý nhân viên | Đối chiếu ma trận truy vết SRS §7 với 20 file `_DataTest` hiện có |
+| K0H2-30 | Chốt báo cáo tuần 4 (v1.3) + kế hoạch Sprint 05 | Quy ước báo cáo |
+
+> **Dải mã liền mạch:** Jira cấp key **tuần tự** (tăng liên tục, không "để dành" số trước) nên
+> Sprint 04 nhận tiếp **`K0H2-26`…`K0H2-30`**; `K0H2-25` đã dùng cho task **chốt báo cáo + release**
+> của Sprint 03 ([`Sprint_3_Plan.md`](./Sprint_3_Plan.md) §3). Sprint 03 = dải liền `K0H2-15`…`K0H2-25`.
 
 ## Từ khoá dễ hiểu
 
