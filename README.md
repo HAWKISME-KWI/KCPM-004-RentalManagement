@@ -634,7 +634,8 @@ Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md)
   file JSON; sinh lại bằng `npm run postman:export`.
 - Báo cáo tiến độ Sprint-01 (tuần 1), kèm bảng đóng góp thành viên: [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md);
   Sprint-02 (tuần 2): [`docs/Report/Week_2_Report.md`](docs/Report/Week_2_Report.md);
-  kế hoạch Sprint-03 (**chỉ là kế hoạch**, chưa thực hiện): [`docs/Report/Sprint_3_Plan.md`](docs/Report/Sprint_3_Plan.md).
+  kế hoạch Sprint-03 (**chỉ là kế hoạch**, cập nhật 27/12/2026 — 11 task, `K0H2-15` đã xong 26/12/2026,
+  còn lại chưa thực hiện): [`docs/Report/Sprint_3_Plan.md`](docs/Report/Sprint_3_Plan.md).
 
 ---
 
