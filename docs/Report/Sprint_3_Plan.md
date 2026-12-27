@@ -5,7 +5,7 @@
 > Mọi task lấy từ Backlog `BL-8`…`BL-14` ([`Week_2_Report.md`](./Week_2_Report.md) §9.3)
 > cộng **luật hồi quy** của [`Report/README.md`](./README.md); **hai việc chưa có mã** trong
 > bảng Sprint-02 được cấp mã ở đây: `K0H2-17` (tag `v1.1.0-sprint02` + tách nhánh `Sprint-03`
-> — phần còn lại của `K0H2-15`, 15A đã Done 26/12/2026) và `K0H2-30` (chốt báo cáo tuần 3 +
+> — phần còn lại của `K0H2-15`, 15A đã Done 26/12/2026) và `K0H2-25` (chốt báo cáo tuần 3 +
 > release). Phần code duy nhất đã hoàn thành là `K0H2-15` (PR `#23`, `793529f`); các task
 > còn lại **chưa có dòng code/commit nào**.
 
@@ -19,7 +19,7 @@
 | Nhánh làm việc | `Sprint-03`, tách từ `main` **sau** khi push + tag `v1.1.0-sprint02` — kiểm 27/12/2026: **chưa tồn tại** → việc của `K0H2-17` |
 | Phiên bản mục tiêu | tài liệu **v1.2**; sản phẩm **`v1.2.0-sprint03`** |
 | Người lập | Lê Nam Khánh (leader) — chốt cùng nhóm tại họp 25/12 |
-| Đầu ra bắt buộc | `Week_3_Report.md` **v1.2**: 6/6 thành viên, mục Kiểm thử **đủ 7 phần**, §5.6 regression Sprint-02 — chốt ở `K0H2-30` |
+| Đầu ra bắt buộc | `Week_3_Report.md` **v1.2**: 6/6 thành viên, mục Kiểm thử **đủ 7 phần**, §5.6 regression Sprint-02 — chốt ở `K0H2-25` |
 | Tài liệu liên quan | [`Week_2_Report.md`](./Week_2_Report.md) §11 · [`Report/README.md`](./README.md) · [`../TESTING.md`](../TESTING.md) §4–§6 · [`../_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](../_SRS/SRS-RENTALMANAGEMENT-KCPM.md) §1.7 (phân loại FR/NFR) |
 
 ## 1. Mục tiêu Sprint 03 (đo được)
@@ -53,7 +53,7 @@
 
 `K0H2-15`, `K0H2-16`, `K0H2-18`…`K0H2-23` là các task được **lập trong Sprint-02** (Backlog `BL-8`…`BL-14`);
 `K0H2-24` là task **hồi quy bắt buộc** theo luật ở [`Report/README.md`](./README.md);
-`K0H2-17` và `K0H2-30` là **hai task bổ sung ngày 27/12/2026** cho việc đã có trong DoD nhưng
+`K0H2-17` và `K0H2-25` là **hai task bổ sung ngày 27/12/2026** cho việc đã có trong DoD nhưng
 **chưa có mã** (tag/nhánh xuất phát · chốt báo cáo + release).
 
 | Mã | Nội dung | Người phụ trách | Ưu tiên | Ước lượng | Nguồn |
@@ -64,7 +64,7 @@
 | K0H2-15 | **15A — Done 26/12/2026** (PR `#23`, `793529f`): `DATATEST_HARNESS=1` trong CI + DB test riêng → còn lại **verify + đóng Jira** (phần chưa làm đã tách sang `K0H2-17`) | Lê Nam Khánh | P1 | 3 h | BL-9, BL-13 |
 | K0H2-18 | **Đối chiếu** route ↔ `docs/_Postman` rồi bổ sung request còn thiếu (folder `06`/`07`/`08`/`13` đã có sẵn) | Lê Đăng Khoa | P1 | 5 h | BL-10 |
 | K0H2-23 | Chạy lại toàn bộ 263 case trên DB dev + sinh lại Excel 20 sheet + chốt trạng thái | Nguyễn Thị Thanh Trúc | P1 | 5 h | — |
-| K0H2-30 | Chốt `Week_3_Report.md` v1.2 (7 phần kiểm thử + §5.6 regression) + merge `Sprint-03` → `main` + tag `v1.2.0-sprint03` + đóng Sprint 03 trên Jira | Khánh (chốt) · Trúc (số liệu) | P1 | 3 h | DoD §10 |
+| K0H2-25 | Chốt `Week_3_Report.md` v1.2 (7 phần kiểm thử + §5.6 regression) + merge `Sprint-03` → `main` + tag `v1.2.0-sprint03` + đóng Sprint 03 trên Jira | Khánh (chốt) · Trúc (số liệu) | P1 | 3 h | DoD §10 |
 | K0H2-22 | Script/CI tạo lại fixture `appointment/*` trước khi chạy harness | Phan Quốc Hùng | P3 | 2 h | BL-14 |
 | K0H2-21 | `authLimiter` chỉ đếm đăng nhập **thất bại** + ghi chú vận hành | Nguyễn Quang Huy | P3 | 2 h | BL-13 (R5) |
 | K0H2-20 | Dọn 17 cảnh báo `@next/next/no-img-element` (8 file) → `next/image`, baseline `<img>` về 0 | Nguyễn Quang Huy | P3 | 4 h | BL-11 |
@@ -74,13 +74,21 @@
 **Thứ tự bắt buộc (đường găng):** `K0H2-17` (tag + nhánh, chặn **mọi** PR) →
 `K0H2-24` (ngày 1, không phụ thuộc gì) → `K0H2-16` (P0, chặn `K0H2-23`) →
 `K0H2-23` (chốt 263/263) → `K0H2-18` / `K0H2-19` / `K0H2-20` / `K0H2-21` / `K0H2-22` làm song song →
-`K0H2-30` (chốt báo cáo + release).
+`K0H2-25` (chốt báo cáo + release).
 (Phần hạ tầng DB test của `K0H2-15` **đã xong 26/12/2026** nên không còn chặn `K0H2-22`.)
 
 **Lịch sử mã task (để không phải tra lại):** `K0H2-14` **gộp vào** `K0H2-15`; `K0H2-17` từng bị
 **đổi mã thành** `K0H2-15` ngày 26/12/2026 (commit `5d10bc9`, khi hạ tầng còn gộp chung) — nay
 **dùng lại `K0H2-17`** cho phần **chưa làm** của hạ tầng (tag + nhánh) để **không phải mở lại**
-task `K0H2-15` đã Done. `K0H2-25`…`K0H2-29` để dành Sprint-04 (§11); `K0H2-30` là số kế tiếp.
+task `K0H2-15` đã Done.
+
+**Dải mã Sprint 03 — liền mạch, không nhảy số:** Jira cấp key **tuần tự** (tăng liên tục, không thể
+"để dành" số trước) nên Sprint 03 dùng đúng dải liền **`K0H2-15`…`K0H2-25`** — 11 task, 11 số liền
+nhau: `K0H2-15`, `K0H2-16`, `K0H2-17`, `K0H2-18`, `K0H2-19`, `K0H2-20`, `K0H2-21`, `K0H2-22`,
+`K0H2-23`, `K0H2-24`, `K0H2-25`. `K0H2-25` (**chốt báo cáo + release**) là **số kế tiếp** ngay sau
+`K0H2-24` — issue mới duy nhất phải tạo trong Sprint 03; Sprint 04 nhận tiếp **`K0H2-26`…`K0H2-30`**
+(§11). Nếu khi tạo issue Jira cấp số khác dự kiến thì **ghi lại key thật** vào tài liệu, không tự
+suy diễn số.
 
 ## 4. Làm rõ từng task (phạm vi, việc phải làm, tiêu chí Done)
 
@@ -236,7 +244,7 @@ task `K0H2-15` đã Done. `K0H2-25`…`K0H2-29` để dành Sprint-04 (§11); `K
   `npm run excel:generate`.
 - **Tiêu chí Done:** 263/263 có trạng thái; Excel khớp `_DataTest` (0 lệch).
 
-### K0H2-30 — Chốt báo cáo tuần 3 v1.2 + merge/tag `v1.2.0-sprint03` (P1, Khánh + Trúc)
+### K0H2-25 — Chốt báo cáo tuần 3 v1.2 + merge/tag `v1.2.0-sprint03` (P1, Khánh + Trúc)
 
 - **Vì sao:** `Week_3_Report.md` là **đầu ra bắt buộc** của Sprint-03 (§0, §10) nhưng bảng task
   Sprint-02 không có mã nào cho việc viết báo cáo + release; hiện `docs/Report/` mới có `README.md`,
@@ -245,7 +253,7 @@ task `K0H2-15` đã Done. `K0H2-25`…`K0H2-29` để dành Sprint-04 (§11); `K
   bản, *Đọc nhanh*, bảng đóng góp **6/6 thành viên** (Huy ghi **0%** nếu không có commit), bảng đóng
   góp theo tuần 1 → 3, chi tiết từng người, **mục Kiểm thử đủ 7 phần** (§5.1–§5.7, gồm **§5.6
   regression `K0H2-24`**), bug phát hiện + thiên hướng, kiểm chứng CI/CD, quyết định merge + version,
-  **kế hoạch Sprint 04** (`K0H2-25`…`K0H2-29`), mục *Tự kiểm tra lại*; (2) cập nhật
+  **kế hoạch Sprint 04** (`K0H2-26`…`K0H2-30`), mục *Tự kiểm tra lại*; (2) cập nhật
   [`Report/README.md`](./README.md) (dòng `Week_3_Report.md` + bảng *Phiên bản tài liệu theo tuần*:
   Tuần 3 → `v1.2`, tag `v1.2.0-sprint03`, 01/01/2027) và [`../README.md`](../README.md) +
   [`../../README.md`](../../README.md) nếu số liệu đổi; (3) merge `Sprint-03` → `main` theo quy ước
@@ -265,7 +273,7 @@ task `K0H2-15` đã Done. `K0H2-25`…`K0H2-29` để dành Sprint-04 (§11); `K
 | 27–28/12 (CN–T2) | **`K0H2-17` tag + nhánh (P0, chặn mọi PR)** → `K0H2-24` regression; `K0H2-16` bước 1–2 (đổi middleware sang 422 + rà 81 case); verify + đóng Jira `K0H2-15` | Khánh, Trúc, Tùng |
 | 29/12 (T3) | **Họp giữa sprint**: kiểm tra đường găng, xác nhận ai đã có commit; `K0H2-18` bắt đầu (bảng đối chiếu route ↔ Postman) | Cả nhóm |
 | 30–31/12 (T4–T5) | `K0H2-16` bước 3–4 (14 assert + chạy lại 770 test & harness); `K0H2-19`, `K0H2-20`, `K0H2-21`, `K0H2-22` | Tùng, Khoa, Huy, Hùng |
-| 01/01 (T6) | `K0H2-23` chốt 263/263 + sinh lại Excel; **`K0H2-30`** viết `Week_3_Report.md` v1.2 (7 phần kiểm thử, §5.6 regression), họp tổng kết, merge `Sprint-03` → `main`, tag `v1.2.0-sprint03`, đóng Sprint 03 | Trúc, Khánh, cả nhóm |
+| 01/01 (T6) | `K0H2-23` chốt 263/263 + sinh lại Excel; **`K0H2-25`** viết `Week_3_Report.md` v1.2 (7 phần kiểm thử, §5.6 regression), họp tổng kết, merge `Sprint-03` → `main`, tag `v1.2.0-sprint03`, đóng Sprint 03 | Trúc, Khánh, cả nhóm |
 
 ## 6. Kế hoạch kiểm thử Sprint 03 (theo chuẩn 7 phần — số thật điền khi chạy)
 
@@ -295,15 +303,15 @@ task `K0H2-15` đã Done. `K0H2-25`…`K0H2-29` để dành Sprint-04 (§11); `K
 | `K0H2-21` | `NFR-SEC-07` | rate limit theo IP cho `/api/v1` |
 | `K0H2-23`, `K0H2-24` | `NFR-MNT-03`, `NFR-MNT-04` | regeneration Excel + chạy lại toàn bộ test/đặc tả |
 | `K0H2-17` | `NFR-MNT-05` | mốc phát hành: tag `v1.1.0-sprint02` + nhánh `Sprint-03` — điều kiện để CI publish image theo semver (`type=semver,pattern={{version}}`) |
-| `K0H2-30` | `NFR-MNT-03`, `NFR-MNT-05` | chốt báo cáo sprint (mục Kiểm thử 7 phần) + release `v1.2.0-sprint03` |
+| `K0H2-25` | `NFR-MNT-03`, `NFR-MNT-05` | chốt báo cáo sprint (mục Kiểm thử 7 phần) + release `v1.2.0-sprint03` |
 
 ## 8. Phân bổ theo người (tuần 3)
 
 | Thành viên | Task | Ước lượng | Ghi chú |
 | --- | --- | ---: | --- |
-| Lê Nam Khánh | `K0H2-17`, `K0H2-15` (verify/đóng), `K0H2-30` (chốt) | 6 h | `K0H2-17` ngày đầu (tag + nhánh, chặn mọi PR); `K0H2-15` **đã Done 26/12** — chỉ verify + đóng Jira; `K0H2-30` chốt báo cáo + release; review PR cả nhóm |
+| Lê Nam Khánh | `K0H2-17`, `K0H2-15` (verify/đóng), `K0H2-25` (chốt) | 6 h | `K0H2-17` ngày đầu (tag + nhánh, chặn mọi PR); `K0H2-15` **đã Done 26/12** — chỉ verify + đóng Jira; `K0H2-25` chốt báo cáo + release; review PR cả nhóm |
 | Lê Đăng Khoa | `K0H2-18`, `K0H2-19` | 6 h | Tiếp nối module appointment/rental-request (`K0H2-11`) |
-| Nguyễn Thị Thanh Trúc | `K0H2-24`, `K0H2-23`, `K0H2-30` (số liệu) | 9 h | Regression ngày đầu; chốt trạng thái sau khi Tùng sửa 422; số liệu §5.1–§5.7 cho báo cáo tuần 3 |
+| Nguyễn Thị Thanh Trúc | `K0H2-24`, `K0H2-23`, `K0H2-25` (số liệu) | 9 h | Regression ngày đầu; chốt trạng thái sau khi Tùng sửa 422; số liệu §5.1–§5.7 cho báo cáo tuần 3 |
 | Phan Quốc Hùng | `K0H2-22` | 2 h | Fixture cho harness — tiếp nối `K0H2-12` |
 | Lê Văn Tùng | `K0H2-16` | 8 h | P0 của sprint — chủ sở hữu 6 case `Failed` |
 | Nguyễn Quang Huy | `K0H2-20`, `K0H2-21` | 6 h | **Bắt buộc ≥ 1 commit/PR** trong tuần 3; không có thì báo cáo tuần 3 ghi **0%** |
@@ -328,19 +336,22 @@ task `K0H2-15` đã Done. `K0H2-25`…`K0H2-29` để dành Sprint-04 (§11); `K
 - [ ] `npm --prefix client run lint` 0 error / 0 warning; `audit:client-img --strict` đạt baseline 0
 - [ ] `npm --prefix server test`, `npm --prefix client test`, `npm run test:scripts` xanh
 - [ ] `K0H2-24` chạy xong ngay ngày đầu, kết quả ở `Week_3_Report.md` §5.6: **0 test Sprint-02 hỏng mới**
-- [ ] `K0H2-30`: `Week_3_Report.md` **v1.2**: 6/6 thành viên, đóng góp theo tuần (tuần 1 → 3), chi tiết từng người, **mục Kiểm thử đủ 7 phần**, kế hoạch Sprint 04
-- [ ] `K0H2-30`: merge `Sprint-03` → `main`, tag `v1.2.0-sprint03`, đóng Sprint 03 trên Jira
+- [ ] `K0H2-25`: `Week_3_Report.md` **v1.2**: 6/6 thành viên, đóng góp theo tuần (tuần 1 → 3), chi tiết từng người, **mục Kiểm thử đủ 7 phần**, kế hoạch Sprint 04
+- [ ] `K0H2-25`: merge `Sprint-03` → `main`, tag `v1.2.0-sprint03`, đóng Sprint 03 trên Jira
 - [ ] Nợ cũ được ghi rõ, không "làm mất": 6 test `it.fails` (Sprint-01) + **L4 E2E**: workflow `codeceptjs-e2e.yml` đã thêm 26/12/2026 nhưng **chưa có bằng chứng chạy xanh** (tuần 2 chưa chạy — `Week_2_Report.md` §5.2)
 
 ## 11. Không nằm trong Sprint 03 — định hướng Sprint 04
 
+> Mã dự kiến **`K0H2-26`…`K0H2-30`** — nhận tiếp ngay sau `K0H2-25` của Sprint 03 (Jira cấp key
+> tuần tự; các issue này **chưa tạo** nên số có thể lệch nếu phát sinh task mới trong Sprint 03).
+
 | Mã dự kiến | Nội dung | Căn cứ |
 | --- | --- | --- |
-| K0H2-25 | **Regression bắt buộc**: chạy lại toàn bộ test Sprint 03, ghi vào `Week_4_Report.md` §5.6 | Luật hồi quy |
-| K0H2-26 | Đưa **L4 E2E (CodeceptJS smoke)** vào CI — **đã thêm `.github/workflows/codeceptjs-e2e.yml` ngày 26/12/2026** (container `postgres:16` + seed + `node dist/server.js` + `npx codeceptjs run --steps`, artifact `codeceptjs-output`) | L4 chưa chạy ở tuần 2 (`Week_2_Report.md` §5.2) |
-| K0H2-27 | Dọn cột legacy `agent_id` + giá trị enum `Role` cũ khỏi Prisma bằng migration | SRS §6.2 chỉ còn 4 role `ADMIN`/`LANDLORD`/`TENANT`/`STAFF` |
-| K0H2-28 | Bổ sung đặc tả `_DataTest` + test cho module chưa có: chat, bảo trì, review, ticket & tranh chấp, ở ghép, quản lý nhân viên | Đối chiếu SRS §7 với 20 file `_DataTest` hiện có |
-| K0H2-29 | Chốt báo cáo tuần 4 (v1.3) + kế hoạch Sprint 05 | Quy ước báo cáo |
+| K0H2-26 | **Regression bắt buộc**: chạy lại toàn bộ test Sprint 03, ghi vào `Week_4_Report.md` §5.6 | Luật hồi quy |
+| K0H2-27 | Đưa **L4 E2E (CodeceptJS smoke)** vào CI — **đã thêm `.github/workflows/codeceptjs-e2e.yml` ngày 26/12/2026** (container `postgres:16` + seed + `node dist/server.js` + `npx codeceptjs run --steps`, artifact `codeceptjs-output`) | L4 chưa chạy ở tuần 2 (`Week_2_Report.md` §5.2) |
+| K0H2-28 | Dọn cột legacy `agent_id` + giá trị enum `Role` cũ khỏi Prisma bằng migration | SRS §6.2 chỉ còn 4 role `ADMIN`/`LANDLORD`/`TENANT`/`STAFF` |
+| K0H2-29 | Bổ sung đặc tả `_DataTest` + test cho module chưa có: chat, bảo trì, review, ticket & tranh chấp, ở ghép, quản lý nhân viên | Đối chiếu SRS §7 với 20 file `_DataTest` hiện có |
+| K0H2-30 | Chốt báo cáo tuần 4 (v1.3) + kế hoạch Sprint 05 | Quy ước báo cáo |
 
 ## 12. Tự kiểm chứng kế hoạch
 
