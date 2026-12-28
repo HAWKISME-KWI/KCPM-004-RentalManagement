@@ -6,8 +6,9 @@
 > cộng **luật hồi quy** của [`Report/README.md`](./README.md); **hai việc chưa có mã** trong
 > bảng Sprint-02 được cấp mã ở đây: `K0H2-17` (tag `v1.1.0-sprint02` + tách nhánh `Sprint-03`
 > — phần còn lại của `K0H2-15`, 15A đã Done 26/12/2026) và `K0H2-25` (chốt báo cáo tuần 3 +
-> release). Phần code duy nhất đã hoàn thành là `K0H2-15` (PR `#23`, `793529f`); các task
-> còn lại **chưa có dòng code/commit nào**.
+> release). Phần code duy nhất đã hoàn thành là `K0H2-15` (PR `#23`, `793529f`); `K0H2-17` xong
+> ngày 28/12/2026 (hạ tầng: tag `v1.1.0-sprint02` + nhánh `Sprint-03`, **không** sửa code nghiệp vụ);
+> các task còn lại **chưa có dòng code/commit nào**.
 
 ## 0. Thông tin sprint
 
@@ -16,7 +17,7 @@
 | Sprint | **Sprint 03** — tuần 3 |
 | Thời gian | `26/12/2026` (thứ Bảy) → `01/01/2027` (thứ Sáu) |
 | Mốc họp | Giữa sprint: thứ Ba `29/12/2026`; tổng kết: thứ Sáu `01/01/2027` |
-| Nhánh làm việc | `Sprint-03`, tách từ `main` **sau** khi push + tag `v1.1.0-sprint02` — kiểm 27/12/2026: **chưa tồn tại** → việc của `K0H2-17` |
+| Nhánh làm việc | `Sprint-03`, tách từ `main` **sau** khi push + tag `v1.1.0-sprint02` — **đã tạo + push 28/12/2026** (`K0H2-17`, tách từ `main` @ `fadb455`) |
 | Phiên bản mục tiêu | tài liệu **v1.2**; sản phẩm **`v1.2.0-sprint03`** |
 | Người lập | Lê Nam Khánh (leader) — chốt cùng nhóm tại họp 25/12 |
 | Đầu ra bắt buộc | `Week_3_Report.md` **v1.2**: 6/6 thành viên, mục Kiểm thử **đủ 7 phần**, §5.6 regression Sprint-02 — chốt ở `K0H2-25` |
@@ -58,7 +59,7 @@
 
 | Mã | Nội dung | Người phụ trách | Ưu tiên | Ước lượng | Nguồn |
 | --- | --- | --- | --- | ---: | --- |
-| K0H2-17 | **Mốc xuất phát (ngày đầu)**: tạo tag `v1.1.0-sprint02` trên `main`, tách nhánh `Sprint-03`, xác nhận 4 workflow xanh trên PR đầu tiên | Lê Nam Khánh | **P0** | 1 h | tách từ `K0H2-15` (15B) |
+| K0H2-17 | **Mốc xuất phát (ngày đầu)** — **xong phần chính 28/12/2026**: tag `v1.1.0-sprint02` trên `6b272b1` + nhánh `Sprint-03` tách từ `main` @ `fadb455` đã có trên `origin`; còn lại: xác nhận 4 workflow xanh trên PR đầu tiên vào `Sprint-03` | Lê Nam Khánh | **P0** | 1 h | tách từ `K0H2-15` (15B) |
 | K0H2-24 | **Regression bắt buộc đầu sprint**: chạy lại toàn bộ test Sprint-02 (70 file / 770 test server + 14 test client + 23 test script + 263 case `_DataTest`) | Nguyễn Thị Thanh Trúc | **P0** | 3 h | Luật hồi quy |
 | K0H2-16 | Thống nhất mã lỗi validate: `validate.middleware.ts` trả **422** + cập nhật test/DataTest đang kỳ vọng 400 | Lê Văn Tùng | **P0** | 8 h | BL-8 |
 | K0H2-15 | **15A — Done 26/12/2026** (PR `#23`, `793529f`): `DATATEST_HARNESS=1` trong CI + DB test riêng → còn lại **verify + đóng Jira** (phần chưa làm đã tách sang `K0H2-17`) | Lê Nam Khánh | P1 | 3 h | BL-9, BL-13 |
@@ -178,6 +179,22 @@ suy diễn số.
 - **Tiêu chí Done:** tag `v1.1.0-sprint02` **có trên `origin`**; nhánh `Sprint-03` **có trên
   `origin`**; lịch sử `main` không đổi (`6b272b1`); CI xanh trên PR đầu tiên; **không** sửa code
   nghiệp vụ trong task này.
+- **Đã làm (28/12/2026, Khánh) — xong phần tag + nhánh:**
+  - `git tag -a v1.1.0-sprint02 6b272b1` (annotated, tagger `HAWKISME-KW`) rồi
+    `git push origin refs/tags/v1.1.0-sprint02` → `git ls-remote --tags origin v1.1.0-sprint02`:
+    tag object `76d08cd` → `refs/tags/v1.1.0-sprint02^{}` = **`6b272b1`**. Tag đặt trên **baseline
+    cuối Sprint-02** đúng như §4 (`main` lúc tạo tag đã đi thêm 7 commit **chỉ sửa tài liệu** lên
+    `fadb455` nên **không** lấy `fadb455` làm mốc Sprint-02, cũng **không** đổi lịch sử `main`).
+  - `git branch Sprint-03 main` + `git push -u origin Sprint-03` **sau** khi tag đã lên `origin`
+    → `git ls-remote --heads origin Sprint-03` = **`fadb455`** (trùng `main`, chưa có commit nào
+    của Sprint-03).
+  - Quy ước PR nhắc lại cho nhóm: nhánh `K0H2-XX` → PR vào **`Sprint-03`**, tiêu đề
+    `K0H2-XX [TAG] ...`, **squash merge**; job `publish` chỉ chạy với `refs/heads/main` hoặc
+    `refs/tags/v*` → PR vào `Sprint-03` **không** publish image (chỉ push `main` / tag `v*` mới publish).
+  - Không sửa code nghiệp vụ: commit của task này chỉ cập nhật tài liệu `Sprint_3_Plan.md`.
+  - **Còn lại:** mở PR đầu tiên vào `Sprint-03` (nhánh `K0H2-17` → `Sprint-03`) để xác nhận 4
+    workflow (`backend-ci.yml`, `frontend-ci.yml`, `sonarqube.yml`, `codeceptjs-e2e.yml`) xanh —
+    local không có `gh` CLI nên PR phải mở trên web.
 - **Ghi chú mã:** `K0H2-17` từng bị đổi thành `K0H2-15` (commit `5d10bc9`, 26/12/2026) khi hạ tầng
   còn gộp chung; nay dùng lại `K0H2-17` cho phần **chưa làm**, `K0H2-15` giữ trạng thái Done.
 
@@ -332,7 +349,7 @@ suy diễn số.
 
 - [ ] `263/263` case `_DataTest` `Passed`, `0 Failed`, `0 Not Run`; Excel 20 sheet sinh lại bằng `npm run excel:generate`
 - [x] CI chạy cả harness DataTest; không còn 38 test skip vì thiếu biến môi trường (26/12/2026 — `K0H2-15`, harness 38/38 pass trên DB test riêng)
-- [ ] `K0H2-17`: tag `v1.1.0-sprint02` + nhánh `Sprint-03` **có trên `origin`** (chặn mọi PR) — kiểm 27/12/2026: **chưa có**
+- [x] `K0H2-17`: tag `v1.1.0-sprint02` + nhánh `Sprint-03` **có trên `origin`** (chặn mọi PR) — xong 28/12/2026: tag annotated trên `6b272b1`, nhánh `Sprint-03` tách từ `main` @ `fadb455`
 - [ ] `npm --prefix client run lint` 0 error / 0 warning; `audit:client-img --strict` đạt baseline 0
 - [ ] `npm --prefix server test`, `npm --prefix client test`, `npm run test:scripts` xanh
 - [ ] `K0H2-24` chạy xong ngay ngày đầu, kết quả ở `Week_3_Report.md` §5.6: **0 test Sprint-02 hỏng mới**
