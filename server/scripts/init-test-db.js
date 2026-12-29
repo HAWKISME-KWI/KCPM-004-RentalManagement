@@ -42,4 +42,13 @@ const seed = spawnSync(command, ['ts-node', 'prisma/seed.ts'], {
   shell: true,
 });
 
-process.exit(seed.status || 0);
+if (seed.status !== 0) {
+  process.exit(seed.status || 1);
+}
+
+const fixtures = spawnSync(process.execPath, ['scripts/seed-appointment-fixtures.js'], {
+  stdio: 'inherit',
+  env: process.env,
+});
+
+process.exit(fixtures.status || 0);

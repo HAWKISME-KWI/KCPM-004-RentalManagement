@@ -72,6 +72,8 @@ jobs:
       - run: npx prisma generate
       - name: Khoi tao DB test (prisma db push + seed)
         run: npm run db:test:init
+      - name: Seed fixture appointment/* cho DataTest harness
+        run: npm run db:appt:fixtures
       - run: npm run build
       - run: npm run typecheck
       - name: Test (unit + integration + harness DataTest)

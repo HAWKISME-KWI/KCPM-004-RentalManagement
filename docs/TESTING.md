@@ -188,10 +188,12 @@ chuyển sang `Passed` trong `docs/_DataTest/public/post-search-bva.json`.
 ### Module lịch hẹn / yêu cầu thuê — script HTTP + fixture
 
 `docs/_DataTest/appointment/*` (45 case) chạy bằng 2 script Node độc lập, gọi API
-thật nên cần server đang chạy (`npm --prefix server run dev`) và DB dev:
+thật nên cần server đang chạy (`npm --prefix server run dev`) trỏ vào **DB test**
+(hoặc tự chuẩn bị fixture qua `db:test:init` / `db:test:seed`):
 
 ```powershell
-npm --prefix server run db:appt:fixtures   # 2 tin RENT_OUT của phòng 803: PENDING + APPROVED hết hạn
+npm --prefix server run db:test:seed       # đã tự chạy prisma/seed.ts + db:appt:fixtures
+npm --prefix server run db:appt:fixtures   # chạy lẻ nếu chỉ cần dựng lại 2 tin RENT_OUT của phòng 803 (PENDING + APPROVED hết hạn)
 $env:baseUrl = 'http://localhost:3000'
 $env:tenantToken = '<token tenant.test>'; $env:landlordToken = '<token landlord.test>'
 $env:tenant02Token = '<token tenant02.test>'; $env:spareRoomId = '<roomId phòng 803>'
@@ -205,9 +207,17 @@ $env:moveInDate = '<YYYY-MM-DD sau hôm nay>'
 node server/tests/services/rental-request-test.js
 ```
 
-- `server/scripts/seed-appointment-fixtures.js` (`db:appt:fixtures`) chỉ `upsert`
-  2 tin theo id cố định trên phòng `803` nên chạy lại nhiều lần vẫn an toàn; script
+- `server/scripts/seed-appointment-fixtures.js` (`db:appt:fixtures`) dùng
+  `loadTestEnv()` (`DATABASE_URL_TEST` hoặc `server/.env.test`, tuyệt đối không ghi
+  vào DB dev trong `server/.env`). Trên DB sạch (`prisma/seed.ts` chỉ tạo phòng
+  `T-101`), script tự dựng `"Phòng trọ D5"` + phòng `803` (`AVAILABLE`) nếu chưa
+  có, rồi `upsert` 2 tin theo id cố định (`...0017` `PENDING`, `...0018` `APPROVED`
+  hết hạn) nên **idempotent** (chạy lại nhiều lần không nhân đôi dữ liệu); script
   dừng nếu phòng `803` không còn `AVAILABLE` hoặc đã có hợp đồng `ACTIVE`.
+- `npm --prefix server run db:test:init` và `npm --prefix server run db:test:seed`
+  đã tự động gọi `seed-appointment-fixtures.js` sau `prisma/seed.ts`. Trên CI
+  (`backend-ci.yml`), bước `npm run db:appt:fixtures` được chạy tường minh ngay
+  trước `npm test`.
 - Đăng nhập quá 3 lần/phút sẽ dính `authLimiter` (10 request / 15 phút / IP) — chạy
   lại runner nhiều lần thì khởi động lại server dev để reset bộ đếm trong bộ nhớ.
 - 23 case còn lại của 2 file JSON (không nằm trong script) đã chạy tay qua HTTP
@@ -362,7 +372,7 @@ Biện pháp tăng tính độc lập:
 | Hệ điều hành | Windows 11 Home (shell: PowerShell) | `ubuntu-latest` |
 | Node / npm | Node v24.14.0, npm 11.21.1 (dự án yêu cầu ≥ 20, khuyến nghị 22 LTS) | Node 22 (`actions/setup-node@v4`, cache npm) |
 | Database | **DB test riêng** (Supabase project `cfmitdwalbqolhjjtxle`, session pooler IPv4) qua `server/.env.test` — sinh bằng `npm run db:test:env`; DB dev (`server/.env`, project `hgckzmvllhddmgjqqmvm`) **không** bị test ghi vào (script dừng nếu `DB_URL` trùng DB dev) | `DATABASE_URL_TEST` secret (cùng DB test Supabase) → chưa có secret thì fallback service container `postgres:16`, DB `rental_test` |
-| Chuẩn bị DB | `npm --prefix server run db:test:init` (= `prisma db push` + seed, `upsert`); `db:appt:fixtures` (2 tin `RENT_OUT` phòng `803` — chỉ dùng cho script lịch hẹn) | `npm run db:test:init` (schema + seed) rồi `npm run build`, `npm run typecheck`, `npm test` |
+| Chuẩn bị DB | `npm --prefix server run db:test:init` (= `prisma db push` + `seed.ts` + `db:appt:fixtures`, tất cả idempotent); hoặc chạy riêng `npm --prefix server run db:appt:fixtures` (2 tin `RENT_OUT` phòng `803`) | `npm run db:test:init` → `npm run db:appt:fixtures` (tạo sẵn fixture trước harness) → `npm run build`, `npm run typecheck`, `npm test` |
 | Tài khoản seed | `admin.test@rental.local`, `landlord.test@rental.local`, `tenant.test@rental.local` (mật khẩu `TestPassword123!`) + `<role>01…10.test@rental.local` cho 4 role `admin`/`landlord`/`tenant`/`staff` khi `NODE_ENV` là `development`/`test` | như local (seed chạy với `NODE_ENV=test`). **Seed chỉ tạo 4 role hệ thống, không có tài khoản cho role đã bỏ** |
 | Biến môi trường | `NODE_ENV=test`, `DB_URL` (từ `.env.test`), `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `OTP_PEPPER`, `OTP_PEPPER_VERSION` (mẫu: `server/.env.test.example`); harness: `DATATEST_HARNESS=1`, `DATATEST_REPORT_DIR`, `DATATEST_STRICT=1`; E2E: `E2E_BASE_URL`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD` | `DATABASE_URL_TEST` (secret), `JWT_SECRET`, `OTP_PEPPER`, `OTP_PEPPER_VERSION`, `CORS_ORIGIN`, **`DATATEST_HARNESS=1`**, **`DATATEST_STRICT=1`**, `DATATEST_REPORT_DIR=<workspace>/server/tests/output/datatest` → **không còn test bị skip** |
 | Phiên bản công cụ | Vitest 5.0.5 (+ `@vitest/coverage-v8`), supertest 7.3.1, Prisma 6.19.3 / `@prisma/client` 6.19.3, Express 4.21, Next 16.4.6 + React 19.3.0, CodeceptJS 4.2.10 + Playwright 1.66, ExcelJS 4.4, SonarQube (Docker, tuỳ chọn) | như local (`npm ci` theo `package-lock.json`) |
