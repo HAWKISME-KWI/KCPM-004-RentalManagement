@@ -26,8 +26,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Lấy danh sách bài đăng thành công · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-002",
@@ -57,8 +57,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Lấy danh sách bài đăng thành công · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-003",
@@ -93,8 +93,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Lấy danh sách bài đăng thành công · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-004",
@@ -132,12 +132,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Lấy danh sách bài đăng thành công",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Lấy danh sách bài đăng thành công · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-005",
-    "description": "POST /posts/search chỉ gửi lat mà thiếu lng bị từ chối (400, field lat)",
+    "description": "POST /posts/search chỉ gửi lat mà thiếu lng bị từ chối (422, field lat)",
     "actor": "public",
     "preconditions": [],
     "request": {
@@ -153,7 +153,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -166,12 +166,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = lat · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-006",
-    "description": "Bán kính tìm kiếm bằng 0 vi phạm positive() (400, field radius)",
+    "description": "Bán kính tìm kiếm bằng 0 vi phạm positive() (422, field radius)",
     "actor": "public",
     "preconditions": [],
     "request": {
@@ -189,7 +189,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -202,12 +202,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = radius · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-007",
-    "description": "page=0 vi phạm min(1) của schema tìm kiếm GET (400)",
+    "description": "page=0 vi phạm min(1) của schema tìm kiếm GET (422)",
     "actor": "public",
     "preconditions": [],
     "request": {
@@ -221,7 +221,7 @@
       "body": {}
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -234,12 +234,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = page · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-008",
-    "description": "limit=101 vượt biên trên max(100) của schema tìm kiếm GET (400)",
+    "description": "limit=101 vượt biên trên max(100) của schema tìm kiếm GET (422)",
     "actor": "public",
     "preconditions": [],
     "request": {
@@ -253,7 +253,7 @@
       "body": {}
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -266,12 +266,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = limit · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-009",
-    "description": "roomTypeId không phải UUID bị từ chối (400)",
+    "description": "roomTypeId không phải UUID bị từ chối (422)",
     "actor": "public",
     "preconditions": [],
     "request": {
@@ -285,7 +285,7 @@
       "body": {}
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -298,8 +298,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = roomTypeId · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/public-post-search.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-010",
@@ -330,8 +330,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200",
-    "notes": "DB dev không có post seed \"Test Rental Post\" → đã bỏ assert data.title cứng, chỉ kiểm tra data.status=APPROVED với post APPROVED có phòng AVAILABLE."
+    "actualResult": "HTTP 200 · DataTest strict, 29/12/2026.",
+    "notes": "DB dev không có post seed \"Test Rental Post\" → đã bỏ assert data.title cứng, chỉ kiểm tra data.status=APPROVED với post APPROVED có phòng AVAILABLE. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "PUBLIC-POST-011",
@@ -362,7 +362,7 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 404 — Không tìm thấy tin đăng",
-    "notes": "Sửa message kỳ vọng cho khớp code thật: \"Không tìm thấy tin đăng\" (message cũ copy từ favorites)."
+    "actualResult": "HTTP 404 · Không tìm thấy tin đăng · DataTest strict, 29/12/2026.",
+    "notes": "Sửa message kỳ vọng cho khớp code thật: \"Không tìm thấy tin đăng\" (message cũ copy từ favorites). K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   }
 ]
