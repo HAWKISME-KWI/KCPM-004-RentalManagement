@@ -9,8 +9,9 @@ const assert = require('node:assert/strict');
 const { PrismaClient } = require('@prisma/client');
 const { loadTestEnv, maskUrl } = require('./test-env');
 
+const originalNodeEnv = process.env.NODE_ENV;
+assert.notEqual(originalNodeEnv, 'production', 'Không chạy seed fixture trên NODE_ENV=production.');
 const { dbUrl } = loadTestEnv();
-assert.notEqual(process.env.NODE_ENV, 'production');
 const db = new PrismaClient({ datasources: { db: { url: dbUrl } } });
 
 const PENDING_POST_ID = 'f0000000-0000-4000-8000-000000000017';

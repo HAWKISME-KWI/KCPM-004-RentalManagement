@@ -188,12 +188,20 @@ chuyển sang `Passed` trong `docs/_DataTest/public/post-search-bva.json`.
 ### Module lịch hẹn / yêu cầu thuê — script HTTP + fixture
 
 `docs/_DataTest/appointment/*` (45 case) chạy bằng 2 script Node độc lập, gọi API
-thật nên cần server đang chạy (`npm --prefix server run dev`) trỏ vào **DB test**
-(hoặc tự chuẩn bị fixture qua `db:test:init` / `db:test:seed`):
+thật nên cần server đang chạy nối vào **DB test** (lưu ý: `npm --prefix server run dev`
+mặc định chỉ đọc `server/.env`, nên phải đặt `$env:DB_URL` sang DB test và
+`$env:NODE_ENV='test'` trước khi khởi động server để không nối vào DB dev):
 
 ```powershell
-npm --prefix server run db:test:seed       # đã tự chạy prisma/seed.ts + db:appt:fixtures
+npm --prefix server run db:test:seed       # đã tự chạy prisma/seed.ts + db:appt:fixtures trên DB test
 npm --prefix server run db:appt:fixtures   # chạy lẻ nếu chỉ cần dựng lại 2 tin RENT_OUT của phòng 803 (PENDING + APPROVED hết hạn)
+
+# Terminal chạy server (đặt DB_URL trước khi run dev vì dotenv không ghi đè biến đã có sẵn):
+$env:NODE_ENV = 'test'
+$env:DB_URL = '<DB_URL từ server/.env.test>'
+npm --prefix server run dev
+
+# Terminal chạy script test:
 $env:baseUrl = 'http://localhost:3000'
 $env:tenantToken = '<token tenant.test>'; $env:landlordToken = '<token landlord.test>'
 $env:tenant02Token = '<token tenant02.test>'; $env:spareRoomId = '<roomId phòng 803>'
