@@ -51,4 +51,8 @@ const fixtures = spawnSync(process.execPath, ['scripts/seed-appointment-fixtures
   env: process.env,
 });
 
-process.exit(fixtures.status || 0);
+if (fixtures.error || fixtures.status !== 0) {
+  process.exit(fixtures.status || 1);
+}
+
+process.exit(0);
