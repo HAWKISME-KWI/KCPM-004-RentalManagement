@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import {
   Calendar,
@@ -566,10 +567,12 @@ function ApplyRentalContent() {
 
               <div className="relative w-full h-40 rounded-[10px] overflow-hidden bg-gray-100">
                 {post?.images?.[0]?.imageUrl ? (
-                  <img
+                  <Image
                     src={post.images[0].imageUrl}
                     alt={post.title}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="100vw"
+                    className="object-cover"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-[#74817b]">
