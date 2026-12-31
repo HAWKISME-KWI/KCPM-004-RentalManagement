@@ -1,0 +1,654 @@
+[
+  {
+    "case_id": "STAFF-MEM-001",
+    "description": "STAFF xem membership dang hoat dong cua chinh minh",
+    "actor": "user",
+    "preconditions": [
+      "staff_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff/membership/me",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "membership_id": "data.id",
+      "landlord_id": "data.landlordId"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200; success=true; data chứa StaffMembership id=5dbdea14-61eb-4fda-a6b1-404b4902971c, landlordId=1dba3956-210d-49ae-9fef-77cb6300b3a4, permissions=[PROPERTIES_ROOMS, MAINTENANCE]."
+  },
+  {
+    "case_id": "STAFF-MEM-002",
+    "description": "TENANT chua co membership xem endpoint membership/me va nhan data null",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff/membership/me",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data": null
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200; success=true; data=null khi đăng nhập bằng tenant02.test@rental.local chưa có StaffMembership."
+  },
+  {
+    "case_id": "STAFF-MEM-003",
+    "description": "LANDLORD xem danh sach nhan vien thuoc quyen quan ly cua minh",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "staff_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {
+      "staff_membership_id": "data.0.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200; success=true; data chứa 2 StaffMembership của landlord.test, trong đó có tenant03.test@rental.local (isActive=true, permissions=[INVOICES]) và 1 membership có từ trước."
+  },
+  {
+    "case_id": "STAFF-MEM-004",
+    "description": "LANDLORD moi TENANT lam nhan vien voi cac quyen hop le",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "tenant_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant03.test@rental.local",
+        "permissions": [
+          "PROPERTIES_ROOMS",
+          "MAINTENANCE"
+        ]
+      }
+    },
+    "expected": {
+      "status": 201,
+      "json_paths": {
+        "success": true,
+        "data.permissions": [
+          "PROPERTIES_ROOMS",
+          "MAINTENANCE"
+        ],
+        "data.isActive": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "staff_membership_created"
+    },
+    "capture": {
+      "staff_membership_id": "data.id"
+    },
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 201 Created; success=true; tạo StaffMembership cho tenant03.test@rental.local với permissions=[PROPERTIES_ROOMS, MAINTENANCE], isActive=true."
+  },
+  {
+    "case_id": "STAFF-MEM-005",
+    "description": "LANDLORD moi nhan vien voi permission ADMIN khong thuoc enum (400)",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "tenant_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant.test@rental.local",
+        "permissions": [
+          "ADMIN"
+        ]
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "permissions"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400; success=false; API từ chối permission ADMIN. Jira ghi 422, backend dùng 400 cho mọi lỗi validation; cần nhóm xác nhận cập nhật mô tả."
+  },
+  {
+    "case_id": "STAFF-MEM-006",
+    "description": "LANDLORD khong duoc moi tai khoan LANDLORD lam nhan vien (400)",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "landlord.test@rental.local",
+        "permissions": [
+          "MAINTENANCE"
+        ]
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400; success=false; message=Không thể thêm tài khoản chủ trọ làm nhân viên."
+  },
+  {
+    "case_id": "STAFF-MEM-007",
+    "description": "LANDLORD khong duoc moi tai khoan STAFF marketplace lam nhan vien (400)",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "staff_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "staff01.test@rental.local",
+        "permissions": [
+          "MAINTENANCE"
+        ]
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 - Tài khoản thợ độc lập không thể thêm làm nhân viên của chủ trọ."
+  },
+  {
+    "case_id": "STAFF-MEM-008",
+    "description": "TENANT khong co quyen truy cap danh sach membership (403)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 Forbidden – TENANT không có quyền xem danh sách nhân viên."
+  },
+  {
+    "case_id": "STAFF-MEM-009",
+    "description": "TENANT khong co quyen moi nhan vien (403)",
+    "actor": "user",
+    "preconditions": [
+      "tenant_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant02.test@rental.local",
+        "permissions": [
+          "MAINTENANCE"
+        ]
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 Forbidden – TENANT không có quyền mời nhân viên."
+  },
+  {
+    "case_id": "STAFF-MEM-010",
+    "description": "LANDLORD cap nhat permission cua membership thuoc quyen quan ly",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "staff_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/staff/{{staffMemberId}}",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "permissions": [
+          "PROPERTIES_ROOMS",
+          "MAINTENANCE",
+          "INVOICES"
+        ],
+        "isActive": true
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true,
+        "data.permissions": [
+          "PROPERTIES_ROOMS",
+          "MAINTENANCE",
+          "INVOICES"
+        ],
+        "data.isActive": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "staff_membership_updated"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 OK; success=true; LANDLORD cập nhật thành công permissions=[PROPERTIES_ROOMS, MAINTENANCE, INVOICES], isActive=true cho StaffMembership."
+  },
+  {
+    "case_id": "STAFF-MEM-011",
+    "description": "LANDLORD thu hoi membership cua nhan vien",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "staff_exists"
+    ],
+    "request": {
+      "method": "DELETE",
+      "endpoint": "/api/v1/staff/{{staffMemberId}}",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 204,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "staff_membership_revoked"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 204 No Content. LANDLORD thu hồi thành công StaffMembership của tenant03.test@rental.local. API không trả response body."
+  },
+  {
+    "case_id": "STAFF-MEM-012",
+    "description": "STAFF su dung token cu sau khi membership bi thu hoi, truy cap endpoint yeu cau quyen INVOICES va bi tu choi (403)",
+    "actor": "user",
+    "preconditions": [
+      "staff_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/invoices/generate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 Forbidden. API trả về success=false, message='Bạn không có quyền thực hiện hành động này'. Tài khoản tenant03 đã bị thu hồi membership nên không thể tạo hóa đơn."
+  },
+  {
+    "case_id": "STAFF-MEM-013",
+    "description": "LANDLORD khac khong sua duoc membership (404)",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "landlord_other_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/staff/{{staffMemberId}}",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "permissions": [
+          "INVOICES"
+        ]
+      }
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 404."
+  },
+  {
+    "case_id": "STAFF-MEM-014",
+    "description": "LANDLORD khac khong xoa duoc membership (404)",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "landlord_other_exists"
+    ],
+    "request": {
+      "method": "DELETE",
+      "endpoint": "/api/v1/staff/{{staffMemberId}}",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 404."
+  },
+  {
+    "case_id": "STAFF-MEM-015",
+    "description": "LANDLORD khac khong thay nhan vien cua landlord.test",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "landlord_other_exists"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/staff",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {
+        "success": true
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200; danh sách không chứa nhân viên của landlord.test."
+  },
+  {
+    "case_id": "STAFF-MEM-016",
+    "description": "LANDLORD moi trung tai khoan da la nhan vien (409)",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists",
+      "staff_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "email": "tenant03.test@rental.local",
+        "permissions": [
+          "INVOICES"
+        ]
+      }
+    },
+    "expected": {
+      "status": 409,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 409; Tài khoản này đã có trong danh sách nhân viên."
+  },
+  {
+    "case_id": "STAFF-MEM-017",
+    "description": "STAFF khong co quyen moi nhan vien (403)",
+    "actor": "user",
+    "preconditions": [
+      "staff_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/staff",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403."
+  },
+  {
+    "case_id": "STAFF-MEM-018",
+    "description": "Thanh vien co INVOICES qua duoc phan quyen tao hoa don",
+    "actor": "user",
+    "preconditions": [
+      "staff_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/invoices/generate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 do body rỗng: đã qua lớp phân quyền, không sinh hóa đơn."
+  },
+  {
+    "case_id": "STAFF-MEM-019",
+    "description": "Thanh vien thieu MAINTENANCE khong doi duoc trang thai bao tri (403)",
+    "actor": "user",
+    "preconditions": [
+      "staff_exists"
+    ],
+    "request": {
+      "method": "PATCH",
+      "endpoint": "/api/v1/maintenance/{{maintenanceId}}/status",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403."
+  },
+  {
+    "case_id": "STAFF-MEM-020",
+    "description": "LANDLORD qua duoc phan quyen tao hoa don",
+    "actor": "user",
+    "preconditions": [
+      "landlord_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/invoices/generate",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {}
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 400 do body rỗng: đã qua lớp phân quyền, không sinh hóa đơn."
+  }
+]
