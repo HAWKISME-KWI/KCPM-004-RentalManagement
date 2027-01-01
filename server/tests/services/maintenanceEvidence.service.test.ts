@@ -261,3 +261,144 @@ describe('maintenanceEvidenceService — loadAuthorizedEvidence', () => {
     }
   });
 });
+
+
+describe('maintenanceEvidenceService — bổ sung coverage', () => {
+  const issueRow = (ref: string) => ({
+    imageUrl: ref,
+    request: { tenantId: 'tenant-1', landlordId: 'landlord-1' },
+  });
+
+  const validTenantToken = () =>
+    tokenOf(mintEvidenceUrl('issue', IMAGE_ID, {
+      id: 'tenant-1',
+      role: 'TENANT',
+    }));
+
+  const mockFetchResponse = (
+    overrides: Partial<{
+      ok: boolean;
+      arrayBuffer: () => Promise<ArrayBuffer>;
+    }> = {},
+  ) => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: new Headers({ 'content-type': 'image/jpeg' }),
+      arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+      ...overrides,
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+
+  it('SUPER_ADMIN được xem ảnh sự cố', () => {
+    expect(
+      canViewIssueEvidence(
+        { id: 'super-admin-1', role: 'SUPER_ADMIN' },
+        { tenantId: 'tenant-1', landlordId: 'landlord-1' },
+      ),
+    ).toBe(true);
+  });
+
+  it('SUPER_ADMIN được xem ảnh công việc', async () => {
+    await expect(
+      canViewTaskEvidence(
+        { id: 'super-admin-1', role: 'SUPER_ADMIN' },
+        {
+          id: 'task-1',
+          landlordId: 'landlord-1',
+          status: 'ASSIGNED',
+          assignedStaffId: 'staff-1',
+        },
+      ),
+    ).resolves.toBe(true);
+  });
+
+  it('ảnh thuộc thư mục /uploads/ bị từ chối với 404', async () => {
+    mocks.issueImageFindUnique.mockResolvedValue(issueRow('/uploads/private/image.jpg'));
+
+    await expect(
+      loadAuthorizedEvidence('issue', IMAGE_ID, validTenantToken()),
+    ).rejects.toMatchObject({
+      statusCode: 404,
+      code: 'EVIDENCE_NOT_FOUND',
+    });
+
+    expect(mocks.getPrivateImageUrl).not.toHaveBeenCalled();
+  });
+
+  it('fetch thất bại trả về 502 EVIDENCE_FETCH_FAILED', async () => {
+    mocks.issueImageFindUnique.mockResolvedValue(issueRow(PRIVATE_REF));
+
+    const fetchMock = vi.fn().mockRejectedValue(new Error('Network error'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      await expect(
+        loadAuthorizedEvidence('issue', IMAGE_ID, validTenantToken()),
+      ).rejects.toMatchObject({
+        statusCode: 502,
+        code: 'EVIDENCE_FETCH_FAILED',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('HTTP response không thành công trả về 502 EVIDENCE_FETCH_FAILED', async () => {
+    mocks.issueImageFindUnique.mockResolvedValue(issueRow(PRIVATE_REF));
+
+    mockFetchResponse({ ok: false });
+
+    try {
+      await expect(
+        loadAuthorizedEvidence('issue', IMAGE_ID, validTenantToken()),
+      ).rejects.toMatchObject({
+        statusCode: 502,
+        code: 'EVIDENCE_FETCH_FAILED',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('file ảnh rỗng trả về 502 EVIDENCE_INVALID_ASSET', async () => {
+    mocks.issueImageFindUnique.mockResolvedValue(issueRow(PRIVATE_REF));
+
+    mockFetchResponse({
+      arrayBuffer: async () => new ArrayBuffer(0),
+    });
+
+    try {
+      await expect(
+        loadAuthorizedEvidence('issue', IMAGE_ID, validTenantToken()),
+      ).rejects.toMatchObject({
+        statusCode: 502,
+        code: 'EVIDENCE_INVALID_ASSET',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('file ảnh vượt quá 8 MB trả về 502 EVIDENCE_INVALID_ASSET', async () => {
+    mocks.issueImageFindUnique.mockResolvedValue(issueRow(PRIVATE_REF));
+
+    mockFetchResponse({
+      arrayBuffer: async () =>
+        new Uint8Array(8 * 1024 * 1024 + 1).buffer,
+    });
+
+    try {
+      await expect(
+        loadAuthorizedEvidence('issue', IMAGE_ID, validTenantToken()),
+      ).rejects.toMatchObject({
+        statusCode: 502,
+        code: 'EVIDENCE_INVALID_ASSET',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

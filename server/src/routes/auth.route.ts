@@ -3,13 +3,13 @@ import { authController } from '../controllers/auth.controller';
 import { authenticate } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { registerSchema, loginSchema, refreshTokenSchema, forgotPasswordSchema, resetPasswordSchema, verifyEmailSchema, setPasswordSchema, changePasswordSchema } from '../validations/auth.validation';
-import { authLimiter } from '../middlewares/rateLimit.middleware';
+import { authLimiter, loginLimiter } from '../middlewares/rateLimit.middleware';
 
 const router = Router();
 
-// Chèn middleware validate và authLimiter cho các endpoint nhạy cảm với brute-force
+// Áp dụng limiter riêng cho đăng nhập và limiter chung cho các endpoint nhạy cảm.
 router.post('/register', authLimiter, validate(registerSchema), authController.register);
-router.post('/login', authLimiter, validate(loginSchema), authController.login);
+router.post('/login', loginLimiter, validate(loginSchema), authController.login);
 router.post('/refresh', validate(refreshTokenSchema), authController.refresh);
 router.post('/logout', validate(refreshTokenSchema), authController.logout);
 router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), authController.forgotPassword);

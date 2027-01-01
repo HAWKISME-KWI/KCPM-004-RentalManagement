@@ -22,7 +22,8 @@ docs/_DataTest
 ├── admin/                          # actor ADMIN
 │   ├── kyc-approval.json           # 9 case duyệt/từ chối hồ sơ KYC
 │   └── post-moderation.json        # 9 case kiểm duyệt tin đăng + RBAC admin
-├── appointment/                    # module lịch hẹn & yêu cầu thuê (K0H2-11)
+├── appointment/                    # module lịch hẹn & yêu cầu thuê (K0H2-11, K0H2-19)
+│   ├── appointment-self-booking.json # 7 case nhánh chặn tự đặt lịch (4 HTTP + 3 unit test)
 │   ├── appointment.json            # 24 case lịch hẹn xem phòng
 │   └── rental-request.json         # 21 case yêu cầu thuê (duyệt → sinh hợp đồng nháp)
 ├── auth/
@@ -35,28 +36,31 @@ docs/_DataTest
 │   ├── access-guard.json           # 3 case route bảo vệ khi thiếu token
 │   ├── kyc-guard.json              # 2 case route KYC khi thiếu token
 │   ├── post-search-bva.json        # 13 case biên bộ lọc tìm kiếm (BVA/RBVA)
-│   └── post-search.json            # 11 case danh sách / tìm kiếm / chi tiết tin
+│   ├── post-search.json            # 11 case danh sách / tìm kiếm / chi tiết tin
+│   └── protected-attachments.json  # 12 case tải tệp đính kèm riêng tư (HMAC token, K0H2-14)
 ├── user/
 │   ├── contract-lifecycle.json     # 24 case vòng đời hợp đồng (ký 2 bên, gia hạn, chấm dứt, hoàn cọc)
 │   ├── invoice-flow.json           # 16 case chỉ số điện/nước, hoá đơn, xác nhận thanh toán
 │   ├── kyc-flow.json               # 23 case nộp KYC, validate CCCD, KYC gate
 │   ├── occupancy-flow.json         # 12 case khai báo tạm trú & xác nhận của chủ trọ
 │   ├── post-lifecycle.json         # 11 case vòng đời tin đăng & từ khoá cấm
+│   ├── staff-membership.json       # 20 case membership & phân quyền nhân viên (K0H2-14)
 │   ├── user-favorites.json         # 5 case lưu/bỏ lưu tin yêu thích
 │   └── user-profile.json           # 6 case hồ sơ cá nhân
 └── README.md
 ```
 
-### Bộ dữ liệu hiện có (263 case)
+### Bộ dữ liệu hiện có (23 file · 302 case)
 
 | File | Actor | Số case | 2xx/3xx | 4xx/5xx | Phạm vi |
 | --- | --- | ---: | ---: | ---: | --- |
 | `admin/kyc-approval.json` | `admin` | 9 | 6 | 3 | Duyệt/từ chối hồ sơ KYC, khoá ảnh CCCD sau khi duyệt, chặn duyệt lại, danh sách KYC theo filter, signed URL ảnh. |
-| `admin/post-moderation.json` | `admin` | 9 | 4 | 5 | RBAC route admin (LANDLORD/TENANT bị 403), hàng đợi tin `PENDING`, duyệt/từ chối tin, từ khoá content filter. |
-| `appointment/appointment.json` | `tenant`, `landlord`, `staff`, `tenant_other` | 24 | 8 | 16 | Đặt lịch xem phòng (validate thời gian, roomId, tin không hợp lệ), chuyển trạng thái `PENDING → CONFIRMED → COMPLETED`/`CANCELLED`, RBAC & chống truy cập chéo lịch hẹn. |
-| `appointment/rental-request.json` | `tenant`, `tenant02`, `tenant_other`, `landlord`, `landlord_other` | 21 | 7 | 14 | Gửi yêu cầu thuê (KYC gate, chặn khi còn hoá đơn `UNPAID`, biên `leaseTermMonths`), trùng yêu cầu 409, duyệt/từ chối của chủ trọ, sinh hợp đồng nháp, RBAC/IDOR. |
+| `admin/post-moderation.json` | `user`, `admin` | 9 | 4 | 5 | RBAC route admin (LANDLORD/TENANT bị 403), hàng đợi tin `PENDING`, duyệt/từ chối tin, từ khoá content filter. |
+| `appointment/appointment-self-booking.json` | `landlord`, `tenant`, `public` | 7 | 0 | 7 | Nhánh chặn tự đặt lịch phòng của chính mình (4 case HTTP + 3 unit test `appointmentService.createAppointment`, K0H2-19). |
+| `appointment/appointment.json` | `tenant`, `landlord`, `tenant_other`, `staff` | 24 | 8 | 16 | Đặt lịch xem phòng (validate thời gian, roomId, tin không hợp lệ), chuyển trạng thái `PENDING → CONFIRMED → COMPLETED`/`CANCELLED`, RBAC & chống truy cập chéo lịch hẹn. |
+| `appointment/rental-request.json` | `tenant`, `tenant02`, `landlord`, `landlord_other` | 21 | 7 | 14 | Gửi yêu cầu thuê (KYC gate, chặn khi còn hoá đơn `UNPAID`, biên `leaseTermMonths`), trùng yêu cầu 409, duyệt/từ chối của chủ trọ, sinh hợp đồng nháp, RBAC/IDOR. |
 | `auth/auth-login.json` | `auth` | 5 | 1 | 4 | Đăng nhập thành công, sai mật khẩu, validate email/password, email không tồn tại. |
-| `auth/auth-rbac.json` | `auth` | 42 | 9 | 33 | Phân quyền theo role (ADMIN/LANDLORD/STAFF/TENANT) và chống truy cập chéo (IDOR) giữa các tenant/landlord. |
+| `auth/auth-rbac.json` | `tenant`, `landlord`, `staff`, `public`, `admin`, `landlord_other`, `tenant_other` | 42 | 9 | 33 | Phân quyền theo role (ADMIN/LANDLORD/STAFF/TENANT) và chống truy cập chéo (IDOR) giữa các tenant/landlord. |
 | `auth/auth-refresh-logout.json` | `auth` | 8 | 2 | 6 | Refresh token hợp lệ (xoay vòng token), dùng lại token cũ đã xoay vòng, token đã thu hồi sau logout. |
 | `auth/auth-register.json` | `auth` | 5 | 1 | 4 | Biên `fullName` 50/51, email trùng, password 5 ký tự, SĐT sai định dạng. |
 | `auth/auth-verify.json` | `auth` | 14 | 3 | 11 | Xác thực OTP (sai/đúng/hết hạn/đã dùng/khoá sau 5 lần sai), resend OTP, đặt mật khẩu bằng `passwordSetupGrant`. |
@@ -64,19 +68,21 @@ docs/_DataTest
 | `public/kyc-guard.json` | `public` | 2 | 0 | 2 | Route KYC (`/users/kyc`, danh sách KYC admin) khi thiếu Bearer token. |
 | `public/post-search-bva.json` | `public` | 13 | 5 | 8 | Biên `minPrice`/`maxPrice`/`minArea`/`maxArea`, toạ độ `lat`/`lng`, bán kính, `roomTypeId`, từ khoá kỳ lạ (BVA/RBVA). |
 | `public/post-search.json` | `public` | 11 | 5 | 6 | Danh sách tin, lọc `postType`, tìm kiếm + meta, tìm theo bản đồ, validate `page`/`limit`/`radius`/`roomTypeId`, chi tiết tin 200/404. |
-| `user/contract-lifecycle.json` | `user` | 24 | 11 | 13 | Tạo hợp đồng `PENDING` (phòng chuyển `RENTED`), ký 2 bên, biên `startDate`/`endDate`/`depositPaid`, gia hạn & yêu cầu chấm dứt, xác nhận hoàn cọc, `forceTerminate` của ADMIN, RBAC/IDOR hợp đồng. |
-| `user/invoice-flow.json` | `user` | 16 | 8 | 8 | Ghi chỉ số điện/nước theo kỳ (`month` 1–12, chỉ số đầu ≤ cuối), xem trước/sinh hoá đơn, xác nhận thanh toán `UNPAID → PAID`, RBAC & IDOR hoá đơn. |
+| `public/protected-attachments.json` | `public` | 12 | 6 | 6 | Tải tệp đính kèm riêng tư (chat, report, chấm dứt hợp đồng, bảo trì) bằng HMAC token, header bảo mật, chặn token sai/hết hạn/chéo (K0H2-14). |
+| `user/contract-lifecycle.json` | `user`, `admin` | 24 | 11 | 13 | Tạo hợp đồng `PENDING` (phòng chuyển `RENTED`), ký 2 bên, biên `startDate`/`endDate`/`depositPaid`, gia hạn & yêu cầu chấm dứt, xác nhận hoàn cọc, `forceTerminate` của ADMIN, RBAC/IDOR hợp đồng. |
+| `user/invoice-flow.json` | `user` | 16 | 7 | 9 | Ghi chỉ số điện/nước theo kỳ (`month` 1–12, chỉ số đầu ≤ cuối), xem trước/sinh hoá đơn, xác nhận thanh toán `UNPAID → PAID`, RBAC & IDOR hoá đơn. |
 | `user/kyc-flow.json` | `user` | 23 | 5 | 18 | Nộp KYC (CCCD 9–20 số, 2 ảnh), biên `idNumber`/`permanentAddress`, nộp lại hồ sơ `REJECTED`, trùng CCCD, xem KYC của mình, KYC gate, RBAC route admin KYC. |
 | `user/occupancy-flow.json` | `user` | 12 | 7 | 5 | Khai báo tạm trú của người thuê có hợp đồng `ACTIVE`, xác nhận/từ chối của chủ trọ, RBAC & chống khai báo thay người khác. |
-| `user/post-lifecycle.json` | `user` | 11 | 4 | 7 | Vòng đời tin `PENDING → APPROVED → CLOSED → APPROVED`, từ khoá cấm, RBAC tác giả, KYC gate khi đăng tin ở ghép. |
-| `user/user-favorites.json` | `user` | 5 | 3 | 2 | Lưu/bỏ lưu tin yêu thích, danh sách yêu thích, `postId` không tồn tại, guard khi thiếu token. |
+| `user/post-lifecycle.json` | `user`, `public` | 11 | 4 | 7 | Vòng đời tin `PENDING → APPROVED → CLOSED → APPROVED`, từ khoá cấm, RBAC tác giả, KYC gate khi đăng tin ở ghép. |
+| `user/staff-membership.json` | `user` | 20 | 7 | 13 | Quản lý `StaffMembership` & phân quyền nhân viên (`PROPERTIES_ROOMS`, `MAINTENANCE`, `INVOICES`), RBAC và chống IDOR giữa chủ trọ (K0H2-14). |
+| `user/user-favorites.json` | `user`, `public` | 5 | 3 | 2 | Lưu/bỏ lưu tin yêu thích, danh sách yêu thích, `postId` không tồn tại, guard khi thiếu token. |
 | `user/user-profile.json` | `user` | 6 | 2 | 4 | `/auth/me`, cập nhật hồ sơ hợp lệ, validate `fullName`/`bio`/`phone`/`dob`. |
 
-Tổng: **263 case** (91 case expected 2xx–3xx, 172 case expected 4xx–5xx), chưa tính
+Tổng: **23 file / 302 case** (103 case expected 2xx–3xx, 199 case expected 4xx–5xx), chưa tính
 2 case mẫu trong `_examples/example.json`. Theo actor: `admin` 27, `auth` 32,
-`public` 33, `user` 94; riêng module lịch hẹn/yêu cầu thuê (K0H2-11) khai báo actor
-theo vai trò cụ thể: `tenant` 31, `landlord` 19, `tenant02` 11, `tenant_other` 4,
-`landlord_other` 4, `staff` 8.
+`public` 46, `user` 114; các file khai báo actor theo vai trò cụ thể (`auth-rbac`,
+`appointment/*`): `tenant` 32, `landlord` 23, `tenant02` 12, `staff` 8,
+`tenant_other` 4, `landlord_other` 4.
 
 - Chọn thư mục theo **actor gọi API**, không theo role của người dùng cuối.
 - Tên file: `<module>-<loại-test>.json` viết thường, nối bằng `-`, ví dụ:
@@ -100,32 +106,45 @@ Xem mẫu đầy đủ tại [`_examples/example.json`](_examples/example.json).
 | `actualResult` | — | Tuỳ chọn. Kết quả thực tế quan sát được (HTTP code + message) khi chạy case. |
 | `notes` | — | Tuỳ chọn. Ghi chú kiểm chứng / bug ID / tên test file đã phủ case này. |
 
-Trong bộ dữ liệu hiện tại, **263/263 case đã chạy** trên DB dev: **257 `Passed`**,
-**6 `Failed`**, **0 case `Not Run`**; 232 case có `actualResult`, 192 case có
-`notes`. 6 case `Failed` còn lại đều là lỗi hợp đồng HTTP: `user/invoice-flow.json`
-(5 — `METER-BVA-001..003`, `INV-EP-001`, `INV-EP-002`) và `user/occupancy-flow.json`
-(1 — `OCC-EP-011`) — middleware `validate` trả **400** trong khi Jira đặc tả **422**;
-chưa sửa code nên để lại sprint sau. 6 case `public/post-search-bva.json`
-(`PUBLIC-POST-BVA-001/002/003/005/006/013`) từng `Failed` ngày 22/12 đã `Passed` khi
-chạy lại ngày 25/12 sau fix K0H2-10. Kết quả đến từ:
+Theo trạng thái lưu trong JSON sau đợt chốt Sprint-03 (`K0H2-24`, ngày 01/01/2027,
+Nguyễn Thị Thanh Trúc xác nhận lại sau khi `K0H2-16` merge):
+
+- **Phạm vi 20 file gốc Sprint-02 (263 case):** **263/263 `Passed`**, **0 `Failed`**,
+  **0 `Not Run`** (`expected.status = 400`: 31 case, `expected.status = 422`: 56 case).
+  Cả 6 case từng `Failed` (`METER-BVA-001`, `METER-BVA-002`, `METER-BVA-003`,
+  `INV-EP-001`, `INV-EP-002`, `OCC-EP-011`) đã được xác nhận lại qua HTTP trên DB dev
+  (đều trả HTTP 422 đúng đặc tả); `INV-EP-001` đã chốt kỳ vọng `422` theo `K0H2-16`;
+  harness strict (`npm --prefix server run test:datatest:strict`) pass **38/38** trên DB test riêng.
+- **Toàn bộ 23 file hiện có trên `Sprint-03` (302 case — cộng thêm 3 file mới của
+  `K0H2-19` & `K0H2-14`):** **300 `Passed`**, **1 `Failed`**, **1 `Blocked`**,
+  **0 `Not Run`** (`expected.status = 400`: 37 case, `expected.status = 422`: 59 case;
+  274 case có `actualResult`, 216 case có `notes`):
+  - `FILE-ATT-012` (`public/protected-attachments.json`): **`Failed`** — bug P1 `[FILE-FIX]`
+    (access log ghi token khi đường dẫn viết hoa `/API/V1/...`, đang chờ review/merge bản sửa).
+  - `FILE-ATT-001` (`public/protected-attachments.json`): **`Blocked`** — chưa có
+    API/socket tạo tin nhắn kèm tệp trong source hiện tại.
+
+Kết quả tổng hợp từ các đợt kiểm thử gồm:
 
 - 86 case của các commit K0H2-2…K0H2-6 (service/controller test + Postman tay);
 - 42 case `auth/auth-rbac.json` — `server/tests/integration/auth-rbac.integration.test.ts`;
-- 38 case (`public/*`, `user/user-profile.json`, `user/user-favorites.json`) —
-  bộ chạy `describeDataCases` trong `server/tests/helpers/data-test-runner.ts`
-  (xem [`docs/TESTING.md`](../TESTING.md));
+- 38 case (`public/access-guard.json`, `public/post-search.json`, `public/post-search-bva.json`,
+  `user/user-profile.json`, `user/user-favorites.json`) — bộ chạy `describeDataCases`
+  trong `server/tests/helpers/data-test-runner.ts` (`npm --prefix server run test:datatest:strict`,
+  38/38 `Passed`, xem [`docs/TESTING.md`](../TESTING.md));
 - 24 case `user/contract-lifecycle.json` — Postman tay trên DB dev + test
   `server/tests/services/contract.*.test.ts` (K0H2-12);
 - 28 case `user/invoice-flow.json` + `user/occupancy-flow.json` — Postman tay +
   `invoice.service.test.ts`, `meterReading.service.test.ts`,
-  `occupancy.service.test.ts`, `occupancy.validation.test.ts` (K0H2-13);
-- 22 case đầu của `appointment/*` — script `server/tests/services/appointment-test.js`
-  và `rental-request-test.js` (K0H2-11);
-- 23 case còn lại của `appointment/*` — chạy qua HTTP trên API local
-  (`npm --prefix server run dev`, DB dev) sau khi dựng fixture bằng
-  `npm --prefix server run db:appt:fixtures` (xem
-  [`server/scripts/seed-appointment-fixtures.js`](../../server/scripts/seed-appointment-fixtures.js)):
-  2 tin `RENT_OUT` của phòng `803` — một tin `PENDING`, một tin `APPROVED` đã hết hạn.
+  `occupancy.service.test.ts`, `occupancy.validation.test.ts` (K0H2-13) + xác nhận
+  lại 6 case HTTP 422 trên DB dev sau `K0H2-16` (`K0H2-24`, 01/01/2027);
+- 45 case `appointment/appointment.json` + `appointment/rental-request.json` —
+  script `appointment-test.js`, `rental-request-test.js` (K0H2-11) + chạy HTTP trên
+  API local sau khi dựng fixture `npm --prefix server run db:appt:fixtures`;
+- 7 case `appointment/appointment-self-booking.json` — `appointment-self-booking-test.js`
+  + 3 unit test `server/tests/services/appointment.self-booking.test.ts` (K0H2-19);
+- 32 case `user/staff-membership.json` (20) + `public/protected-attachments.json` (12) —
+  unit/integration test + Postman tay của đợt `K0H2-14` (PR #40).
 
 ### `request`
 

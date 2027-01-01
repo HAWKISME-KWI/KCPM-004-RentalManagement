@@ -91,36 +91,36 @@ describe('post search HTTP validation + controller boundary behavior', () => {
     });
   });
 
-  it('rejects negative price and minPrice > maxPrice with 400', async () => {
+  it('rejects negative price and minPrice > maxPrice with 422', async () => {
     const negRes = await request(app)
       .post('/api/v1/posts/search')
       .send({ minPrice: -100000 });
-    expect(negRes.status).toBe(400);
+    expect(negRes.status).toBe(422);
 
     const rangeRes = await request(app)
       .get('/api/v1/posts/search')
       .query({ minPrice: '6000000', maxPrice: '2000000' });
-    expect(rangeRes.status).toBe(400);
+    expect(rangeRes.status).toBe(422);
     expect(mocks.searchPosts).not.toHaveBeenCalled();
   });
 
-  it('returns 400 for invalid radius, out-of-range coordinates, or missing lng', async () => {
+  it('returns 422 for invalid radius, out-of-range coordinates, or missing lng', async () => {
     const badRadius = await request(app)
       .post('/api/v1/posts/search')
       .send({ lat: 10.77, lng: 106.7, radius: -1 });
-    expect(badRadius.status).toBe(400);
+    expect(badRadius.status).toBe(422);
     expect(badRadius.body.errors.some((e: { field: string }) => e.field === 'radius')).toBe(true);
 
     const badLat = await request(app)
       .post('/api/v1/posts/search')
       .send({ lat: 90.1, lng: 106.7, radius: 5 });
-    expect(badLat.status).toBe(400);
+    expect(badLat.status).toBe(422);
     expect(badLat.body.errors.some((e: { field: string }) => e.field === 'lat')).toBe(true);
 
     const missingLng = await request(app)
       .post('/api/v1/posts/search')
       .send({ lat: 10.77 });
-    expect(missingLng.status).toBe(400);
+    expect(missingLng.status).toBe(422);
     expect(missingLng.body.errors.some((e: { field: string }) => e.field === 'lat')).toBe(true);
   });
 
@@ -145,16 +145,16 @@ describe('post search HTTP validation + controller boundary behavior', () => {
     expect(mocks.searchPosts).toHaveBeenCalledTimes(2);
   });
 
-  it('rejects keyword > 200 chars and invalid roomTypeId UUID with 400', async () => {
+  it('rejects keyword > 200 chars and invalid roomTypeId UUID with 422', async () => {
     const longKw = await request(app)
       .post('/api/v1/posts/search')
       .send({ keyword: 'x'.repeat(201) });
-    expect(longKw.status).toBe(400);
+    expect(longKw.status).toBe(422);
 
     const badRoomType = await request(app)
       .get('/api/v1/posts/search')
       .query({ roomTypeId: 'not-a-uuid' });
-    expect(badRoomType.status).toBe(400);
+    expect(badRoomType.status).toBe(422);
     expect(badRoomType.body.errors.some((e: { field: string }) => e.field === 'roomTypeId')).toBe(true);
   });
 });

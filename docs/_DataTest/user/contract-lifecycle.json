@@ -39,7 +39,7 @@
   },
   {
     "case_id": "CTR-CREATE-BVA-002",
-    "description": "Tạo hợp đồng có endDate <= startDate -> bị Zod chặn 400 (field endDate)",
+    "description": "Tạo hợp đồng có endDate <= startDate -> bị Zod chặn 422 (field endDate)",
     "actor": "user",
     "preconditions": ["landlord_exists", "tenant_exists", "room_exists"],
     "request": {
@@ -58,7 +58,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -69,12 +69,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "400 Bad Request - errors=[{field:\"endDate\", message:\"Ngày kết thúc phải sau ngày bắt đầu\"}] (không ghi DB)",
-    "notes": "Verified via Postman (đã chụp ảnh response) & DB-less unit test. Lệch tài liệu: SRS §10.3 & README ghi 422 (errors[].path), code validate.middleware.ts:22 trả 400 (errors[].field) khớp 52/52 case trong docs/_DataTest."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = endDate · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"400 Bad Request - errors=[{field:\\\"endDate\\\", message:\\\"Ngày kết thúc phải sau ngày bắt đầu\\\"}] (không ghi DB)\". Ghi chú lần chạy cũ: Verified via Postman (đã chụp ảnh response) & DB-less unit test. Lệch tài liệu: SRS §10.3 & README ghi 422 (errors[].path), code validate.middleware.ts:22 trả 400 (errors[].field) khớp 52/52 case trong docs/_DataTest. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "CTR-CREATE-BVA-003",
-    "description": "Tạo hợp đồng có thời hạn > 5 năm (365 * 5 ngày) -> bị Zod chặn 400 (field endDate)",
+    "description": "Tạo hợp đồng có thời hạn > 5 năm (365 * 5 ngày) -> bị Zod chặn 422 (field endDate)",
     "actor": "user",
     "preconditions": ["landlord_exists", "tenant_exists", "room_exists"],
     "request": {
@@ -93,7 +93,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -104,12 +104,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "400 Bad Request - errors[].field=\"endDate\" (thời hạn vượt quá 5 năm, không ghi DB)",
-    "notes": "Verified via Postman & DB-less unit test. Lệch tài liệu: SRS §10.3 ghi 422, code validate.middleware.ts:22 trả 400 (resource.validation.ts:125-128)."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = endDate · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"400 Bad Request - errors[].field=\\\"endDate\\\" (thời hạn vượt quá 5 năm, không ghi DB)\". Ghi chú lần chạy cũ: Verified via Postman & DB-less unit test. Lệch tài liệu: SRS §10.3 ghi 422, code validate.middleware.ts:22 trả 400 (resource.validation.ts:125-128). K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "CTR-CREATE-BVA-004",
-    "description": "Tạo hợp đồng có depositPaid hoặc monthlyRent âm -> bị Zod chặn 400",
+    "description": "Tạo hợp đồng có depositPaid hoặc monthlyRent âm -> bị Zod chặn 422",
     "actor": "user",
     "preconditions": ["landlord_exists", "tenant_exists", "room_exists"],
     "request": {
@@ -128,7 +128,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -139,8 +139,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "400 Bad Request - errors[].field gồm depositPaid và monthlyRent (không ghi DB)",
-    "notes": "Verified via Postman & DB-less unit test. Lệch tài liệu: SRS §10.3 ghi 422, code trả 400 (validate.middleware.ts:22 + numeric.ts:44-55)."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = depositPaid, monthlyRent · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"400 Bad Request - errors[].field gồm depositPaid và monthlyRent (không ghi DB)\". Ghi chú lần chạy cũ: Verified via Postman & DB-less unit test. Lệch tài liệu: SRS §10.3 ghi 422, code trả 400 (validate.middleware.ts:22 + numeric.ts:44-55). K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "CTR-CREATE-RBAC-005",
@@ -386,7 +386,7 @@
   },
   {
     "case_id": "CTR-STATUS-BVA-013",
-    "description": "LANDLORD gọi PATCH /:id/status với giá trị ngoài enum contractStatusSchema (vd INVALID hoặc SUSPENDED) -> bị Zod chặn 400",
+    "description": "LANDLORD gọi PATCH /:id/status với giá trị ngoài enum contractStatusSchema (vd INVALID hoặc SUSPENDED) -> bị Zod chặn 422",
     "actor": "user",
     "preconditions": ["landlord_exists", "active_contract_exists"],
     "request": {
@@ -400,7 +400,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -411,8 +411,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "400 Bad Request - errors[].field=\"status\" (không đổi DB)",
-    "notes": "Verified via Postman & contract.rbac-http.test.ts (gồm cả case SUSPENDED bị 400). Điểm lệch: SRS §10.3 ghi 422; enum Prisma ContractStatus có SUSPENDED nhưng Zod contractStatusSchema (resource.validation.ts:130-132) chưa nhận."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = status · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"400 Bad Request - errors[].field=\\\"status\\\" (không đổi DB)\". Ghi chú lần chạy cũ: Verified via Postman & contract.rbac-http.test.ts (gồm cả case SUSPENDED bị 400). Điểm lệch: SRS §10.3 ghi 422; enum Prisma ContractStatus có SUSPENDED nhưng Zod contractStatusSchema (resource.validation.ts:130-132) chưa nhận. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "CTR-LIST-IDOR-014",
@@ -569,7 +569,7 @@
   },
   {
     "case_id": "CTR-TERM-BVA-019",
-    "description": "POST /:id/termination-requests với details < 20 ký tự -> bị Zod chặn 400 (field details)",
+    "description": "POST /:id/termination-requests với details < 20 ký tự -> bị Zod chặn 422 (field details)",
     "actor": "user",
     "preconditions": ["tenant_exists", "active_contract_exists"],
     "request": {
@@ -580,12 +580,12 @@
       "query": {},
       "body": {
         "reason": "MUTUAL_AGREEMENT",
-        "details": "Quá ngắn (<20 ký tự)",
+        "details": "Lý do chấm dứt ngắn",
         "images": { "generator": "image", "format": "png", "filename": "evidence.png" }
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -596,8 +596,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "400 Bad Request - errors[].field=\"details\" (không tạo yêu cầu)",
-    "notes": "Verified via Postman & contract.lifecycle-validation.test.ts. Lệch tài liệu: SRS §10.3 ghi 422, code trả 400."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = details · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"400 Bad Request - errors[].field=\\\"details\\\" (không tạo yêu cầu)\". Ghi chú lần chạy cũ: Verified via Postman & contract.lifecycle-validation.test.ts. Lệch tài liệu: SRS §10.3 ghi 422, code trả 400. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed. Sửa dữ liệu mẫu: details cũ có 20 ký tự, bằng ngưỡng tối thiểu, lần kiểm thử đầu trả 500. Thay bằng chuỗi 19 ký tự để đúng ý định ca biên dưới 20. Kiểm thử lại HTTP 422, errors[].field=details."
   },
   {
     "case_id": "CTR-TERM-020",

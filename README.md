@@ -621,11 +621,12 @@ Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md)
 - Dữ liệu test JSON: [`docs/_DataTest`](docs/_DataTest/README.md) (theo actor
   `admin` / `appointment` / `auth` / `public` / `user`; mỗi case có `case_id`, `preconditions`,
   `request`, `expected`, `capture`, kèm tuỳ chọn `executionStatus`, `actualResult`,
-  `notes` để ghi kết quả kiểm chứng; hiện có **20 file / 263 case**).
+  `notes` để ghi kết quả kiểm chứng; hiện có **23 file / 302 case** — 300 `Passed`,
+  1 `Blocked`, 1 `Failed`, 0 `Not Run`).
 - Test case Excel: [`docs/_Excel/example-test-cases.xlsx`](docs/_Excel/example-test-cases.xlsx)
   (sheet `INDEX` tổng hợp + mỗi file JSON trong `docs/_DataTest` một sheet 15 cột;
-  hiện có **20 file / 263 test case**, trong đó **91 case** expected 2xx–3xx và
-  **172 case** expected 4xx–5xx; 257 case đã ghi `Passed`, 6 `Failed`, 0 `Not Run`). Sinh lại workbook:
+  hiện có **23 file / 302 test case** / **24 sheet**, trong đó **103 case** expected 2xx–3xx và
+  **199 case** expected 4xx–5xx; 300 case đã ghi `Passed`, 1 `Blocked`, 1 `Failed`, 0 `Not Run`). Sinh lại workbook:
   `npm run excel:generate` (xem [`docs/_Excel/README.md`](docs/_Excel/README.md)).
 - Postman: [`docs/_Postman`](docs/_Postman/README.md) — YAML Collection Format v3
   là nguồn (203 request / 26 folder, environment 81 biến), kèm bản
@@ -634,8 +635,14 @@ Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md)
   file JSON; sinh lại bằng `npm run postman:export`.
 - Báo cáo tiến độ Sprint-01 (tuần 1), kèm bảng đóng góp thành viên: [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md);
   Sprint-02 (tuần 2): [`docs/Report/Week_2_Report.md`](docs/Report/Week_2_Report.md);
-  kế hoạch Sprint-03 (**chỉ là kế hoạch**, cập nhật 27/12/2026 — 11 task, `K0H2-15` đã xong 26/12/2026,
-  còn lại chưa thực hiện): [`docs/Report/Sprint_3_Plan.md`](docs/Report/Sprint_3_Plan.md).
+  Sprint-03 (tuần 3) **v1.2**: [`docs/Report/Week_3_Report.md`](docs/Report/Week_3_Report.md) —
+  10/11 hạng mục xong (`K0H2-26` báo cáo 95%) + `K0H2-14` ngoài kế hoạch, **9 PR đã merge** vào `Sprint-03`
+  (#28, #29, #32, #33, #35, #38, #40, #41, **#44** → `8cbaa29`), không còn PR mở,
+  test server **80 file / 913 test — 907 pass + 6 `expected fail`, 0 skip**,
+  regression Sprint-02 ở §5.6; kế hoạch Sprint-03 (đã thực hiện):
+  [`docs/Report/Sprint_3_Plan.md`](docs/Report/Sprint_3_Plan.md). Kế hoạch Sprint-04 (14 task liền số
+  `K0H2-27`…`K0H2-40`, 6 người · 35 h, mỗi người có cả task TEST + FIX):
+  [`docs/Report/Sprint_4_Plan.md`](docs/Report/Sprint_4_Plan.md).
 
 ---
 

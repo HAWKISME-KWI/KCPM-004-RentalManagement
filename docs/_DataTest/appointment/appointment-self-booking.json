@@ -1,0 +1,232 @@
+[
+  {
+    "case_id": "SELF-001",
+    "description": "Chủ trọ gọi API đặt lịch theo roomId bị chặn ở tầng quyền",
+    "actor": "landlord",
+    "preconditions": [
+      "room_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "@fixture.appointmentTime"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn không có quyền thực hiện hành động này"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "403 Forbidden - Bạn không có quyền thực hiện hành động này (30/12/2026, API local + DB dev)",
+    "notes": "Chạy bằng server/tests/services/appointment-self-booking-test.js (HTTP). Trùng APPT-014 (chặn ở authorize('TENANT')); không phủ dòng 113-114."
+  },
+  {
+    "case_id": "SELF-002",
+    "description": "Không gửi roomId và postId",
+    "actor": "tenant",
+    "preconditions": [
+      "room_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "appointmentTime": "@fixture.appointmentTime"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "success": false,
+        "message": "Dữ liệu không hợp lệ"
+      },
+      "json_absent": [],
+      "validation_errors": [
+        "roomId"
+      ],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "400 Bad Request - Dữ liệu không hợp lệ {roomId: Vui lòng truyền roomId hoặc postId để đặt lịch} (30/12/2026, API local + DB dev)",
+    "notes": "Chạy bằng appointment-self-booking-test.js (HTTP). Trùng APPT-004: thiếu cả roomId và postId bị middleware validate chặn trước khi vào service. K0H2-16 đổi 400 thành 422."
+  },
+  {
+    "case_id": "SELF-003",
+    "description": "postId không tồn tại",
+    "actor": "tenant",
+    "preconditions": [],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "postId": "00000000-0000-4000-8000-000000000000",
+        "appointmentTime": "@fixture.appointmentTime"
+      }
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {
+        "success": false,
+        "message": "Bài đăng không tồn tại"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "404 Not Found - Bài đăng không tồn tại (30/12/2026, API local + DB dev)",
+    "notes": "Chạy bằng appointment-self-booking-test.js (HTTP). 404 ném từ appointment.service.ts:91."
+  },
+  {
+    "case_id": "SELF-004",
+    "description": "Không có token",
+    "actor": "public",
+    "preconditions": [
+      "room_exists"
+    ],
+    "request": {
+      "method": "POST",
+      "endpoint": "/api/v1/appointments",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "path": {},
+      "query": {},
+      "body": {
+        "roomId": "@fixture.roomId",
+        "appointmentTime": "@fixture.appointmentTime"
+      }
+    },
+    "expected": {
+      "status": 401,
+      "json_paths": {
+        "success": false,
+        "message": "Bạn chưa đăng nhập"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "401 Unauthorized - Bạn chưa đăng nhập (30/12/2026, API local + DB dev)",
+    "notes": "Chạy bằng appointment-self-booking-test.js (HTTP). 401 ném từ authenticate khi thiếu Bearer token."
+  },
+  {
+    "case_id": "SELF-UT-001",
+    "description": "Đặt theo roomId của chính phòng mình (unit test, không gọi HTTP)",
+    "actor": "landlord",
+    "preconditions": [],
+    "request": {
+      "method": "UNIT",
+      "endpoint": "appointmentService.createAppointment",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "tenantId": "landlord-1",
+        "roomId": "mock room AVAILABLE, property.landlordId = landlord-1"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "message": "Bạn không thể tự đặt lịch xem phòng của chính mình"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change; prisma.appointment.create và notification không được gọi"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "AppError 400 'Bạn không thể tự đặt lịch xem phòng của chính mình' — vitest 3/3 passed",
+    "notes": "Unit test (không phải HTTP): server/tests/services/appointment.self-booking.test.ts. Phủ appointment.service.ts dòng 113-114."
+  },
+  {
+    "case_id": "SELF-UT-002",
+    "description": "Đặt theo postId của bài đăng thuộc nhà trọ của mình (unit test, không gọi HTTP)",
+    "actor": "landlord",
+    "preconditions": [],
+    "request": {
+      "method": "UNIT",
+      "endpoint": "appointmentService.createAppointment",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "tenantId": "landlord-1",
+        "postId": "post-1 (APPROVED, RENT_OUT, property.landlordId = landlord-1)"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "message": "Bạn không thể tự đặt lịch xem phòng của chính mình"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change; prisma.appointment.create và notification không được gọi"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "AppError 400 'Bạn không thể tự đặt lịch xem phòng của chính mình' — vitest 3/3 passed",
+    "notes": "Unit test (không phải HTTP): server/tests/services/appointment.self-booking.test.ts. Phủ appointment.service.ts dòng 113-114."
+  },
+  {
+    "case_id": "SELF-UT-003",
+    "description": "Bài đăng không có nhà trọ (property null), authorId trùng người đặt (unit test, không gọi HTTP)",
+    "actor": "landlord",
+    "preconditions": [],
+    "request": {
+      "method": "UNIT",
+      "endpoint": "appointmentService.createAppointment",
+      "headers": {},
+      "path": {},
+      "query": {},
+      "body": {
+        "tenantId": "author-1",
+        "postId": "post-1 (APPROVED, RENT_OUT, property = null, authorId = author-1)"
+      }
+    },
+    "expected": {
+      "status": 400,
+      "json_paths": {
+        "message": "Bạn không thể tự đặt lịch xem phòng của chính mình"
+      },
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change; prisma.appointment.create và notification không được gọi"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "AppError 400 'Bạn không thể tự đặt lịch xem phòng của chính mình' — vitest 3/3 passed",
+    "notes": "Unit test (không phải HTTP): server/tests/services/appointment.self-booking.test.ts. Phủ appointment.service.ts dòng 113-114 (nhánh landlordId = post.authorId)."
+  }
+]
+
