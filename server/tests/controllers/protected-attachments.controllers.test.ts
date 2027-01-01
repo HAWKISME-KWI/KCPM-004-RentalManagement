@@ -332,7 +332,7 @@ describe('Protected attachment controllers', () => {
       expect(mocks.loadAuthorizedEvidence).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledOnce();
 
-      const error = vi.mocked(next).mock.calls[0][0] as {
+      const error = vi.mocked(next).mock.calls[0][0] as unknown as {
         statusCode: number;
         code: string;
       };
