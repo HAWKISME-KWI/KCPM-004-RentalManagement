@@ -636,11 +636,13 @@ Hướng dẫn chi tiết + xử lý lỗi: [`docs/TESTING.md`](docs/TESTING.md)
 - Báo cáo tiến độ Sprint-01 (tuần 1), kèm bảng đóng góp thành viên: [`docs/Report/Week_1_Report.md`](docs/Report/Week_1_Report.md);
   Sprint-02 (tuần 2): [`docs/Report/Week_2_Report.md`](docs/Report/Week_2_Report.md);
   Sprint-03 (tuần 3) **v1.2**: [`docs/Report/Week_3_Report.md`](docs/Report/Week_3_Report.md) —
-  8/11 hạng mục xong + `K0H2-14` ngoài kế hoạch, **8 PR đã merge** vào `Sprint-03`
-  (#28, #29, #32, #33, #35, #38, #40, #41) + **PR #44 (`K0H2-24`) đang mở**,
+  10/11 hạng mục xong (`K0H2-26` báo cáo 95%) + `K0H2-14` ngoài kế hoạch, **9 PR đã merge** vào `Sprint-03`
+  (#28, #29, #32, #33, #35, #38, #40, #41, **#44** → `8cbaa29`), không còn PR mở,
   test server **80 file / 913 test — 907 pass + 6 `expected fail`, 0 skip**,
   regression Sprint-02 ở §5.6; kế hoạch Sprint-03 (đã thực hiện):
-  [`docs/Report/Sprint_3_Plan.md`](docs/Report/Sprint_3_Plan.md).
+  [`docs/Report/Sprint_3_Plan.md`](docs/Report/Sprint_3_Plan.md). Kế hoạch Sprint-04 (14 task liền số
+  `K0H2-27`…`K0H2-40`, 6 người · 35 h, mỗi người có cả task TEST + FIX):
+  [`docs/Report/Sprint_4_Plan.md`](docs/Report/Sprint_4_Plan.md).
 
 ---
 
