@@ -282,6 +282,7 @@ function AdminKycDetailContent() {
                           src={kyc.frontIdUrl}
                           alt="CCCD Mặt trước"
                           fill
+                          unoptimized
                           sizes="(max-width: 640px) 100vw, 50vw"
                           className="object-cover group-hover:scale-105 transition-transform"
                         />
@@ -309,6 +310,7 @@ function AdminKycDetailContent() {
                           src={kyc.backIdUrl}
                           alt="CCCD Mặt sau"
                           fill
+                          unoptimized
                           sizes="(max-width: 640px) 100vw, 50vw"
                           className="object-cover group-hover:scale-105 transition-transform"
                         />
@@ -402,6 +404,7 @@ function AdminKycDetailContent() {
               src={selectedImage}
               alt="Ảnh phóng to"
               fill
+              unoptimized
               sizes="(max-width: 768px) 100vw, 896px"
               className="object-contain rounded-lg shadow-2xl"
             />

@@ -571,7 +571,7 @@ function ApplyRentalContent() {
                     src={post.images[0].imageUrl}
                     alt={post.title}
                     fill
-                    sizes="100vw"
+                    sizes="(max-width: 1024px) 100vw, 33vw"
                     className="object-cover"
                   />
                 ) : (
