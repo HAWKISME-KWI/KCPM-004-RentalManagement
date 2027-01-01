@@ -120,10 +120,15 @@ tạo 4 role hệ thống + `<role>01…10.test@rental.local` (khi `NODE_ENV` l�
 `development`/`test`), 1 property, 1 `RoomType` (`Phòng trọ tiêu chuẩn` — harness
 DataTest cần), 1 phòng `T-101` và 1 tin `postId` mẫu.
 
-Lần chạy gần nhất (26/12/2026, `node scripts/run-tests.js` với `DATATEST_HARNESS=1`
-+ `DATATEST_STRICT=1` trên DB test): **70 file / 770 test** — **764 passed,
-6 `expected fail`, 0 failed, 0 skipped**, 268,8 giây (4 báo cáo JSON của harness
-ghi ra `DATATEST_REPORT_DIR`). `npm test` và `npm run test:coverage` đều gọi
+Lần chạy gần nhất (01/01/2027 — chốt **Sprint-03**, `node scripts/run-tests.js` với
+`DATATEST_HARNESS=1` trên DB test riêng `server/.env.test`): **80 file / 913 test** —
+**907 passed, 6 `expected fail`, 0 failed, 0 skipped**, 332,5 giây (4 báo cáo JSON của
+harness ghi ra `DATATEST_REPORT_DIR`). Trước đó (26/12/2026, chốt Sprint-02) là
+**70 file / 770 test — 764 passed**; chạy lại ngày 30/12/2026 trên mốc `63a942b`
+(`K0H2-25`, `DATATEST_HARNESS=1` + `DATATEST_STRICT=1`) vẫn 70 file / 770 test —
+763 passed, 1 ca lỗi mạng pooler Supabase ở `app.integration.test.ts` chạy lại 2/2 →
+764 passed. Chi tiết cả 2 lần: [`Report/Week_3_Report.md`](Report/Week_3_Report.md) §5.6.
+`npm test` và `npm run test:coverage` đều gọi
 `scripts/run-tests.js` nên `DATABASE_URL_TEST` / `.env.test` → `DB_URL` được áp
 dụng tự động; `npm run test:datatest*` gọi `scripts/run-datatest.js` và luôn bật
 harness.
@@ -345,13 +350,13 @@ cùng ghi vào DB test Supabase một lúc. Coverage được upload thành arti
 
 ## 4. Mức độ kiểm thử (test levels)
 
-| Mức | Tầng kiểm thử | Công cụ / nơi chạy | Khối lượng (số liệu 25/12/2026) | Ai thiết kế |
+| Mức | Tầng kiểm thử | Công cụ / nơi chạy | Khối lượng (số liệu 01/01/2027, cuối Sprint-03) | Ai thiết kế |
 | --- | --- | --- | --- | --- |
-| **L1 – Unit** | Hàm thuần, validation, controller/service **mock** Prisma (không cần DB) | Vitest: `server/tests/**` (trừ phần cần DB), `client/tests/unit`, `scripts/*.test.mjs` | 59 file / 669 test server + 1 file / 14 test client + 3 file / 23 test script | Dev phụ trách module |
-| **L2 – Integration** | supertest bắn vào `src/app` + **PostgreSQL thật** | Vitest: `server/tests/integration/*.test.ts` + `tests/services/auth.session.db.test.ts` | 7 file / 63 test (chạy tuần tự, `fileParallelism: false`) | Dev phụ trách module |
-| **L3 – Data-driven theo đặc tả** | 20 file JSON `docs/_DataTest` → harness `data-test-runner` / 2 script HTTP / chạy tay qua HTTP | `data-test-runner.ts`, 4 spec `*.integration.test.ts` (cần `DATATEST_HARNESS=1`), `server/tests/services/appointment-test.js`, `rental-request-test.js` | 263 case (24 case harness + 45 case qua script + 23 case chạy tay + 171 case đã có trạng thái từ trước) | Người viết đặc tả từ SRS/Jira |
-| **L4 – E2E API** | CodeceptJS + Playwright gọi API thật (server dev + DB seed) | `npm run test:e2e` (`tests/e2e/api/auth_test.ts`, `system_test.ts`) | 2 file smoke (`@smoke`, `@auth`) | Nhóm QA/leader |
-| **L5 – Kiểm tra tĩnh & chất lượng** | `npm --prefix server run typecheck`, `npm --prefix client run lint`, `audit:client-img --strict`, `next build`, SonarQube (Docker, tuỳ chọn) | local + CI | typecheck 0 lỗi; lint 0 error / 17 warning; baseline 17 `<img>` / 8 file | Leader / CI |
+| **L1 – Unit** | Hàm thuần, validation, controller/service **mock** Prisma (không cần DB) | Vitest: `server/tests/**` (trừ phần cần DB), `client/tests/unit`, `scripts/*.test.mjs` | 66 file / 786 test server (780 pass + 6 `expected fail`) + 1 file / 14 test client + 4 file / 32 test script | Dev phụ trách module |
+| **L2 – Integration** | supertest bắn vào `src/app` + **PostgreSQL thật** | Vitest: `server/tests/integration/*.test.ts` + `tests/services/auth.session.db.test.ts` | 14 file / 127 test (chạy tuần tự, `fileParallelism: false`), gồm 4 file / 38 test harness | Dev phụ trách module |
+| **L3 – Data-driven theo đặc tả** | 23 file JSON `docs/_DataTest` → harness `data-test-runner` / script HTTP / chạy tay qua HTTP | `data-test-runner.ts`, 4 spec `*.integration.test.ts` (cần `DATATEST_HARNESS=1`), `server/tests/services/appointment*.js`, `rental-request-test.js` | **302 case** (38 case harness + 45 case qua script + 7 case tự đặt lịch + 12 case tệp riêng tư + 20 case membership + phần đã có trạng thái từ trước) | Người viết đặc tả từ SRS/Jira |
+| **L4 – E2E API** | CodeceptJS + Playwright gọi API thật (server dev + DB seed) | `npm run test:e2e` (`tests/e2e/api/auth_test.ts`, `system_test.ts`) | 2 file smoke (`@smoke`, `@auth`) — **vẫn chưa chạy được** ở Sprint-03 | Nhóm QA/leader |
+| **L5 – Kiểm tra tĩnh & chất lượng** | `npm --prefix server run typecheck`, `npm --prefix client run lint`, `audit:client-img --strict`, `next build`, SonarQube (Docker, tuỳ chọn) | local + CI | typecheck 0 lỗi; lint **0 error / 0 warning**; baseline **0 `<img>`** (K0H2-20/21) | Leader / CI |
 
 Nguyên tắc áp dụng: thay đổi code chỉ coi là **xong** khi qua **L1 + L3** (case
 `_DataTest` có `executionStatus` thực thi); thay đổi chạm DB/auth/quyền phải chạy thêm
@@ -361,14 +366,14 @@ Nguyên tắc áp dụng: thay đổi code chỉ coi là **xong** khi qua **L1 +
 
 | Mức | Định nghĩa | Áp dụng trong dự án |
 | --- | --- | --- |
-| **Độc lập cao (black-box)** | Case viết từ SRS/Jira, không đọc code, chỉ dùng `request` + `expected` (status + `json_paths` + `database_change`) | Bộ `docs/_DataTest` (20 file / 263 case); harness và 2 script HTTP chỉ là **phương tiện chạy**, không phải nguồn kỳ vọng |
+| **Độc lập cao (black-box)** | Case viết từ SRS/Jira, không đọc code, chỉ dùng `request` + `expected` (status + `json_paths` + `database_change`) | Bộ `docs/_DataTest` (**23 file / 302 case**); harness và các script HTTP chỉ là **phương tiện chạy**, không phải nguồn kỳ vọng |
 | **Bán độc lập (grey-box)** | Test viết sau khi code có sẵn, người viết đọc code để chọn nhánh/biên | Unit + integration trong `server/tests`, `client/tests`, `scripts/*.test.mjs` |
 | **Chưa độc lập (white-box)** | Test chỉ khẳng định hành vi code hiện có (kể cả bug) | Chỉ dùng **tạm** để tài liệu hoá bug (`it.fails`, test `[BUG]` ở Sprint-01) và phải đổi thành kỳ vọng đúng khi fix (đã làm ở K0H2-10) |
 
 Biện pháp tăng tính độc lập:
 
 1. Đặc tả `_DataTest` do thành viên **khác** người viết code module đảm nhiệm, sinh từ FR/NFR trong SRS.
-2. **Người khác chạy lại** test của tác giả: K0H2-14 (chạy 42 case `auth-rbac.json` của K0H2-6 trên DB dev), K0H2-23 (chạy lại toàn bộ 263 case trước khi chốt sprint).
+2. **Người khác chạy lại** test của tác giả: K0H2-14 (chạy 42 case `auth-rbac.json` của K0H2-6 trên DB dev), K0H2-24 (regression Sprint-02 đầu Sprint-03) và `K0H2-26` (chạy lại toàn bộ 80 file / 913 test + 302 case trước khi chốt báo cáo tuần 3 — `Week_3_Report.md` §5.6).
 3. **Mỗi sprint chạy lại toàn bộ test của sprint trước** ngay đầu sprint và ghi kết quả vào báo cáo sprint mới (xem `Report/README.md`).
 4. Kết quả do **người chạy** ghi vào JSON/Excel (không tự khai), leader kiểm chứng lại bằng lệnh ở mục *Tự kiểm tra lại* của báo cáo.
 5. Case `Failed` phải có kết luận: sửa code, sửa đặc tả, hoặc đưa về Backlog kèm mã `BL-*`.

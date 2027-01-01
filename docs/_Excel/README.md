@@ -90,7 +90,7 @@ các PR Sprint-03):
 - **Toàn bộ 23 file / 302 case:** **300 `Passed`**, **1 `Failed`** (`FILE-ATT-012` —
   bug P1 `[FILE-FIX]`), **1 `Blocked`** (`FILE-ATT-001` — thiếu API/socket tạo tin nhắn
   kèm tệp), **0 `Not Run`** (expected HTTP 400: 37 case; expected HTTP 422: 59 case).
-  Đối chiếu Excel ↔ JSON: **23 sheet / 302 case, 0 lệch**.
+  Đối chiếu Excel ↔ JSON: **23 sheet test case + `INDEX` = 24 sheet / 302 case, 0 lệch**.
 
 ## Số liệu tại lần sinh gần nhất (01/01/2027)
 

@@ -55,9 +55,9 @@ docs/_DataTest
 | File | Actor | Số case | 2xx/3xx | 4xx/5xx | Phạm vi |
 | --- | --- | ---: | ---: | ---: | --- |
 | `admin/kyc-approval.json` | `admin` | 9 | 6 | 3 | Duyệt/từ chối hồ sơ KYC, khoá ảnh CCCD sau khi duyệt, chặn duyệt lại, danh sách KYC theo filter, signed URL ảnh. |
-| `admin/post-moderation.json` | `admin`, `user` | 9 | 4 | 5 | RBAC route admin (LANDLORD/TENANT bị 403), hàng đợi tin `PENDING`, duyệt/từ chối tin, từ khoá content filter. |
+| `admin/post-moderation.json` | `user`, `admin` | 9 | 4 | 5 | RBAC route admin (LANDLORD/TENANT bị 403), hàng đợi tin `PENDING`, duyệt/từ chối tin, từ khoá content filter. |
 | `appointment/appointment-self-booking.json` | `landlord`, `tenant`, `public` | 7 | 0 | 7 | Nhánh chặn tự đặt lịch phòng của chính mình (4 case HTTP + 3 unit test `appointmentService.createAppointment`, K0H2-19). |
-| `appointment/appointment.json` | `tenant`, `landlord`, `staff`, `tenant_other` | 24 | 8 | 16 | Đặt lịch xem phòng (validate thời gian, roomId, tin không hợp lệ), chuyển trạng thái `PENDING → CONFIRMED → COMPLETED`/`CANCELLED`, RBAC & chống truy cập chéo lịch hẹn. |
+| `appointment/appointment.json` | `tenant`, `landlord`, `tenant_other`, `staff` | 24 | 8 | 16 | Đặt lịch xem phòng (validate thời gian, roomId, tin không hợp lệ), chuyển trạng thái `PENDING → CONFIRMED → COMPLETED`/`CANCELLED`, RBAC & chống truy cập chéo lịch hẹn. |
 | `appointment/rental-request.json` | `tenant`, `tenant02`, `landlord`, `landlord_other` | 21 | 7 | 14 | Gửi yêu cầu thuê (KYC gate, chặn khi còn hoá đơn `UNPAID`, biên `leaseTermMonths`), trùng yêu cầu 409, duyệt/từ chối của chủ trọ, sinh hợp đồng nháp, RBAC/IDOR. |
 | `auth/auth-login.json` | `auth` | 5 | 1 | 4 | Đăng nhập thành công, sai mật khẩu, validate email/password, email không tồn tại. |
 | `auth/auth-rbac.json` | `tenant`, `landlord`, `staff`, `public`, `admin`, `landlord_other`, `tenant_other` | 42 | 9 | 33 | Phân quyền theo role (ADMIN/LANDLORD/STAFF/TENANT) và chống truy cập chéo (IDOR) giữa các tenant/landlord. |
