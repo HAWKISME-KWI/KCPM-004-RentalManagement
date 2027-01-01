@@ -70,8 +70,8 @@ tuần 3) nên **không nhảy số**. Bảng xếp **đúng thứ tự mã**: a
 | **K0H2-35** | [FIX] | **`FILE-ATT-001` `Blocked`**: bổ sung API/socket **tạo tin nhắn kèm tệp** để case chạy được | Nguyễn Quang Huy | P2 | 4 h | BL-16 |
 | **K0H2-36** | [TEST] | Chạy `FILE-ATT-001` sau `K0H2-35` (**`Blocked` → `Passed`**) + cập nhật Excel | Nguyễn Thị Thanh Trúc | P2 | 2 h | BL-16 |
 | **K0H2-37** | [FIX] | `scripts/generate-testcase-excel.mjs`: thêm cờ **`--strict`** (fail khi còn case `Not Run`/`Blocked`) + test trong `scripts/generate-testcase-excel.test.mjs` | Nguyễn Thị Thanh Trúc | P2 | 1 h | BL-19 |
-| **K0H2-38** | [FIX] | Fixture `appointment/*` + `server/scripts/init-test-db.js` chạy được trên **DB sạch** cho E2E (lỗi lộ ra khi chạy L4) | Phan Quốc Hùng | P3 | 2 h | dư nợ `K0H2-23` (`BL-14`) |
-| **K0H2-39** | [TEST] | **L4 CodeceptJS E2E smoke** (2 file `tests/e2e/api/*`) — dựng server dev + Playwright, chạy `npx codeceptjs run --steps` | Phan Quốc Hùng | P3 | 4 h | BL-18 |
+| **K0H2-38** | [FIX] | Fixture `appointment/*` cho E2E trên **DB sạch** (`codeceptjs-e2e.yml` thiếu bước `db:appt:fixtures`) | Phan Quốc Hùng | P3 | 2 h | dư nợ `BL-14` · `K0H2-23` |
+| **K0H2-39** | [TEST] | **L4 CodeceptJS E2E smoke** (2 file / 4 scenario `tests/e2e/api/*`) — dựng server dev rồi `npm run test:e2e:smoke` + `test:e2e:auth`, commit log | Phan Quốc Hùng | P3 | 4 h | BL-18 |
 | **K0H2-40** | [TEST] | **Chốt cuối sprint**: regression **lần 2** (913 test + 302 case + sinh lại Excel 24 sheet) + số liệu `Week_4_Report.md` §5.6/§5.7 + nhãn Jira/plan | Lê Nam Khánh | **P1** | 2 h | DoD §10 |
 | | | **Tổng** | 6 người | | **35 h** | |
 
