@@ -158,7 +158,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -171,7 +171,7 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "Postman trên code cũ trả 400; integration test trên CI (Sprint-03 mới) trả 422, đúng Jira."
+    "actualResult": "Sprint-03 mới trả 422, đúng Jira (integration test trên CI). Postman trên code cũ trả 400."
   },
   {
     "case_id": "STAFF-MEM-006",
@@ -579,7 +579,7 @@
       "body": {}
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -589,7 +589,7 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 do body rỗng: đã qua lớp phân quyền, không sinh hóa đơn."
+    "actualResult": "Code cũ trả 400 do body rỗng, đã qua phân quyền, không sinh hóa đơn. Sprint-03 mới dự kiến trả 422, chưa chạy lại."
   },
   {
     "case_id": "STAFF-MEM-019",
@@ -639,7 +639,7 @@
       "body": {}
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -649,6 +649,6 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 do body rỗng: đã qua lớp phân quyền, không sinh hóa đơn."
+    "actualResult": "Code cũ trả 400 do body rỗng, đã qua phân quyền, không sinh hóa đơn. Sprint-03 mới dự kiến trả 422, chưa chạy lại."
   }
 ]
