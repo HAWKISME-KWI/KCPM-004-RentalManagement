@@ -10,7 +10,7 @@ Workbook được sinh hoàn toàn tự động từ JSON — không sửa tay r
 
 | File | Nội dung |
 | --- | --- |
-| `example-test-cases.xlsx` | Sinh từ 23 file JSON (302 test case): sheet `INDEX` + 23 sheet test case `kyc-approval`, `post-moderation`, `appointment-self-booking`, `appointment`, `rental-request`, `auth-login`, `auth-rbac`, `auth-refresh-logout`, `auth-register`, `auth-verify`, `access-guard`, `kyc-guard`, `post-search-bva`, `post-search`, `protected-attachments`, `contract-lifecycle`, `invoice-flow`, `kyc-flow`, `occupancy-flow`, `post-lifecycle`, `staff-membership`, `user-favorites`, `user-profile` → **24 sheet** (kể cả `INDEX`). |
+| `example-test-cases.xlsx` | Sinh từ 23 file JSON (302 test case): sheet `INDEX` + 23 sheet test case `kyc-approval`, `post-moderation`, `appointment-self-booking`, `appointment`, `rental-request`, `auth-login`, `auth-rbac`, `auth-refresh-logout`, `auth-register`, `auth-verify`, `access-guard`, `kyc-guard`, `post-search-bva`, `post-search`, `protected-attachments`, `contract-lifecycle`, `invoice-flow`, `kyc-flow`, `occupancy-flow`, `post-lifecycle`, `staff-membership`, `user-favorites`, `user-profile`. |
 
 Workbook được sinh bằng [`../../scripts/generate-testcase-excel.mjs`](../../scripts/generate-testcase-excel.mjs)
 và có test tại [`../../scripts/generate-testcase-excel.test.mjs`](../../scripts/generate-testcase-excel.test.mjs).
@@ -82,20 +82,23 @@ theo `Passed` / `Failed` / `Blocked`.
 
 Ba cột cuối được **điền sẵn từ JSON** (`executionStatus`, `actualResult`, `notes`)
 để kết quả kiểm chứng đi kèm case; case chưa có `executionStatus` hiển thị
-`Not Run`. Với workbook hiện tại (`K0H2-26`, sinh lại 01/01/2027): **300/302 case
-`Passed`**, **1 case `Blocked`** (`FILE-ATT-001`), **1 case `Failed`** (`FILE-ATT-012`),
-**0 case `Not Run`** theo trạng thái lưu trong JSON. Expected HTTP 400: **37 case**;
-expected HTTP 422: **59 case**. Kết quả tổng hợp từ các lần kiểm thử DB dev, Postman,
-DB test local và kiểm thử tệp riêng tư ngày 01/01/2027. Regression Sprint-02 đầy đủ:
-`Week_3_Report.md` §5.6.
+`Not Run`. Với workbook hiện tại (`K0H2-24`, sinh ngày 01/01/2027 sau `K0H2-16` và
+các PR Sprint-03):
 
-## Số liệu tại lần sinh gần nhất (01/01/2027 — `K0H2-26`)
+- **Phạm vi 20 file gốc (263 case sau `K0H2-16`):** **263/263 `Passed`**, **0 `Failed`**,
+  **0 `Not Run`** (expected HTTP 400: 31 case; expected HTTP 422: 56 case).
+- **Toàn bộ 23 file / 302 case:** **300 `Passed`**, **1 `Failed`** (`FILE-ATT-012` —
+  bug P1 `[FILE-FIX]`), **1 `Blocked`** (`FILE-ATT-001` — thiếu API/socket tạo tin nhắn
+  kèm tệp), **0 `Not Run`** (expected HTTP 400: 37 case; expected HTTP 422: 59 case).
+  Đối chiếu Excel ↔ JSON: **23 sheet test case + `INDEX` = 24 sheet / 302 case, 0 lệch**.
+
+## Số liệu tại lần sinh gần nhất (01/01/2027)
 
 | Sheet | File JSON | Actor | Số case | 2xx/3xx | 4xx/5xx |
 | --- | --- | --- | ---: | ---: | ---: |
 | `kyc-approval` | `admin/kyc-approval.json` | admin | 9 | 6 | 3 |
 | `post-moderation` | `admin/post-moderation.json` | admin | 9 | 4 | 5 |
-| `appointment-self-booking` | `appointment/appointment-self-booking.json` | tenant | 7 | 0 | 7 |
+| `appointment-self-booking` | `appointment/appointment-self-booking.json` | landlord | 7 | 0 | 7 |
 | `appointment` | `appointment/appointment.json` | tenant | 24 | 8 | 16 |
 | `rental-request` | `appointment/rental-request.json` | tenant | 21 | 7 | 14 |
 | `auth-login` | `auth/auth-login.json` | auth | 5 | 1 | 4 |
