@@ -136,7 +136,7 @@
   },
   {
     "case_id": "STAFF-MEM-005",
-    "description": "LANDLORD moi nhan vien voi permission ADMIN khong thuoc enum (400)",
+    "description": "LANDLORD moi nhan vien voi permission ADMIN khong thuoc enum (422)",
     "actor": "user",
     "preconditions": [
       "landlord_exists",
@@ -171,7 +171,7 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400; success=false; API từ chối permission ADMIN. Jira ghi 422, backend dùng 400 cho mọi lỗi validation; cần nhóm xác nhận cập nhật mô tả."
+    "actualResult": "Postman trên code cũ trả 400; integration test trên CI (Sprint-03 mới) trả 422, đúng Jira."
   },
   {
     "case_id": "STAFF-MEM-006",
