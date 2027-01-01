@@ -79,7 +79,7 @@
   },
   {
     "case_id": "AUTH-LOGIN-003",
-    "description": "Email sai định dạng bị chặn ở tầng validate (400)",
+    "description": "Email sai định dạng bị chặn ở tầng validate (422)",
     "actor": "auth",
     "preconditions": [],
     "request": {
@@ -96,7 +96,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -109,12 +109,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: email)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = email · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: email)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "AUTH-LOGIN-004",
-    "description": "Mật khẩu rỗng vi phạm min(1) của loginSchema (400)",
+    "description": "Mật khẩu rỗng vi phạm min(1) của loginSchema (422)",
     "actor": "auth",
     "preconditions": [],
     "request": {
@@ -131,7 +131,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -144,8 +144,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: password)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = password · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: password)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "AUTH-LOGIN-005",

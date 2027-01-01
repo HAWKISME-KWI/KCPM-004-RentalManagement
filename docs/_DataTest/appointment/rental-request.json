@@ -107,7 +107,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -119,10 +119,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": {
-      "status": 400
-    },
-    "notes": "HTTP status đúng mong đợi."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = moveInDate · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: {\"status\":400}. Ghi chú lần chạy cũ: HTTP status đúng mong đợi. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "REQ-004",
@@ -149,7 +147,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -161,10 +159,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": {
-      "status": 400
-    },
-    "notes": "HTTP status đúng mong đợi."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = moveInDate · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: {\"status\":400}. Ghi chú lần chạy cũ: HTTP status đúng mong đợi. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "REQ-005",
@@ -191,7 +187,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -203,10 +199,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": {
-      "status": 400
-    },
-    "notes": "HTTP status đúng mong đợi."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = leaseTermMonths · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: {\"status\":400}. Ghi chú lần chạy cũ: HTTP status đúng mong đợi. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "REQ-006",
@@ -233,7 +227,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -245,10 +239,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": {
-      "status": 400
-    },
-    "notes": "HTTP status đúng mong đợi."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = leaseTermMonths · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: {\"status\":400}. Ghi chú lần chạy cũ: HTTP status đúng mong đợi. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "REQ-007",
@@ -550,7 +542,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -562,10 +554,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": {
-      "status": 400
-    },
-    "notes": "HTTP 400 — validate `status`: enum chỉ nhận APPROVED|REJECTED|CANCELLED|SIGNED."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = status · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: {\"status\":400}. Ghi chú lần chạy cũ: HTTP 400 — validate `status`: enum chỉ nhận APPROVED|REJECTED|CANCELLED|SIGNED. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "REQ-015",
@@ -667,7 +657,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -679,10 +669,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": {
-      "status": 400
-    },
-    "notes": "HTTP 400 — validate `occupantsCount`: \"Too big: expected number to be <=50\"."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = occupantsCount · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: {\"status\":400}. Ghi chú lần chạy cũ: HTTP 400 — validate `occupantsCount`: \"Too big: expected number to be <=50\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "REQ-018",
@@ -709,7 +697,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false
       },
@@ -721,10 +709,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": {
-      "status": 400
-    },
-    "notes": "HTTP 400 — validate `note`: \"Too big: expected string to have <=5000 characters\"."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = note · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: {\"status\":400}. Ghi chú lần chạy cũ: HTTP 400 — validate `note`: \"Too big: expected string to have <=5000 characters\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "REQ-019",
