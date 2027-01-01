@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import {
   CalendarDays,
@@ -381,9 +382,12 @@ function BookViewingContent() {
 
               {/* Room Card Mini */}
               <div className="flex gap-3 items-center">
-                <img
+                <Image
                   src={resolveMediaUrl(post?.images?.[0]?.imageUrl) ?? "/images/default-room.svg"}
                   alt={post?.title ?? "Phòng thuê"}
+                  width={64}
+                  height={64}
+                  sizes="64px"
                   className="size-16 rounded-[8px] object-cover shrink-0"
                 />
                 <div className="min-w-0">

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   CalendarDays,
   Clock,
@@ -323,9 +324,12 @@ export default function TenantAppointmentsPage() {
               }`}
             >
               <div className="flex gap-4 items-start min-w-0">
-                <img
+                <Image
                   src={apt.roomImage}
                   alt={apt.roomTitle}
+                  width={96}
+                  height={96}
+                  sizes="96px"
                   className="size-24 rounded-[10px] object-cover shrink-0"
                 />
                 <div className="space-y-1.5 min-w-0">

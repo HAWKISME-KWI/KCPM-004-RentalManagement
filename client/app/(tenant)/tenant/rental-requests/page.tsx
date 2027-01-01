@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import {
   CheckCircle2,
@@ -126,9 +127,12 @@ export default function TenantRentalRequestsPage() {
           >
             {/* Top Card Row */}
             <div className="flex gap-4 items-start min-w-0">
-                <img
+                <Image
                   src={req.roomImage}
                   alt={req.roomTitle}
+                  width={96}
+                  height={96}
+                  sizes="96px"
                   className="size-24 rounded-[10px] object-cover shrink-0"
                 />
 
