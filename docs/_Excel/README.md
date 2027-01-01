@@ -10,7 +10,7 @@ Workbook được sinh hoàn toàn tự động từ JSON — không sửa tay r
 
 | File | Nội dung |
 | --- | --- |
-| `example-test-cases.xlsx` | Sinh từ 20 file JSON (263 test case): sheet `INDEX` + 20 sheet test case `kyc-approval`, `post-moderation`, `appointment`, `rental-request`, `auth-login`, `auth-rbac`, `auth-refresh-logout`, `auth-register`, `auth-verify`, `access-guard`, `kyc-guard`, `post-search-bva`, `post-search`, `contract-lifecycle`, `invoice-flow`, `kyc-flow`, `occupancy-flow`, `post-lifecycle`, `user-favorites`, `user-profile`. |
+| `example-test-cases.xlsx` | Sinh từ 23 file JSON (302 test case): sheet `INDEX` + 23 sheet test case `kyc-approval`, `post-moderation`, `appointment-self-booking`, `appointment`, `rental-request`, `auth-login`, `auth-rbac`, `auth-refresh-logout`, `auth-register`, `auth-verify`, `access-guard`, `kyc-guard`, `post-search-bva`, `post-search`, `protected-attachments`, `contract-lifecycle`, `invoice-flow`, `kyc-flow`, `occupancy-flow`, `post-lifecycle`, `staff-membership`, `user-favorites`, `user-profile` → **24 sheet** (kể cả `INDEX`). |
 
 Workbook được sinh bằng [`../../scripts/generate-testcase-excel.mjs`](../../scripts/generate-testcase-excel.mjs)
 và có test tại [`../../scripts/generate-testcase-excel.test.mjs`](../../scripts/generate-testcase-excel.test.mjs).
@@ -82,17 +82,20 @@ theo `Passed` / `Failed` / `Blocked`.
 
 Ba cột cuối được **điền sẵn từ JSON** (`executionStatus`, `actualResult`, `notes`)
 để kết quả kiểm chứng đi kèm case; case chưa có `executionStatus` hiển thị
-`Not Run`. Với workbook hiện tại (K0H2-16): **263 case `Passed`**, **0 case `Failed`**,
-**0 case `Not Run`** theo trạng thái lưu trong JSON. Expected HTTP 400: 31 case;
-expected HTTP 422: 56 case. Kết quả tổng hợp từ các lần kiểm thử DB dev, Postman và
-kiểm thử lại trên DB test local. Review hồi quy đầy đủ theo K0H2-23.
+`Not Run`. Với workbook hiện tại (`K0H2-26`, sinh lại 01/01/2027): **300/302 case
+`Passed`**, **1 case `Blocked`** (`FILE-ATT-001`), **1 case `Failed`** (`FILE-ATT-012`),
+**0 case `Not Run`** theo trạng thái lưu trong JSON. Expected HTTP 400: **37 case**;
+expected HTTP 422: **59 case**. Kết quả tổng hợp từ các lần kiểm thử DB dev, Postman,
+DB test local và kiểm thử tệp riêng tư ngày 01/01/2027. Regression Sprint-02 đầy đủ:
+`Week_3_Report.md` §5.6.
 
-## Số liệu tại lần sinh gần nhất (29/12/2026)
+## Số liệu tại lần sinh gần nhất (01/01/2027 — `K0H2-26`)
 
 | Sheet | File JSON | Actor | Số case | 2xx/3xx | 4xx/5xx |
 | --- | --- | --- | ---: | ---: | ---: |
 | `kyc-approval` | `admin/kyc-approval.json` | admin | 9 | 6 | 3 |
 | `post-moderation` | `admin/post-moderation.json` | admin | 9 | 4 | 5 |
+| `appointment-self-booking` | `appointment/appointment-self-booking.json` | tenant | 7 | 0 | 7 |
 | `appointment` | `appointment/appointment.json` | tenant | 24 | 8 | 16 |
 | `rental-request` | `appointment/rental-request.json` | tenant | 21 | 7 | 14 |
 | `auth-login` | `auth/auth-login.json` | auth | 5 | 1 | 4 |
@@ -104,14 +107,16 @@ kiểm thử lại trên DB test local. Review hồi quy đầy đủ theo K0H2-
 | `kyc-guard` | `public/kyc-guard.json` | public | 2 | 0 | 2 |
 | `post-search-bva` | `public/post-search-bva.json` | public | 13 | 5 | 8 |
 | `post-search` | `public/post-search.json` | public | 11 | 5 | 6 |
+| `protected-attachments` | `public/protected-attachments.json` | public | 12 | 6 | 6 |
 | `contract-lifecycle` | `user/contract-lifecycle.json` | user | 24 | 11 | 13 |
 | `invoice-flow` | `user/invoice-flow.json` | user | 16 | 7 | 9 |
 | `kyc-flow` | `user/kyc-flow.json` | user | 23 | 5 | 18 |
 | `occupancy-flow` | `user/occupancy-flow.json` | user | 12 | 7 | 5 |
 | `post-lifecycle` | `user/post-lifecycle.json` | user | 11 | 4 | 7 |
+| `staff-membership` | `user/staff-membership.json` | user | 20 | 7 | 13 |
 | `user-favorites` | `user/user-favorites.json` | user | 5 | 3 | 2 |
 | `user-profile` | `user/user-profile.json` | user | 6 | 2 | 4 |
-| **Tổng** | **20 file** | | **263** | **90** | **173** |
+| **Tổng** | **23 file** | | **302** | **103** | **199** |
 
 Không tính `_examples/example.json` (2 case minh hoạ định dạng, không chạy trực tiếp).
 Dòng `Generated:` trên sheet `INDEX` lấy theo ngày UTC nên có thể lệch 1 ngày so

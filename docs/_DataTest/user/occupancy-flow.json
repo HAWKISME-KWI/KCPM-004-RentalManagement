@@ -402,8 +402,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware, người thực hiện xác nhận 29/12/2026.",
-    "notes": "Chuẩn bị bằng POST /api/v1/occupancy-declarations của tenant04 với occupants=2 sau OCC-VERIFY-010. Lưu data.id làm reject_id. Bản 3 người chuyển SUPERSEDED, bản 2 người PENDING. [OCC-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = reason. POST chuẩn bị trả 201 PENDING. · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
+    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware (29/12/2026); Nguyễn Thị Thanh Trúc xác nhận lại qua HTTP trên DB dev ngày 01/01/2027 sau merge K0H2-16 (HTTP 422, errors[].field = reason).",
+    "notes": "Chuẩn bị bằng POST /api/v1/occupancy-declarations của tenant04 với occupants=2 sau OCC-VERIFY-010. Lưu data.id làm reject_id. Bản 3 người chuyển SUPERSEDED, bản 2 người PENDING. [OCC-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. K0H2-24 (01/01/2027, Nguyễn Thị Thanh Trúc): xác nhận độc lập trên DB dev (server/.env), Passed. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = reason. POST chuẩn bị trả 201 PENDING. · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
   },
   {
     "case_id": "OCC-REJECT-012",

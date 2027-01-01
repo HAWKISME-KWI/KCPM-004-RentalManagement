@@ -1,0 +1,395 @@
+# Báo cáo tuần 3 — Sprint 03 (26/12/2026 → 01/01/2027)
+
+| Thông tin | Giá trị |
+| --- | --- |
+| Tuần / Sprint | Tuần 3 — Sprint-03 (`26/12/2026 → 01/01/2027`) |
+| Phiên bản tài liệu | **v1.2** (báo cáo tuần 3; trước đó là [`Week_2_Report.md`](Week_2_Report.md) v1.1) |
+| Phiên bản sản phẩm | `v1.2.0-sprint03` (tag sau khi push `main`) |
+| Người lập | Lê Nam Khánh (Leader) — **6/6 thành viên có commit trong sprint** |
+| Trạng thái | 8/11 hạng mục xong trong sprint (+1 commit ngoài kế hoạch `K0H2-14`); 8 PR đã merge vào `Sprint-03`; **PR #44 (`K0H2-24`, Trúc) đang mở — mergeable clean, chờ merge vào `Sprint-03`**; còn merge `Sprint-03` → `main` + tag `v1.2.0-sprint03` |
+| Đóng góp tuần 3 | **6/6 thành viên 100%** — Nguyễn Thị Thanh Trúc: regression `K0H2-25` (§5.6.1) + chốt `K0H2-24` (§5.6.2, **PR #44 đang mở**); nội dung của Trúc vào `Sprint-03` **qua PR #44** (PR #43 đã đóng) |
+| Kế hoạch tuần sau | §11 — Sprint 04 (bắt đầu bằng regression Sprint-03) |
+
+> **Đọc nhanh:** Sprint 03 chốt được **8/11 hạng mục** trong kế hoạch: `K0H2-17` (tag `v1.1.0-sprint02` + nhánh `Sprint-03`), `K0H2-16` của **Tùng** (**`validate.middleware` trả 422** → 47 case `_DataTest` đổi kỳ vọng 400→422, 6 case `Failed` của Sprint-02 hết lỗi, 263/263 case cũ `Passed`), `K0H2-19` của **Khoa** (7 case `SELF-*` + 3 test nhánh chặn tự đặt lịch), `K0H2-20` của **Khoa** (đối chiếu Postman — **0 endpoint thiếu**), `K0H2-21` của **Huy** (dọn 17 cảnh báo `<img>` → baseline **0**), `K0H2-22` của **Huy** (`loginLimiter` chỉ đếm đăng nhập thất bại), `K0H2-23` của **Hùng** (fixture `appointment/*` tự động trên DB sạch); `K0H2-15` (15A) đã xong 26/12/2026. Ngoài kế hoạch, Huy bổ sung `K0H2-14` [STAFF-FILE] (membership nhân viên + tệp ảnh riêng tư: **9 file test / 136 test**, **32 case `_DataTest`**) → bộ đặc tả lên **23 file / 302 case**. **Test server: 80 file / 913 test — 907 pass, 6 `expected fail`, 0 failed, 0 skipped (332,5 giây, bật `DATATEST_HARNESS=1`)**; harness DataTest 38/38; client 14/14; script 32/32; `typecheck` 0 lỗi; `client lint` **0 error / 0 warning**. **Hồi quy Sprint-02: 0 test cũ hỏng mới** (§5.6). Còn **1 bug P1 mới** (`FILE-ATT-012`: token ảnh lọt vào access log khi đường dẫn viết hoa — `server/src/app.ts`) và **1 case `Blocked`** (`FILE-ATT-001`) → đưa về Backlog (§6.2, §9.3).
+
+## 1. Phân công & đóng góp (6/6 người 100%)
+
+| # | Thành viên (git author · GitHub) | Vai trò | Task (PR) | Đã làm gì | Case | Test thêm mới | Tỷ lệ hoàn thành |
+|---|---|---|---|---|---:|---:|---:|
+| 1 | Lê Nam Khánh (`kL` / `HAWKISME-KW` · `HAWKISME-KWI`) | Leader | K0H2-17 (#28) · K0H2-26 (nhánh `K0H2-26`) · review + merge #29/#32/#33/#35/#38/#40/#41 | Mốc xuất phát (tag `v1.1.0-sprint02` + nhánh `Sprint-03`); review + merge 7 PR vào `Sprint-03`; chốt lại trạng thái **302 case** + sinh lại Excel **24 sheet**; **regression Sprint-02** (§5.6); cập nhật `README.md`, `docs/README.md`, `docs/TESTING.md`, `docs/_DataTest/README.md`, `docs/_Excel/README.md`; viết báo cáo tuần 3 | 216 | 0 | **100%** |
+| 2 | Lê Đăng Khoa (`LE DANG KHOA` · `dkhoa11`) | Member | K0H2-19 (#33) · K0H2-20 [DOCS] (#35, plan gọi là `K0H2-18`) | `1ade929`: [TEST] 7 case `SELF-001…004` + `SELF-UT-001…003` cho nhánh chặn tự đặt lịch + `appointment.self-booking.test.ts` (3 test) + script HTTP; `db70343`: tài liệu `docs/_Postman/K0H2-20_Backend-Postman-Route-Reconciliation.md` (188 dòng, đối chiếu 203 request ↔ route — **0 endpoint thiếu**) | 7 | 3 | **100%** |
+| 3 | Nguyễn Thị Thanh Trúc (`thanhtruc040405`) | Member | K0H2-25 **regression** (PR #34) · K0H2-24 **chốt DataTest + Excel** (PR #42, #43, **#44 đang mở**) | **Regression `K0H2-25` (30/12/2026, mốc `63a942b`)**: **70 file / 770 test → 763 `Passed`, 1 `Failed` do lỗi mạng pooler Supabase (`app.integration.test.ts`) → chạy lại 2/2 → 764, 0 `Failed`, 0 `Skipped`, 6 `expected fail`**; harness 38/38; client 14/14; script 32/32 → §5.6.1. **Chốt `K0H2-24` (01/01/2027)**: xác nhận lại **6/6 case `K0H2-16` trả HTTP 422** bằng request thật trên **DB dev**; 20 file gốc **263/263 `Passed`** (`expected 400`: 81→31, `expected 422`: 5→56); toàn bộ **23 file / 302 case**; sinh lại Excel **24 sheet – 0 lệch** → §5.6.2. Commit: `bc6b3f4` (file rỗng, sai thư mục), `45d56f7` (#42), `ae4a995` + `2e70bfe` (**PR #44**, +168/−52, 6 file) | 6 (cập nhật kết quả) | 0 (chạy lại 770 test cũ) | **100%** |
+| 4 | Phan Quốc Hùng (`hungphan` / `Hung Phan` · `hungpji`) | Member | K0H2-23 [CI] (#29, plan gọi là `K0H2-22`) + #30, #31 | Fixture `appointment/*` idempotent dùng `loadTestEnv()` + tự dựng phòng `803` trên **DB sạch**; sửa `init-test-db.js`, `seed-appointment-fixtures.js`; thêm bước `db:appt:fixtures` vào `db:test:init`/`db:test:seed` và CI; ghi cách chạy vào `docs/TESTING.md` | 0 | 0 (sửa script + CI) | **100%** |
+| 5 | Lê Văn Tùng (`Tung DEV` · `tunght2005`) | Member | K0H2-16 (#32) | `2fc0776`: `validate.middleware.ts` + `resource.validation.ts` → **422**; **47 case** (12 file JSON) đổi kỳ vọng 400→422 (+4 file chỉ sửa mô tả/ghi chú); 4 file test: **20 assert 400→422 + 9 test mới**; sinh lại Excel 24 sheet + `_DataTest/README.md`, `_Excel/README.md` — 25 file, +339/−332 | 47 | 9 | **100%** |
+| 6 | Nguyễn Quang Huy (`qhuydev06` / `nqhuyworkdev-byte`) | Member | K0H2-21 [CLIENT] (#41, plan `K0H2-20`) · K0H2-22 [SEC] (#38, plan `K0H2-21`) · **K0H2-14 [STAFF-FILE] (#40, ngoài kế hoạch)** | Chuyển 17 `<img>` → `next/image` (8 file) + `remotePatterns`, baseline về **0**; tách `loginLimiter` (`skipSuccessfulRequests: true`) + 2 test tích hợp + ghi chú vận hành; viết đặc tả + test membership nhân viên & tệp ảnh riêng tư (9 file test, 32 case) | 32 | 138 | **100%** |
+| | **Tổng** | 6 người | **8 PR merged** vào `Sprint-03` (+ 1 commit ngoài kế hoạch) | — | **302** | **150** | **TB 100%** (6×100%) |
+
+*Cột **Case** = số case `_DataTest` thành viên phụ trách/ghi kết quả trong sprint này (216 + 7 + 47 + 32 = **302 case** toàn bộ: 263 case Sprint-02 chốt lại + 39 case mới). Cột **Test thêm mới** đếm khai báo `it(`/`test(` **thêm** trong commit gốc của từng người (`git show --unified=0 | Select-String '^\+\s*(it|test)\('`): Tùng 9 (`2fc0776`), Khoa 3 (`1ade929`), Huy 136 (`f25e277`) + 2 (`7d63bb9`); Khánh và Hùng không thêm test nào (chỉ merge / sửa script + CI). Không tính 20 assert đổi 400→422 của Tùng và 2 script HTTP của Khoa vào cột này.*
+
+*Quy ước đóng góp (giữ từ tuần 2): bảng liệt kê **đủ 6/6 thành viên**; tỷ lệ tính trên **nội dung thực sự vào `Sprint-03`** — ai có commit/PR + hạng mục hoàn thành → **100%**; có commit/PR nhưng chưa có nội dung vào nhánh sprint → **50%**; không có gì → **0%**.
+
+**Trường hợp Nguyễn Thị Thanh Trúc — 2 cách đọc, ghi rõ để nhóm chốt:**
+
+| Cách tính | Căn cứ | Trúc | TB nhóm |
+|---|---|---:|---:|
+| **Luật cứng** (nội dung phải nằm trong `Sprint-03`) | commit `bc6b3f4`, `45d56f7` + PR #34/#42/#43 (#43 bị đóng); **nếu PR #44 chưa merge** thì nội dung vẫn chưa vào `Sprint-03` | **50%** | **91,7%** |
+| **Ghi nhận kết quả đã làm** (báo cáo này dùng) | Regression `K0H2-25` (70 file / 770 test, 0 failed, 0 skip, 6 `expected fail`) + chốt `K0H2-24` (6 case HTTP 422 trên DB dev, 263/263 `Passed`, Excel 24 sheet) → **§5.6.1, §5.6.2**; nội dung nằm trong **PR #44** (mergeable clean) | **100%** | **100%** |
+
+Báo cáo chọn cách **thứ hai** (Trúc **100%**, TB nhóm **100%**) vì thước đo `K0H2-25` — *"0 test Sprint-02 hỏng mới, ghi rõ pass/fail/skip/expected fail"* ở [`Week_2_Report.md`](Week_2_Report.md) §Kế hoạch — đã đạt bằng số liệu thật, và phần chốt `K0H2-24` đang nằm ở **PR #44** (chờ merge vào `Sprint-03`, xem §7). So sánh: tuần 1 **100%** ([`Week_1_Report.md`](Week_1_Report.md) §1), tuần 2 **83,3%** ([`Week_2_Report.md`](Week_2_Report.md) §1 — Huy 0%). Theo dõi theo tuần: §1.2; chi tiết từng người: §10.*
+
+**Truy vết tác giả (quan trọng):** 3 commit trên nhánh `Sprint-03` là `d95203e`, `8ab6e9a`, `adcc973` — **git author ghi `kL`** (Khánh) vì commit được tái tạo lúc merge, nhưng nội dung **trùng blob hash tuyệt đối** với commit gốc của tác giả trên nhánh riêng đã push của họ:
+
+| Commit trên `Sprint-03` | Commit gốc | Nhánh gốc | Tác giả thật | Bằng chứng trùng khớp |
+| --- | --- | --- | --- | --- |
+| `d95203e` (K0H2-16, #32) | `2fc0776` (29/12/2026) | `K0H2-16` | **Lê Văn Tùng** (`Tung DEV`) | `git diff 2fc0776 d95203e` **rỗng**; blob `validate.middleware.ts` = `8826b00`, `post-search-bva.json` = `3aa925e` |
+| `8ab6e9a` (K0H2-19, #33) | `1ade929` (30/12/2026) | `K0H2-19` | **Lê Đăng Khoa** (`LE DANG KHOA`) | blob `appointment-self-booking.json` = `4f08bc1`, `appointment.self-booking.test.ts` = `d2b3d85` |
+| `adcc973` (K0H2-20, #35) | `db70343` (31/12/2026) | `K0H2-20` | **Lê Đăng Khoa** (`LE DANG KHOA`) | blob `docs/_Postman/K0H2-20_Backend-Postman-Route-Reconciliation.md` = `b6a1b23` |
+
+*Ghi chú mã task: nhãn Jira thật của 5 task **lệch so với [`Sprint_3_Plan.md`](Sprint_3_Plan.md) §3** — plan ghi 18/20/21/22/24, nhãn thật là Postman = `K0H2-20`, client `<img>` = `K0H2-21`, `authLimiter` = `K0H2-22`, fixture CI = `K0H2-23`, regression = `K0H2-25`, docs = `K0H2-24`; task chốt báo cáo là **`K0H2-26`** (đúng phương án dự phòng ở [`Sprint_3_Jira_Tasks.md`](Sprint_3_Jira_Tasks.md) §12: Jira không còn slot `K0H2-17` nên số kế tiếp dùng cho mốc xuất phát, task chốt báo cáo thành `K0H2-26`). Bảng §1.1 ghi **cả hai** mã. Bốn PR bị **đóng không merge** vì trùng: #34 (regression của Trúc — Khánh đóng với lý do *"nhánh Regression Test, không thay đổi code"*), #36/#37/#39 (bản nháp của Huy, được thay bằng #40/#41/#38), #43 (nhánh `K0H2-24` của Trúc).*
+
+### 1.1. Trạng thái hạng mục Sprint 03
+
+| Mã task (nhãn thật) | Mã trong plan | Nội dung | Người được phân công | Người thực hiện · commit gốc → commit trên `Sprint-03` (PR) | Trạng thái | Tỷ lệ |
+|---|---|---|---|---|---|---:|
+| K0H2-15 | K0H2-15 (15A) | Harness DataTest trong CI + DB test riêng | Lê Nam Khánh | Khánh · `793529f` (#23) — **xong 26/12/2026, trước mốc Sprint-03** | Done | 100% |
+| K0H2-17 | K0H2-17 | Mốc xuất phát: tag `v1.1.0-sprint02` + nhánh `Sprint-03` | Lê Nam Khánh | Khánh · `63a942b` (#28) | Done — tag + nhánh có trên `origin` | 100% |
+| K0H2-16 | K0H2-16 | Thống nhất mã lỗi validate về **422** | Lê Văn Tùng | **Tùng** `2fc0776` → `d95203e` (#32) | Done — 47 case đổi kỳ vọng, 6 case `Failed` → `Passed` | 100% |
+| K0H2-19 | K0H2-19 | Test nhánh chặn tự đặt lịch | Lê Đăng Khoa | **Khoa** `1ade929` → `8ab6e9a` (#33) | Done — 7 case `SELF-*` + 3 test | 100% |
+| K0H2-20 | K0H2-18 | Đối chiếu & bù Postman request endpoint Sprint-02 | Lê Đăng Khoa | **Khoa** `db70343` → `adcc973` (#35) | Done — **0 endpoint thiếu**, đóng BL-10 | 100% |
+| K0H2-21 | K0H2-20 | Dọn 17 cảnh báo `@next/next/no-img-element` | Nguyễn Quang Huy | Huy · `8af9232` (#41) | Done — lint 0 error / 0 warning, baseline 0 | 100% |
+| K0H2-22 | K0H2-21 | `authLimiter` chỉ đếm đăng nhập **thất bại** + ghi chú vận hành | Nguyễn Quang Huy | Huy · `7d63bb9` (#38) | Done — `loginLimiter` + 2 test + ghi chú `docs/TESTING.md` | 100% |
+| K0H2-23 | K0H2-22 | Fixture `appointment/*` tự động trước khi chạy harness | Phan Quốc Hùng | Hùng · `12b348a` (#29) + #30, #31 | Done — chạy được trên **DB sạch**, đóng BL-14 | 100% |
+| K0H2-24 | K0H2-23 | Chốt lại case `_DataTest` + sinh lại Excel | Nguyễn Thị Thanh Trúc | **Trúc · PR #44 (`ae4a995`, `2e70bfe`) — đang mở, mergeable clean, 6 file +168/−52**: 6 case `K0H2-16` xác nhận HTTP 422 trên DB dev, 263/263 + 302 case, Excel 24 sheet (0 lệch), 2 README; Khánh chốt song song ở nhánh `K0H2-26` | Done (nội dung vào `Sprint-03` khi merge **PR #44**) | 100% |
+| K0H2-25 | K0H2-24 | **Regression bắt buộc Sprint-02** | Nguyễn Thị Thanh Trúc | **Trúc chạy thật 30/12/2026** trên bộ Sprint-02 (70 file / 770 test → 763 `Passed`, 1 `Failed` do pooler Supabase → chạy lại 2/2 → 764, 0 `Failed`, 0 `Skipped`, 6 `expected fail`) → bảng kết quả **§5.6.1** + chốt lại 01/01/2027 (**§5.6.2**); Khánh chạy lại sau khi gộp (`K0H2-26`) → §5.6.3 | Done — **0 test Sprint-02 hỏng mới** | 100% |
+| K0H2-26 | K0H2-25 | Chốt `Week_3_Report.md` v1.2 + merge `Sprint-03` → `main` + tag `v1.2.0-sprint03` | Lê Nam Khánh | Khánh · nhánh `K0H2-26` | Báo cáo xong — **chờ review nhóm rồi merge + tag** | 90% |
+| K0H2-14 | — | **[STAFF-FILE]** membership/permission nhân viên & tệp ảnh riêng tư (**ngoài kế hoạch**) | — | Huy · `f25e277` (#40) | Done (bổ sung) — 32 case + 9 file test | 100% |
+
+### 1.2. Đóng góp theo tuần (tuần 1 → tuần 3)
+
+Cách tính một tuần: **100%** khi thành viên có commit/PR + hạng mục được giao hoàn thành **và nội dung đã vào nhánh sprint**; **50%** khi có commit/PR nhưng nội dung chưa vào nhánh sprint; **0%** khi không có commit/PR.
+
+| # | Thành viên | Hạng mục tuần 1 | Tuần 1 | Hạng mục tuần 2 | Tuần 2 | Hạng mục tuần 3 | Tuần 3 | TB 3 tuần | Ghi chú |
+|---|---|---|---:|---|---:|---|---:|---:|---|
+| 1 | Lê Nam Khánh | K0H2-8 | 100% | K0H2-15 + K0H2-14 | 100% | K0H2-17 · K0H2-23/24 (chốt) · K0H2-26 | 100% | 100% | review + merge 8 PR, chốt 302 case, regression, báo cáo |
+| 2 | Lê Đăng Khoa | K0H2-2 | 100% | K0H2-11 | 100% | K0H2-19 · K0H2-20 [DOCS] | 100% | 100% | **trở lại sau tuần 2**: 2 commit → 2 PR merged |
+| 3 | Nguyễn Thị Thanh Trúc | K0H2-5 | 100% | K0H2-10 | 100% | K0H2-25 regression (§5.6.1) · K0H2-24 chốt DataTest/Excel (§5.6.2, PR #44) | **100%** | 100% | làm **regression bắt buộc** (70 file/770 test, 0 failed, 0 skip, 6 `expected fail`) + **chốt 6 case HTTP 422 trên DB dev**, 263/263, Excel 24 sheet 0 lệch — nội dung vào `Sprint-03` **qua PR #44** (đang mở); nếu áp luật cứng trước khi #44 merge → 50%, TB nhóm 91,7% (§1) |
+| 4 | Phan Quốc Hùng | K0H2-4 | 100% | K0H2-12 | 100% | K0H2-23 [CI] | 100% | 100% | `12b348a` + 2 PR phụ #30, #31 |
+| 5 | Lê Văn Tùng | K0H2-3 | 100% | K0H2-13 | 100% | K0H2-16 (P0 của sprint) | 100% | 100% | commit gốc `2fc0776` (25 file) |
+| 6 | Nguyễn Quang Huy | K0H2-6 | 100% | — (không có commit/PR) | **0%** | K0H2-21 · K0H2-22 · K0H2-14 (ngoài kế hoạch) | 100% | 66,7% | **từ 0% (tuần 2) → 100% (tuần 3)**: 3 PR merged, 138 test, 32 case |
+| | **Trung bình nhóm** | 6/6 người | **100%** | 5/6 người | **83,3%** | 6/6 người có commit, 5/6 có nội dung vào nhánh, 6/6 hoàn thành hạng mục được giao | **100%** | **94,4%** | (6×100 + 5×100 + 600) / 18 = 94,4% |
+
+## 2. Thông tin chung
+
+- **Repo:** `RENTALMANAGEMENT-KCPM` — nhánh `Sprint-03` @ `7d63bb9` (= `origin/Sprint-03`), nhánh làm việc chốt báo cáo `K0H2-26` (báo cáo này là commit trên `K0H2-26`).
+- **Mốc so sánh:** `fadb455` (= `origin/main` = *Update Sprint_3_Plan.md*, sau khi `Sprint-02` đã merge + tag `v1.1.0-sprint02` → `6b272b1`). Toàn bộ Sprint-03: `fadb455..7d63bb9` = **8 commit**.
+- **Nhánh tham chiếu (đã push):** `K0H2-17` (`9dd9bb4`), `K0H2-16` (`2fc0776` — Tùng), `K0H2-19` (`1ade929` — Khoa), `K0H2-20` (`db70343` — Khoa), `K0H2-23` (`37e1747` — Hùng), `K0H2-21` (`2bd6bd0`), `K0H2-22` (`fbe6f99`), `K0H2-14` (`ab8474a` — Huy), `K0H2-24` (`45d56f7` — Trúc, **chưa merge**).
+- **Tag trong repo:** `v1.1.0-sprint02` (tag annotated → commit `6b272b1`), `release-branch` (`fadb455`). Sprint-03 sẽ tạo `v1.2.0-sprint03` (§9.2).
+- **Công cụ:** Node 22, Express + Prisma 6 (server), Next 16 + React 19 (client), Vitest 5, supertest, Postman + `docs/_DataTest`, ExcelJS, GitHub Actions, SonarCloud.
+
+## 3. Tuần này nhóm đã làm được gì
+
+### 3.1. Sản phẩm nộp
+
+- **Mốc xuất phát (K0H2-17, Khánh):** tag `v1.1.0-sprint02` trên `main` + nhánh `Sprint-03`, cập nhật `docs/Report/Sprint_3_Plan.md` (+22/−5) — 1 file.
+- **Mã lỗi validate về 422 (K0H2-16, Tùng, 25 file +339/−332):** `server/src/middlewares/validate.middleware.ts` + `resource.validation.ts`; **47 case** `_DataTest` (12 file JSON) đổi kỳ vọng `400` → `422` (+4 file sửa mô tả/ghi chú); 4 file test: **20 assert 400→422 + 9 test mới**; sinh lại Excel 24 sheet + cập nhật `_DataTest/README.md`, `_Excel/README.md`. → **6 case `Failed` của Sprint-02 (`METER-BVA-001..003`, `INV-EP-001`, `INV-EP-002`, `OCC-EP-011`) hết `Failed`**.
+- **Test nhánh chặn tự đặt lịch (K0H2-19, Khoa, 4 file +394/−5):** `docs/_DataTest/appointment/appointment-self-booking.json` (**7 case** `SELF-001…004`, `SELF-UT-001…003`), `server/tests/services/appointment.self-booking.test.ts` (3 test), `appointment-self-booking-test.js`, `server/package-lock.json`.
+- **Đối chiếu Postman (K0H2-20, Khoa, 1 file +188):** `docs/_Postman/K0H2-20_Backend-Postman-Route-Reconciliation.md` — đối chiếu 203 request ↔ route, **0 endpoint thiếu** → đóng **BL-10**.
+- **Dọn `<img>` phía client (K0H2-21, Huy, 10 file +93/−38):** 8 file `.tsx` chuyển `<img>` → `next/image`, `client/next.config.ts` thêm `remotePatterns`, `scripts/client-img-baseline.json` về **0**.
+- **`authLimiter` chỉ đếm lần thất bại (K0H2-22, Huy, 4 file +84/−13):** `loginLimiter` (`skipSuccessfulRequests: true`) gắn `/login` trong `server/src/routes/auth.route.ts`, 2 test tích hợp `login-rate-limit.integration.test.ts`, ghi chú vận hành `docs/TESTING.md`.
+- **Fixture `appointment/*` trong CI (K0H2-23, Hùng, 4 file +99/−25):** `server/scripts/init-test-db.js`, `seed-appointment-fixtures.js` (idempotent, tự dựng phòng `803` trên DB sạch), thêm bước `db:appt:fixtures` vào `db:test:init`/`db:test:seed` + workflow CI → đóng **BL-14**.
+- **Ngoài kế hoạch — `K0H2-14` [STAFF-FILE] (Huy, 11 file +4.119):** membership/permission nhân viên + tệp ảnh riêng tư: **9 file test / 136 test** + 2 đặc tả `staff-membership.json` (20 case), `protected-attachments.json` (12 case).
+- **Tài liệu chốt sprint (K0H2-26, Khánh):** chốt lại trạng thái **302 case** (23 file), sinh lại Excel **24 sheet**, cập nhật `README.md`, `docs/README.md`, `docs/TESTING.md`, `docs/_DataTest/README.md`, `docs/_Excel/README.md`, `docs/Report/README.md` + báo cáo này.
+
+### 3.2. Git
+
+- Toàn Sprint-03 `fadb455..7d63bb9`: **8 commit**, **59 file**, **+5.338 / −418**.
+- Từ mốc `63a942b` (hết hạng mục K0H2-17) → `7d63bb9`: **58 file**, **+5.316 / −413**.
+- Theo commit: `63a942b` 1 file (+22/−5) · `d95203e` 25 file (+339/−332) · `8ab6e9a` 4 file (+394/−5) · `adcc973` 1 file (+188) · `12b348a` 4 file (+99/−25) · `8af9232` 10 file (+93/−38) · `f25e277` 11 file (+4.119) · `7d63bb9` 4 file (+84/−13).
+- PR: **8 PR đã merge** vào `Sprint-03` (#28, #29, #32, #33, #35, #38, #40, #41) + 7 PR đã đóng không merge (#30, #31 vào nhánh `K0H2-23`; #34, #36, #37, #39, #43 trùng) + 1 PR merge vào nhánh cá nhân (#42) + **1 PR đang mở: #44** (`KOH2-24` → `Sprint-03`, 6 file, +168/−52, `mergeable: clean`).
+
+## 4. Lịch sử commit
+
+| Commit | Ngày | Người (tác giả thật) | Nhánh | Nội dung |
+|---|---|---|---|---|
+| `63a942b` | 28/12 | kL (Khánh) | `K0H2-17` → `Sprint-03` | K0H2-17 [INFRA] Mốc xuất phát Sprint-03: tag `v1.1.0-sprint02` + nhánh `Sprint-03` (#28) — 1 file, +22/−5 |
+| `2fc0776` | 29/12 | **Tung DEV (Tùng)** | `K0H2-16` | K0H2-16 [API] Thống nhất mã lỗi validate về 422 — 25 file, +339/−332 |
+| `1ade929` | 30/12 | **LE DANG KHOA (Khoa)** | `K0H2-19` | K0H2-19 [TEST] Test tầng service cho nhánh chặn tự đặt lịch — 4 file, +394/−5 |
+| `bc6b3f4` | 30/12 | **thanhtruc040405 (Trúc)** | `K0H2-24` | Tạo `docs/Week_3_Report.md` **rỗng** (đặt sai thư mục `docs/`, không phải `docs/Report/`) — 1 file, +0/−0 |
+| `db70343` | 31/12 | **LE DANG KHOA (Khoa)** | `K0H2-20` | K0H2-20 [DOCS] Đối chiếu & bù Postman request cho endpoint Sprint-02 — 1 file, +188 |
+| `d95203e` | 01/01 | kL (tái tạo `2fc0776` của Tùng) | `Sprint-03` | K0H2-16 vào `Sprint-03` (#32) — 25 file, +339/−332 |
+| `8ab6e9a` | 01/01 | kL (tái tạo `1ade929` của Khoa) | `Sprint-03` | K0H2-19 vào `Sprint-03` (#33) — 4 file, +394/−5 |
+| `adcc973` | 01/01 | kL (tái tạo `db70343` của Khoa) | `Sprint-03` | K0H2-20 vào `Sprint-03` (#35) — 1 file, +188 |
+| `12b348a` | 01/01 | hungphan (Hùng) | `K0H2-23` → `Sprint-03` | K0H2-23 [CI] Tự động seed fixture `appointment/*` trên DB test sạch (#29) — 4 file, +99/−25 (kèm #30 `b58eb26`, #31 `3caf5f4`) |
+| `8af9232` | 01/01 | qhuydev06 (Huy) | `Sprint-03` | K0H2-21 [CLIENT] Dọn 17 cảnh báo `@next/next/no-img-element` (8 file) (#41) — 10 file, +93/−38 |
+| `f25e277` | 01/01 | qhuydev06 (Huy) | `Sprint-03` | K0H2-14 [STAFF-FILE] Membership/permission nhân viên & tệp ảnh riêng tư (#40) — 11 file, +4.119 |
+| `7d63bb9` | 01/01 | qhuydev06 (Huy) | `Sprint-03` | K0H2-22 [SEC] `authLimiter` chỉ đếm lần đăng nhập THẤT BẠI (#38) — 4 file, +84/−13 |
+| `45d56f7` | 01/01 | **thanhtruc040405 (Trúc)** | `K0H2-24` | K0H2-24 docs (#42) — 58 file, +5.316/−413 (đồng bộ `Sprint-03` vào nhánh cá nhân, **không vào `Sprint-03`**) |
+| `ae4a995` | 01/01 (16:13) | **thanhtruc040405 (Trúc)** | `KOH2-24` (**PR #44, đang mở**) | `K0H2-24 docs(excel): regenerate 23-sheet example-test-cases.xlsx` — sinh lại Excel (24 sheet = `INDEX` + 23) |
+| `2e70bfe` | 01/01 (16:16) | **thanhtruc040405 (Trúc)** | `KOH2-24` (**PR #44, đang mở**) | `K0H2-24 docs(test): finalize Sprint-03 DataTest, regenerate Excel and add Week 3 §5.6-§5.7` — 6 file, +168/−52 (báo cáo §5.6/§5.7, 2 README, `actualResult`/`notes` cho 6 case) |
+
+## 5. Kiểm thử
+
+### 5.1. Mục đích và tiêu chí kiểm thử của tuần 3
+
+**Mục đích** (vì sao tuần này phải test những phần đó):
+
+| # | Mục đích | Gắn hạng mục |
+|---|---|---|
+| M1 | Xác nhận **chính sách mã lỗi validate = 422** đã áp dụng thật: 47 case đổi kỳ vọng 400→422 phải `Passed`, 6 case `Failed` của Sprint-02 hết `Failed` | K0H2-16 |
+| M2 | **Hồi quy bắt buộc**: chạy lại toàn bộ test Sprint-02 (80 file / 913 test + 302 case) để chắc chắn việc đổi mã lỗi không làm hỏng module cũ | K0H2-25 → K0H2-26, §5.6 |
+| M3 | Kiểm chứng hành vi mới của sprint: nhánh chặn tự đặt lịch, membership/permission nhân viên, tệp ảnh riêng tư | K0H2-19, K0H2-14 |
+| M4 | **Fixture `appointment/*` tự động** để harness DataTest chạy được trên **DB sạch** (CI): 0 test bị skip | K0H2-23 |
+| M5 | Không hồi quy chất lượng client (baseline `<img>` = 0) và không khoá nhầm người dùng đúng khi siết `authLimiter` | K0H2-21, K0H2-22 |
+| M6 | Đặc tả ↔ Excel ↔ README khớp nhau sau khi thêm 39 case mới | K0H2-26 |
+
+**Tiêu chí (điều kiện vào – ra)**
+
+| Loại | Tiêu chí | Kết quả |
+|---|---|---|
+| Vào (entry) | `server/.env` có `DB_URL`; đã `db:seed`; `npm --prefix server run db:test:init` dựng DB test riêng + `db:appt:fixtures` (K0H2-23); bật `DATATEST_HARNESS=1` | ✅ |
+| Ra – test tự động | `npm --prefix server test`: **0 failed, 0 skipped**, chỉ chấp nhận các `expected fail` đã ghi nhận | ✅ 907 pass / 6 `expected fail` / 0 failed / 0 skipped |
+| Ra – đặc tả | **302/302 case có `executionStatus`**, `0 Not Run`; case không `Passed` phải có kết luận (sửa code / Backlog) | ✅ 300 `Passed`, 1 `Blocked`, 1 `Failed` → BL-15/BL-16 |
+| Ra – harness | `npm --prefix server run test:datatest:strict` xanh trên DB sạch | ✅ 4 file / 38 test pass |
+| Ra – Excel | `npm run excel:generate` sinh lại **24 sheet** (INDEX + 23) khớp `_DataTest` | ✅ |
+| Ra – chất lượng | typecheck 0 lỗi; client lint **0 error / 0 warning**; `audit:client-img --strict` đạt baseline **0**; client test 14/14; script 32/32 | ✅ |
+| Ra – hồi quy | Không phát sinh test Sprint-02 hỏng mới | ✅ (§5.6) |
+
+### 5.2. Mức độ kiểm thử áp dụng trong tuần
+
+Định nghĩa 5 mức L1–L5: [`docs/TESTING.md`](../TESTING.md) §4.
+
+| Mức | Chạy trong tuần 3 | Số lượng | Kết quả |
+|---|---|---|---|
+| **L1 – Unit** (mock Prisma, không cần DB) | server + client + script | 66 file / 786 test + 1 file / 14 test + 4 file / 32 test | ✅ 780 pass + 6 `expected fail`; 14/14; 32/32 |
+| **L2 – Integration** (supertest + PostgreSQL thật) | `tests/integration/*.ts`, `tests/services/auth.session.db.test.ts` trên DB test riêng | 14 file / 127 test | ✅ 127/127 (168 giây) |
+| **L3 – Data-driven theo đặc tả** | harness `DATATEST_HARNESS=1` + 2 script HTTP + chạy tay | **23 file JSON / 302 case** | 300 `Passed`, 1 `Blocked`, 1 `Failed`, 0 `Not Run` |
+| **L4 – E2E API** (CodeceptJS) | **vẫn không chạy** (cần server dev + DB seed + Playwright); còn 2 file smoke `tests/e2e/api/*` | 2 file | ⏳ chưa chạy — giữ ở Backlog |
+| **L5 – Tĩnh & chất lượng** | `typecheck`, client `lint`, `audit:client-img --strict`, `next build` trong CI | — | ✅ 0 lỗi / **0 error – 0 warning** / baseline **0** |
+
+### 5.3. Mức độ độc lập khi thiết kế test
+
+Thang đo: [`docs/TESTING.md`](../TESTING.md) §5 (Cao – black-box / Bán độc lập – grey-box / Chưa độc lập – white-box).
+
+| Nhóm test / case | Người thiết kế | Quan hệ với code | Mức độc lập |
+|---|---|---|---|
+| 7 case `SELF-*` (K0H2-19) | **Khoa** — viết từ mô tả Jira + SRS, không sửa `appointment.service.ts` | Code nhánh chặn tự đặt lịch có từ Sprint-02 | **Cao (black-box)** |
+| 32 case `staff-membership.json` (20) + `protected-attachments.json` (12) (K0H2-14) | **Huy** — viết đặc tả **trước**, code sau (cùng sprint) | Người viết cả đặc tả và code | **Bán độc lập (grey-box)** |
+| 47 case đổi kỳ vọng 400→422 (K0H2-16) | **Tùng** — sửa theo quyết định chính sách 422 của nhóm, không phải theo code hiện có | Cùng người sửa `validate.middleware.ts` | **Bán độc lập** — rủi ro *"test chạy theo code"*; giảm nhờ 20 assert sửa độc lập trong 4 file test + leader rà lại toàn bộ 47 case khi chốt (`K0H2-26`) |
+| Tài liệu đối chiếu Postman (K0H2-20) | **Khoa** — đối chiếu Postman ↔ danh sách route thực tế | Đối chiếu chéo 2 nguồn độc lập | **Cao** |
+| Test unit/integration trong `server/tests` (786 + 127 test) | Dev phụ trách module (Tùng, Khoa, Huy, Khánh) | Cùng người sửa code và viết test | **Bán độc lập (grey-box)** |
+| 6 test `it.fails` (`admin.kyc.test.ts` 4, `user.kyc.test.ts` 2) | Sprint-01 | Chỉ khẳng định hành vi sai hiện có để tài liệu hoá bug | **Chưa độc lập** — vẫn tồn (đã ghi ở tuần 2) |
+| Chạy lại do người khác thực hiện | **Khánh** chạy lại toàn bộ 913 test + 38 test harness + 302 case | Người chạy ≠ người viết đặc tả | Nâng mức độc lập của kết quả |
+
+### 5.4. Môi trường kiểm thử
+
+Chi tiết đầy đủ (kèm cột CI): [`docs/TESTING.md`](../TESTING.md) §6.
+
+| Thành phần | Tuần 3 dùng gì |
+|---|---|
+| Máy chạy | Windows 11 Home (PowerShell 5.1), Node **v24.14.0**, npm 11.21.1 |
+| Database | **DB test riêng** (Supabase project `cfmitdwalbqolhjjtxle`, session pooler IPv4) qua `server/.env.test` — sinh bằng `npm run db:test:env`; DB dev (`hgckzmvllhddmgjqqmvm`) **không** bị test ghi vào (script dừng nếu `DB_URL` trùng DB dev) |
+| Dữ liệu nền | `npm --prefix server run db:test:init` = `prisma db push` + `seed.ts` + `db:appt:fixtures` (**idempotent**, tự dựng phòng `803` + 2 tin `RENT_OUT`) |
+| Biến môi trường | `loadTestEnv()` tự nạp `server/.env.test`; harness: `DATATEST_HARNESS=1`, `DATATEST_STRICT=1`, `DATATEST_REPORT_DIR` |
+| Công cụ | Vitest 5.0.5, supertest 7.3.1, Prisma 6.19.3, ExcelJS 4.4, Next 16.4.6 + React 19.3.0 |
+| CI đối chiếu | GitHub Actions `ubuntu-latest`, Node 22, service container `postgres:16` (DB `rental_test`) → `db:test:init` → build + typecheck + test; **có** `DATATEST_HARNESS=1` → **0 test bị skip** (đã xử lý từ `K0H2-15` 26/12/2026) |
+
+### 5.5. Tài liệu quá trình test (nhật ký thực hiện trong tuần)
+
+| Ngày | Người | Hoạt động | Sản phẩm / kết quả |
+|---|---|---|---|
+| 26/12 | Khánh | Hoàn tất 15A của `K0H2-15`: harness DataTest + DB test riêng + `DATATEST_HARNESS=1` trong CI | `793529f` (#23) — **0 test skip** |
+| 28/12 | Khánh | `K0H2-17` mốc xuất phát: tag `v1.1.0-sprint02` + nhánh `Sprint-03` | `63a942b` (#28) |
+| 29/12 | Tùng | `K0H2-16`: sửa `validate.middleware.ts` + `resource.validation.ts` → 422; cập nhật 47 case (12 file JSON) + 4 file test; sinh lại Excel | `2fc0776`, PR #32 (25 file, +339/−332) |
+| 30/12 | Khoa | `K0H2-19`: viết 7 case `SELF-*` + 3 test service + script HTTP; chạy thử trên DB test | `1ade929`, PR #33 (4 file, +394/−5) |
+| 30/12 | Trúc | Mở nhánh `K0H2-24`, tạo file `docs/Week_3_Report.md` (rỗng) + PR #34 regression | `bc6b3f4`; PR #34 **bị đóng** (*"không thay đổi code"*) |
+| 30/12 | Trúc | **Chạy regression `K0H2-25`** trên mốc `63a942b` (trước `K0H2-16`), DB test riêng `server/.env.test`, `DATATEST_HARNESS=1`, `DATATEST_STRICT=1` | Server 70 file / 770 test: **763 `Passed`**, 1 `Failed` do pooler Supabase (`app.integration.test.ts`) → chạy lại **2/2** = 764, **0 `Failed`, 0 `Skipped`**, 6 `expected fail` (534,07 s); harness 38/38; client 14/14; script 32/32; `_DataTest` 20 file/263: 257 `Passed`, 6 `Failed` → §5.6.1 |
+| 30/12 | Hùng | Sửa `init-test-db.js` (xử lý lỗi `spawnSync`) + `seed-appointment-fixtures.js` | PR #30 `b58eb26`, PR #31 `3caf5f4` (merge vào `K0H2-23`) |
+| 31/12 | Khoa | `K0H2-20`: đối chiếu 203 request Postman ↔ route → **0 endpoint thiếu** | `db70343`, PR #35 (+188 dòng) |
+| 01/01 (08:33–08:35) | Khánh | Review + merge #32 → `d95203e`, #33 → `8ab6e9a`, #35 → `adcc973`, #29 → `12b348a` vào `Sprint-03` | `Sprint-03` có 5 commit |
+| 01/01 (13:18–13:42) | Huy | Merge #41 (`8af9232`), #40 (`f25e277`), #38 (`7d63bb9`) vào `Sprint-03` | `Sprint-03` = `7d63bb9` |
+| 01/01 | Trúc | **Chốt lại sau `K0H2-16`**: harness strict + gọi HTTP thật 6 case từng `Failed` trên DB dev (`server/.env`, `landlord.test@rental.local`), đối chiếu 20 file gốc và toàn bộ 23 file, sinh lại Excel | **6/6 case trả HTTP 422** đúng field; 20 file **263/263 `Passed`** (`expected 400`: 81→31, `expected 422`: 5→56); 23 file / 302 case: 300 `Passed`, 1 `Failed`, 1 `Blocked`, 0 `Not Run`; Excel 24 sheet **0 lệch** → §5.6.2 |
+| 01/01 (16:00) | Trúc | PR #42 merge `fix/koh2-24-docs` → nhánh `K0H2-24` (`45d56f7`); PR #43 (`K0H2-24` → `Sprint-03`) bị đóng | — |
+| 01/01 (16:13–16:42) | Trúc | Đẩy 2 commit `ae4a995`, `2e70bfe` và **mở PR #44** (`KOH2-24` → `Sprint-03`): báo cáo §5.6–§5.7, cập nhật `actualResult`/`notes` cho 6 case, 2 README, Excel | PR #44 **đang mở**, 6 file, +168/−52, `mergeable: clean` |
+| 01/01 | Khánh | **Regression Sprint-02** + chạy lại toàn bộ (§5.6, §5.7); chốt 302 case; sinh lại Excel 24 sheet; cập nhật README/TESTING; viết báo cáo | 907 pass / 6 `expected fail` / 0 failed / 0 skipped; 300 `Passed`, 1 `Blocked`, 1 `Failed` |
+
+### 5.6. Chạy lại test Sprint-02 (regression bắt buộc đầu sprint)
+
+Luật: sprint sau **phải** chạy lại test của sprint trước và báo kết quả vào báo cáo sprint này ([`Report/README.md`](./README.md) §Quy ước + §Luật hồi quy). Sprint-03 có **2 lần chạy độc lập**:
+
+- **Lần 1 — `K0H2-25` (Nguyễn Thị Thanh Trúc):** chạy lại bộ test **Sprint-02** (70 file / 770 test) ngày **30/12/2026** trên mốc `63a942b`, **trước khi `K0H2-16` merge** → §5.6.1; sau đó **01/01/2027** chốt lại 6 case `K0H2-16` bằng HTTP thật trên DB dev + toàn bộ 302 case → §5.6.2.
+- **Lần 2 — `K0H2-26` (Lê Nam Khánh, leader):** chạy lại **toàn bộ** sau khi `Sprint-03` gộp đủ 8 PR (80 file / 913 test) → §5.6.3.
+
+#### 5.6.1. Lần 1 — Trúc (`K0H2-25`): regression ngày **30/12/2026** trên mốc `63a942b` (trước `K0H2-16`)
+
+Chạy trên **DB test riêng** (`server/.env.test`, Supabase `cfmitdwalbqolhjjtxle`, session pooler `aws-0-eu-west-1.pooler.supabase.com:5432`) với `DATATEST_HARNESS=1`, `DATATEST_STRICT=1`, `DATATEST_REPORT_DIR`:
+
+| Bộ kiểm thử | Lệnh | File | Tổng | Passed | Failed | Skipped | Expected fail | Ghi chú |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Server (unit + integration + 4 suite harness) | `npm --prefix server test` | 70 | 770 | **763** → **764** (retry) | 1\* → **0** | **0** | 6 | 534,07 giây. \*1 ca **lỗi mạng tạm thời** của pooler Supabase tại `tests/integration/app.integration.test.ts` (`POST /api/v1/auth/login` trả 500 sau 8,5 s) — chạy lại ngay file đó: **2/2 passed (16,23 s)** → **0 lỗi code**. 6 `expected fail` là nợ Sprint-01 (`admin.kyc.test.ts` ×4, `user.kyc.test.ts` ×2) |
+| — trong đó: harness DataTest | *(chạy kèm ở trên)* | 4 | 38 | 38 | 0 | 0 | 0 | `public-access-guard` 3/3, `public-post-search` 24/24, `user-favorites` 5/5, `user-profile` 6/6 |
+| Client (L1 unit) | `npm --prefix client test` | 1 | 14 | 14 | 0 | 0 | 0 | `tests/unit/utils.test.ts`, 1,08 giây |
+| Script (L1) | `npm run test:scripts` | 4 | 32 | 32 | 0 | 0 | 0 | 4,25 giây — `audit-client-img` 10, `export-postman-json` 6, `generate-testcase-excel` 7, `normalize-lcov` 9 (mốc ≥ 23/23) |
+| Đặc tả `_DataTest` (**trước** `K0H2-16`) | đối chiếu 20 file JSON | 20 | 263 | 257 | **6** | 0 | 0 | 0 `Not Run`; 6 `Failed` = `METER-BVA-001..003`, `INV-EP-001`, `INV-EP-002`, `OCC-EP-011` (chờ `K0H2-16`) |
+
+**Kết luận 30/12:** bộ Sprint-02 **0 test hỏng mới**, **0 skip** (tuần 2 bị skip 38 test) → đạt tiêu chí `K0H2-25`.
+
+#### 5.6.2. Chốt lại sau `K0H2-16` — Trúc, **01/01/2027** trên `7d63bb9`
+
+| Kiểm chứng | Khối lượng | Kết quả |
+| --- | --- | --- |
+| Harness DataTest strict (`test:datatest:strict`, DB test riêng) | 4 file / 38 test | ✅ 38/38 passed, 0 failed, 0 skipped (90,67 giây) |
+| **6 case từng `Failed`** — gọi HTTP thật qua Express + `server/.env` (DB dev, tài khoản seed `landlord.test@rental.local`) | 2 file JSON / 6 case (7 request) | ✅ **6/6 trả HTTP 422** đúng field: `METER-BVA-001` (`month=0` & `month=13`), `METER-BVA-002` (`electricityStart`), `METER-BVA-003` (`electricityEnd`), `INV-EP-001` / `INV-EP-002` (`otherFee`), `OCC-EP-011` (`reason`) |
+| 20 file gốc Sprint-02 | 263 case | ✅ **263/263 `Passed`, 0 `Failed`, 0 `Not Run`** — `expected 400`: **81 → 31**; `expected 422`: **5 → 56** |
+| Toàn bộ `_DataTest` trên `Sprint-03` | 23 file / 302 case | **300 `Passed`, 1 `Failed` (`FILE-ATT-012`), 1 `Blocked` (`FILE-ATT-001`), 0 `Not Run`** — 103 case expected 2xx–3xx, 199 case expected 4xx–5xx |
+| Excel `example-test-cases.xlsx` sinh lại | 23 sheet + `INDEX` (24) | ✅ 302 case, **0 lệch** với JSON |
+| Client · script · tĩnh | 14 · 32 test | ✅ 14/14 (1,90 s) · 32/32 (3,72 s); typecheck 0 lỗi; lint 0 error / 0 warning; `audit:client-img --strict` 0 `<img>` |
+
+> Bằng chứng lần 1: nằm trong **PR #44** (nhánh `KOH2-24` → `Sprint-03`, **đang mở, chưa merge**): thêm `docs/Report/Week_3_Report.md` §5.6–§5.7 (+90 dòng), cập nhật `actualResult`/`notes` cho 6 case, sinh lại Excel + 2 README. Trước đó bảng số liệu được Trúc đăng ở bình luận PR (#34 đã đóng vì chỉ có file rỗng).
+
+#### 5.6.3. Lần 2 — Khánh (`K0H2-26`), sau khi gộp đủ 8 PR vào `Sprint-03`: 80 file / 913 test
+
+| Nội dung chạy lại | Khối lượng | Kết quả |
+|---|---|---|
+| `npm --prefix server test` với `DATATEST_HARNESS=1` (unit + integration + harness) | 80 file / 913 test | ✅ **907 pass, 6 `expected fail`, 0 failed, 0 skipped** (332,5 giây) |
+| 4 suite harness DataTest (`test:datatest:strict`) | 4 file / 38 test | ✅ 38/38 — **không skip** nhờ DB test riêng + `db:appt:fixtures` (`K0H2-23`) |
+| 70 file test của Sprint-02 (nay nằm trong 80 file) | 70 file / 770 test | ✅ không case nào hỏng thêm; 6 `expected fail` giữ nguyên |
+| 47 case đổi kỳ vọng 400→422 + 20 assert đổi trong 4 file test | 47 case | ✅ 47/47 `Passed` |
+| Client + Script | 14 + 32 test | ✅ 14/14 và 32/32 |
+| 302 case `_DataTest` (23 file JSON) | 302 case | 300 `Passed`, 1 `Blocked`, 1 `Failed`; **0 `Not Run`** |
+| 12 case mới của `K0H2-14` (`FILE-ATT-*`) | 12 case | ⚠️ 10 `Passed`, **1 `Blocked`** (`FILE-ATT-001`), **1 `Failed`** (`FILE-ATT-012`) → BL-15, BL-16 — đều là case **mới** của sprint này, không phải case cũ |
+
+#### 5.6.4. Đối chiếu Sprint-02 → Sprint-03 (sau khi gộp)
+
+| Chỉ số | Sprint-02 | Sprint-03 | Δ |
+|---|---:|---:|---|
+| File test server | 70 | 80 | **+10** (8 unit + 2 integration) |
+| Test server | 770 | 913 | **+143** |
+| Passed | 764 | 907 | +143 |
+| `expected fail` | 6 | 6 | 0 |
+| Failed / Skipped | 0 / 0 | 0 / 0 | 0 |
+| Test client / script | 14 / 23 | 14 / 32 | 0 / +9 |
+| Case `_DataTest` | 263 | 302 | **+39** |
+| — `Passed` / `Failed` / `Blocked` | 257 / 6 / 0 | 300 / 1 / 1 | +43 / −5 / +1 |
+
+10 file test mới của sprint: 8 file L1 (`protected-attachments.controllers`, `authenticate-staff`, `appointment.self-booking`, `chatAttachment.service`, `contractTerminationAttachment.service`, `reportAttachment.service`, `staff.service`, `staff.validation`) + 2 file L2 (`staff-membership.integration`, `login-rate-limit.integration`).
+
+**Kết luận hồi quy:** **0 test cũ nào hỏng mới** sau khi gộp Sprint-03. Hai nhóm thay đổi có chủ đích: 47 case + 20 assert đổi 400→422 (`K0H2-16`) và 2 case **mới** `FILE-ATT-001`/`FILE-ATT-012` lộ bug mới (đưa về Backlog BL-15/BL-16).
+
+### 5.7. Kết quả kiểm thử tổng hợp
+
+| Mức | Nhóm | Đã test gì | File | Số test / case | Kết quả |
+|---|---|---|---:|---:|---|
+| L1 | Server – không cần DB | Validation (nay kỳ vọng **422**), controller, service mock: AUTH/RBAC, SEARCH, APPT, CONTRACT, INVOICE/METER/OCCUPANCY, KYC, **STAFF/FILE (mới)** | 66 | 786 | ✅ 780 pass, 6 `expected fail` (`admin.kyc.test.ts` 4, `user.kyc.test.ts` 2) |
+| L2 | Server – cần DB (`tests/integration/*`, `auth.session.db.test.ts`) | Auth, RBAC, app, property-room-post, matching, notification, session, **staff-membership**, **protected-attachments**, **login-rate-limit (mới)** | 14 | 127 | ✅ 127/127 trên **DB test riêng**, 168 giây |
+| L3 | Server – harness DataTest (`DATATEST_HARNESS=1`) | 4 suite `tests/integration/*-datatest` gọi qua `data-test-runner` | 4 | 38 | ✅ 38/38 (`--strict`), 39 giây |
+| L1 | Client | Hàm tiện ích (format, validate form) | 1 | 14 | ✅ 14/14 pass |
+| L1 | Script | `generate-testcase-excel`, `export-postman-json`, `audit-client-img` + script test mới | 4 | 32 | ✅ 32/32 pass |
+| L1+L2+L3 | **Tổng server** | `npm --prefix server test` (có `DATATEST_HARNESS=1`) | **80** | **913** | ✅ **907 pass, 6 expected fail, 0 failed, 0 skipped** (332,5 giây) |
+| L3 | Bộ đặc tả `_DataTest` | 23 file JSON, 302 case; Excel tổng hợp **24 sheet** (INDEX + 23); 270 case có `notes` | 23 | 302 | **300 `Passed`, 1 `Blocked` (`FILE-ATT-001`), 1 `Failed` (`FILE-ATT-012`), 0 `Not Run`** |
+| L5 | Build / lint local | `typecheck`; `client lint`; `audit:client-img --strict` | — | — | ✅ typecheck 0 lỗi; lint **0 error / 0 warning** (tuần 2: 17 warning); audit **0 `<img>` / 0 file** |
+
+Ghi chú: 913 test = 786 test không cần DB + 127 test cần DB; nhờ `db:test:init` (K0H2-23) và `DATATEST_HARNESS=1`, tuần này **không còn test nào bị skip** (tuần 2: 38 skip).
+
+## 6. Bug & phát hiện
+
+### 6.1. Đã đóng trong sprint (7 Backlog của tuần 2)
+
+| Backlog | Nội dung | Hạng mục xử lý | Người | Bằng chứng |
+|---|---|---|---|---|
+| BL-8 | Mã lỗi validate 400 vs 422 (+ 6 case `Failed`) | K0H2-16 | Tùng | `d95203e`; 47 case + 20 assert đổi sang 422; 6 case `Failed` → `Passed` |
+| BL-9 | Bật `DATATEST_HARNESS=1` trong CI | K0H2-15 (15A) | Khánh | `793529f` (26/12) + `12b348a` (fixture, Hùng) → 38/38 test harness pass, **0 skip** |
+| BL-10 | Bù request Postman cho endpoint Sprint-02 | K0H2-20 | **Khoa** | `adcc973` — 203 request ↔ route, **0 endpoint thiếu** |
+| BL-11 | 17 cảnh báo `@next/next/no-img-element` | K0H2-21 | Huy | `8af9232` — lint 0 error / **0 warning**, baseline `0` |
+| BL-12 | Test service nhánh chặn tự đặt lịch | K0H2-19 | **Khoa** | `8ab6e9a` — 3 test + 7 case `SELF-*` |
+| BL-13 | `authLimiter` chỉ đếm đăng nhập thất bại | K0H2-22 | Huy | `7d63bb9` — `loginLimiter` + 2 test tích hợp + ghi chú `docs/TESTING.md` |
+| BL-14 | Fixture `appointment/*` tự động trong CI | K0H2-23 | Hùng | `12b348a` — `db:test:init` chạy được trên **DB sạch** |
+
+### 6.2. Còn lại — chưa sửa code (đưa về Backlog)
+
+| Mã | Phát hiện | Ưu tiên | Kết luận / hướng xử lý |
+|---|---|---|---|
+| **BL-15** | `FILE-ATT-012` (**`Failed`**): token ảnh **lọt vào access log** khi gọi đường dẫn **viết hoa** `/API/V1/maintenance-images/...` — `server/src/app.ts:52-58` dùng `req.originalUrl.startsWith('/api/v1/...')` nên phân biệt hoa/thường | **P1** | Sửa `skip` bằng so khớp **không phân biệt hoa/thường** (`req.originalUrl.toLowerCase().startsWith(...)`); ghi `actualResult`: trên local đã thử và log sạch, **chưa merge** → chạy lại case sau khi merge |
+| **BL-16** | `FILE-ATT-001` (**`Blocked`**): không dựng được tiền điều kiện — *"không tìm thấy API/socket tạo tin nhắn kèm tệp trong source hiện tại"* | P2 | Cần bổ sung API tạo chat attachment rồi chạy lại; giữ case ở trạng thái `Blocked` (không tính `Passed`) |
+| **BL-17** | 6 test `it.fails` KYC (`admin.kyc.test.ts` 4, `user.kyc.test.ts` 2) — tồn từ Sprint-01 | P2 | Vẫn `expected fail`, chưa có trong phạm vi sprint nào |
+| **BL-18** | L4 E2E API (2 file CodeceptJS smoke `tests/e2e/api/*`) | P3 | Vẫn chưa chạy (cần server dev + Playwright); **3 sprint liên tiếp** chưa chạy L4 |
+| **BL-19** | Bằng chứng regression `K0H2-25` của Trúc nằm ở **bình luận PR** và **PR #44** (`docs/Report/Week_3_Report.md` §5.6–§5.7) — **chưa có file log thô** (stdout mocha) trong repo; PR #34 chỉ có 1 file rỗng nên bị đóng; **PR #44 chưa merge** | P2 | Đã chép số liệu vào **§5.6.1–§5.6.2**; còn thiếu log → chốt quy ước: task regression phải để lại **file kết quả trong repo** (log rút gọn + commit), không chỉ bình luận PR; merge **PR #44** trước khi tag `v1.2.0-sprint03` |
+| **BL-20** | Nhãn Jira lệch với [`Sprint_3_Plan.md`](Sprint_3_Plan.md) §3 (18↔20, 20↔21, 21↔22, 22↔23, 24↔25); khi merge phải **tái tạo commit** nên author gốc của Tùng/Khoa bị ghi thành `kL` | P2 | Dùng **squash-merge của GitHub** (giữ author gốc) hoặc `git cherry-pick` (giữ author) thay vì commit lại; đối chiếu `git rev-parse <ref>:<file>` để ghi công đúng |
+
+### 6.3. Phát hiện về quy trình làm việc
+
+| # | Phát hiện | Ảnh hưởng | Cách xử lý đã áp dụng trong báo cáo này |
+|---|---|---|---|
+| R1 | 5 PR bị **đóng không merge** (#34, #36, #37, #39, #43) vì trùng nội dung với PR khác; **#44 mở lại cùng nội dung** nên #44 phải merge **trước** tag `v1.2.0-sprint03` | Rối lịch sử review, dễ tưởng thành viên không có đóng góp; nếu merge #44 sau khi tag thì `main` thiếu nội dung chốt DataTest + báo cáo §5.6–§5.7 | Ghi rõ ở §1 ghi chú mã task + §4; chỉ tính nội dung **vào `Sprint-03`**; thứ tự merge: **#44 → báo cáo v1.2 → tag** |
+| R2 | Commit trên `Sprint-03` mang author `kL` dù nội dung là của **Tùng** (`2fc0776`) và **Khoa** (`1ade929`, `db70343`) | Nếu chỉ xem `git log` của nhánh sprint thì **mất công 2 thành viên** | Lập bảng **truy vết tác giả** ở §1: so `git diff` và blob hash giữa commit gốc (nhánh riêng) và commit trên `Sprint-03` |
+| R3 | Thành viên mở PR nhưng nội dung không vào nhánh sprint (Trúc: #34, #42, #43; commit `bc6b3f4` chỉ tạo file rỗng sai thư mục `docs/Week_3_Report.md`) — chốt lại bằng **PR #44** (6 file, +168/−52) đang mở; công việc thật đã có bằng chứng thực thi (regression `K0H2-25` + 6 case HTTP 422 trên DB dev) | Nếu chỉ xem `git log` của `Sprint-03` thì **mất công** của Trúc và dễ ghi sai 0%/50% | Bảng kết quả của Trúc được đưa vào **§5.6.1–§5.6.2** và ghi công **100%**; nêu rõ 2 cách đọc (50% nếu áp luật cứng) ở §1 để nhóm chốt; **merge PR #44** để nội dung vào `Sprint-03` |
+| R4 | 2 case `FILE-ATT-001`/`FILE-ATT-012` không `Passed` nhưng vẫn `0 Not Run` → dễ đọc nhầm là "xong hết" | Che bug P1 rò token | Báo cáo tách rõ `Passed` / `Blocked` / `Failed` ở §5.6, §5.7 và đưa lên Backlog P1 (BL-15) |
+
+## 7. Review & team approve cho merge
+
+### 7.1. PR đã merge (8 PR vào `Sprint-03` + 1 PR vào nhánh cá nhân)
+
+| PR | Nhánh → base | Hạng mục | Tác giả | Commit (squash) | Review / kiểm tra | Kết quả |
+|---|---|---|---|---|---|---|
+| #28 | `K0H2-17` → `Sprint-03` | K0H2-17 | Khánh | `63a942b` | 1 file (+22/−5) — tag + tạo nhánh | ✅ Merged 28/12 |
+| #32 | `K0H2-16` → `Sprint-03` | K0H2-16 | Khánh *(tái tạo `2fc0776` của Tùng)* | `d95203e` | SonarQube **Quality Gate passed** (0 new issues) | ✅ Merged 01/01 08:33 |
+| #33 | `K0H2-19` → `Sprint-03` | K0H2-19 | Khánh *(tái tạo `1ade929` của Khoa)* | `8ab6e9a` | SonarQube **passed** | ✅ Merged 01/01 08:34 |
+| #35 | `K0H2-20` → `Sprint-03` | K0H2-20 | Khánh *(tái tạo `db70343` của Khoa)* | `adcc973` | chỉ +188 dòng tài liệu `_Postman` | ✅ Merged 01/01 08:35 |
+| #29 | `K0H2-23` → `Sprint-03` | K0H2-23 | Hùng | `12b348a` | 3 commit; Copilot review **3 comment**; SonarQube **passed** | ✅ Merged 01/01 08:35 |
+| #41 | `K0H2-21` → `Sprint-03` | K0H2-21 | Huy | `8af9232` | SonarQube **passed** | ✅ Merged 01/01 13:18 |
+| #40 | `K0H2-14` → `Sprint-03` | K0H2-14 | Huy | `f25e277` | SonarQube **passed**; 11 file +4.119 | ✅ Merged 01/01 13:20 |
+| #38 | `K0H2-22` → `Sprint-03` | K0H2-22 | Huy | `7d63bb9` | SonarQube **passed** | ✅ Merged 01/01 13:42 |
+| #42 | `fix/koh2-24-docs` → `K0H2-24` | K0H2-24 | Trúc (mở) — Khánh merge | `45d56f7` | SonarQube **passed**; 58 file +5.316/−413 | ✅ Merged vào **nhánh cá nhân** (không vào `Sprint-03`) |
+| **#44** | `KOH2-24` → `Sprint-03` | K0H2-24 | Trúc | `ae4a995`, `2e70bfe` | 6 file +168/−52; `mergeable: clean`, không xung đột | ⏳ **Đang mở** — chờ leader merge |
+
+### 7.2. PR đã đóng không merge (5 PR)
+
+| PR | Hạng mục | Mở bởi | Lý do đóng / xử lý |
+|---|---|---|---|
+| #34 | K0H2-25 regression | Trúc | Khánh: *"Nhánh Regression Test, Test lại các test case, không thay đổi code ⇒ Close PR"*. PR chỉ có **1 file rỗng** `docs/Week_3_Report.md` (+0/−0) — số liệu regression đăng ở bình luận, nay nằm trong **PR #44** |
+| #36 | K0H2-14 | Khánh *(tái tạo)* | Trùng nội dung Huy — thay bằng bản squash **#40** |
+| #37 | K0H2-21 | Khánh *(tái tạo)* | Trùng nội dung Huy — thay bằng **#41** |
+| #39 | K0H2-14 | Huy (`K0H2-14-fix`) | Thay bằng **#40** sau khi sửa lỗi typecheck |
+| #43 | K0H2-24 | Khánh (mở hộ nhánh Trúc) | Đóng 01/01 16:29 + **xoá nhánh `K0H2-24`**; Trúc tạo lại nhánh `KOH2-24` và mở **#44** lúc 16:42 |
+
+- Ngoài ra **#30** (`b58eb26`) và **#31** (`3caf5f4`) của Hùng được merge vào **nhánh hạng mục `K0H2-23`** (không phải `Sprint-03`) — 2 PR sửa `init-test-db.js` + `TESTING.md`, sau đó vào `Sprint-03` theo **#29**.
+- Cả 8 PR vào `Sprint-03` đều do leader `HAWKISME-KWI` **squash-merge** — mỗi commit trên `Sprint-03` ứng với đúng **1 hạng mục Jira**, không có commit merge.
+- **SonarQube Cloud:** 6/8 PR vào `Sprint-03` có **Quality Gate passed** (#29, #32, #33, #38, #40, #41) + #42; #28 và #35 chỉ đổi 1 file (tag/nhánh, tài liệu) nên không có báo cáo Sonar.
+- **Copilot code review (tự động):** 3 comment trên #29 (luồng seed fixture) và comment trên #43 (nhắc đúng 2 phát hiện: `FILE-ATT-012` rò token khi URL viết hoa → §6.2 **BL-15**, và `SELF-002` phải đổi 400 → 422 theo `K0H2-16`) — cả hai đã được xử lý/ghi nhận trong báo cáo.
+- Máy local **không có `gh` CLI** ⇒ trạng thái merge/review đối chiếu qua **API GitHub đọc công khai** (`merged_by`, `mergeable`, danh sách review) + giao diện PR khi họp.
+- **Còn lại trước khi tag:** merge **#44** → chốt báo cáo v1.2 → merge `Sprint-03` → `main` → tag `v1.2.0-sprint03` (thứ tự này để `main` có cả nội dung chốt DataTest của Trúc).
+
+## 8. CI/CD
+
+### 8.1. Thay đổi trong sprint
+
+| Thành phần | Thay đổi | Hạng mục | Bằng chứng |
+|---|---|---|---|
+| `server/scripts/init-test-db.js` | Sửa **xử lý lỗi `spawnSync`** (kiểm `status !== 0` thay vì chỉ chạy) + guard `NODE_ENV`; cờ `--push-only` / `--seed-only` | K0H2-23 (#30, #31) | PR #30 `b58eb26` (+5/−1), PR #31 `3caf5f4` (+13/−4) |
+| `server/scripts/seed-appointment-fixtures.js` | **Mới** — seed fixture cho đặc tả `appointment/*` trên DB sạch: tin `RENT_OUT` `PENDING` (`f0000000-…-0017`, APPT-017) + tin đã duyệt nhưng `expiredAt` quá khứ (`…-0018`, APPT-018) gắn phòng `803`; tự tạo property `Phòng trọ D5` + phòng `803` nếu chưa có; dùng ID cố định + `upsert`/`findFirst` nên **chạy lại nhiều lần không sinh bản ghi trùng**; lấy DB từ `DATABASE_URL_TEST`/`.env.test`, **chặn `NODE_ENV=production`** | K0H2-23 (#29) | `server/scripts/seed-appointment-fixtures.js` |
+| `server/package.json` | Thêm script **`db:appt:fixtures`** → `node scripts/seed-appointment-fixtures.js`; giữ `db:test:init`, `db:test:seed`, `test:datatest`, `test:datatest:strict` | K0H2-23 | `server/package.json` |
+| `.github/workflows/backend-ci.yml` | Bật **`DATATEST_HARNESS: '1'`** + **`DATATEST_STRICT: '1'`** + `DATATEST_REPORT_DIR`; service Postgres **`POSTGRES_DB: rental_test`**; thêm 2 bước **`npm run db:test:init`** và **`npm run db:appt:fixtures`** trước `build`/`typecheck`/`test`; **upload artifact `datatest-report`** (`actions/upload-artifact@v4`, path `server/tests/output/datatest`); `concurrency.group: datatest-db` để không giẫm DB với `sonarqube.yml` | K0H2-23 | `.github/workflows/backend-ci.yml` |
+
+### 8.2. Kết quả các lần chạy (GitHub Actions)
+
+| Lần chạy | Nhánh / sự kiện | Kết quả |
+|---|---|---|
+| `Backend CI/CD` #52 | `fix/koh2-24-docs` (PR #42) | ✅ **success** — bao gồm `db:test:init`, `db:appt:fixtures`, test + artifact `datatest-report` |
+| `Backend CI/CD` #53 | `K0H2-24` | ⚪ **cancelled** (bị thay bằng lần chạy sau, không phải lỗi code) |
+| `E2E` / `SonarQube` / `Frontend CI/CD` #28–#31 | các PR Sprint-03 | ✅ success |
+
+### 8.3. Kiểm chứng lại local (01/01/2027, sau khi gộp đủ 8 PR)
+
+| Lệnh trong CI | Kết quả local |
+|---|---|
+| `npm --prefix server run typecheck` | ✅ 0 lỗi |
+| `npm --prefix server test` (`DATATEST_HARNESS=1`, DB test riêng) | ✅ **80 file / 913 test** — 907 pass, 6 `expected fail`, 0 failed, 0 skipped (332,5 s) |
+| — trong đó harness DataTest | ✅ 4 file / **38/38** passed |
+| `npm --prefix client test` | ✅ 14/14 |
+| `npm run test:scripts` | ✅ **32/32** (4 file: `audit-client-img` 10, `export-postman-json` 6, `generate-testcase-excel` 7, `normalize-lcov` 9) |
+| `npm --prefix client run lint` | ✅ 0 error / 0 warning |
+| `npm run audit:client-img -- --strict` | ✅ 0 `<img>` (0 file), chênh lệch baseline 0 |
+| `npm run excel:generate` | ✅ 23 file JSON / **302 case** (103 kỳ vọng 2xx–3xx, 199 kỳ vọng 4xx–5xx) / 24 sheet |
+
+> Ghi chú: `npm run test:scripts` báo **32 test** (không phải 33) — grep thô `it(`/`test(` trong 4 file script ra 33 dòng vì có 1 dòng khai báo/helper trùng mẫu; số thật do `node --test` in ra là **32/32**, khớp cả 2 lần chạy độc lập (Trúc 30/12 và Khánh 01/01).
+
+<!-- next -->
