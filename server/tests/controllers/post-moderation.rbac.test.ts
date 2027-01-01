@@ -311,7 +311,7 @@ describe('K0H2-4: RBAC & Validation cho Post + Moderation routes', () => {
     );
   });
 
-  it('validate đầu vào: RENT_OUT thiếu roomId/propertyId hoặc title/description ngắn khi tạo/sửa trả 400', async () => {
+  it('validate đầu vào: RENT_OUT thiếu roomId/propertyId hoặc title/description ngắn khi tạo/sửa trả 422', async () => {
     mocks.verifyToken.mockReturnValue({ id: 'landlord-1', av: 0, role: 'LANDLORD' });
     mocks.userFindUnique.mockResolvedValue(makeUser('LANDLORD', 'landlord-1'));
 
@@ -332,11 +332,11 @@ describe('K0H2-4: RBAC & Validation cho Post + Moderation routes', () => {
         description: 'ngắn',
       });
 
-    expect(resMissingRoom.status).toBe(400);
+    expect(resMissingRoom.status).toBe(422);
     expect(resMissingRoom.body.errors.map((e: { field: string }) => e.field)).toEqual(
       expect.arrayContaining(['title', 'description', 'roomId', 'propertyId']),
     );
-    expect(resInvalidUpdate.status).toBe(400);
+    expect(resInvalidUpdate.status).toBe(422);
     expect(resInvalidUpdate.body.errors.map((e: { field: string }) => e.field)).toEqual(
       expect.arrayContaining(['title', 'description']),
     );

@@ -234,9 +234,9 @@ export const invoiceSchema = z.object({
 });
 
 /**
- * 🆕 Xem trước hoá đơn (GET /invoices/preview). Query string nên dùng cùng bộ
- * chuẩn hoá với body: `''` là "không nhập" (không thành 0), `'abc'`/`NaN` bị từ
- * chối thay vì âm thầm thành 0.
+ * Xem trước hoá đơn (GET /invoices/preview). Theo K0H2-16 (BL-8.4),
+ * bỏ tham số otherFee là hợp lệ; gửi chuỗi rỗng, khoảng trắng hoặc giá trị
+ * không phải số là lỗi validation (HTTP 422). Số 0 vẫn hợp lệ.
  */
 export const invoicePreviewSchema = z.object({
   roomId: uuid,

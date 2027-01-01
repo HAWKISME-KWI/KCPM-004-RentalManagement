@@ -263,7 +263,7 @@
   },
   {
     "case_id": "AUTH-OTP-008",
-    "description": "Biên mã OTP 5 chữ số (thiếu 1): 400, field code",
+    "description": "Biên mã OTP 5 chữ số (thiếu 1): 422, field code",
     "actor": "auth",
     "preconditions": [],
     "request": {
@@ -280,7 +280,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -293,12 +293,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = code · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "AUTH-OTP-009",
-    "description": "Biên mã OTP 7 chữ số (thừa 1): 400, field code",
+    "description": "Biên mã OTP 7 chữ số (thừa 1): 422, field code",
     "actor": "auth",
     "preconditions": [],
     "request": {
@@ -315,7 +315,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -328,12 +328,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = code · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "AUTH-OTP-010",
-    "description": "Mã OTP chứa chữ cái: 400, field code",
+    "description": "Mã OTP chứa chữ cái: 422, field code",
     "actor": "auth",
     "preconditions": [],
     "request": {
@@ -350,7 +350,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -363,12 +363,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = code · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: code)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "AUTH-OTP-011",
-    "description": "Email sai định dạng khi xác minh OTP: 400, field email",
+    "description": "Email sai định dạng khi xác minh OTP: 422, field email",
     "actor": "auth",
     "preconditions": [],
     "request": {
@@ -385,7 +385,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -398,8 +398,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: email)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = email · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: email)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "AUTH-OTP-012",
@@ -438,7 +438,7 @@
   },
   {
     "case_id": "AUTH-OTP-013",
-    "description": "Đặt mật khẩu 5 ký tự (dưới biên 6): 400, field password",
+    "description": "Đặt mật khẩu 5 ký tự (dưới biên 6): 422, field password",
     "actor": "auth",
     "preconditions": [
       "password_setup_grant_issued"
@@ -457,7 +457,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -470,12 +470,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: password)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = password · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: password)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "AUTH-OTP-014",
-    "description": "Token đặt mật khẩu quá ngắn (dưới 20 ký tự): 400, field token",
+    "description": "Token đặt mật khẩu quá ngắn (dưới 20 ký tự): 422, field token",
     "actor": "auth",
     "preconditions": [],
     "request": {
@@ -492,7 +492,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -505,7 +505,7 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 - Dữ liệu không hợp lệ (validation_errors: token)",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = token · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 - Dữ liệu không hợp lệ (validation_errors: token)\". K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   }
 ]

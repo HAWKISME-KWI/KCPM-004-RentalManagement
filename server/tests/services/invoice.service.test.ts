@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '@prisma/client';
 import { invoiceService } from '../../src/services/invoice.service';
 import { invoicePreviewSchema } from '../../src/validations/resource.validation';
+import express from 'express';
+import request from 'supertest';
+import { validate } from '../../src/middlewares/validate.middleware';
 
 /**
  * HOÁ ĐƠN (Batch Occupancy/Invoice) — Prisma + occupancy mock toàn bộ.
@@ -166,14 +169,33 @@ describe('K0H2-13 · FR-INV-04 · Bảo toàn hóa đơn khi thanh toán', () =>
 });
 
 describe('K0H2-13 · Phụ phí trong query preview', () => {
-  it('phân biệt chuỗi rỗng và số 0 trước khi tính tiền', () => {
+  it('K0H2-16: bỏ tham số hoặc nhập 0 hợp lệ, chuỗi rỗng bị từ chối', () => {
+    expect(invoicePreviewSchema.parse(input()).otherFee).toBeUndefined();
     expect(invoicePreviewSchema.parse(input({ otherFee: '0' })).otherFee).toBe(0);
-    const empty = invoicePreviewSchema.safeParse(input({ otherFee: '' }));
-    if (empty.success) {
-      expect(empty.data.otherFee).toBeUndefined();
-    } else {
+    for (const otherFee of ['', '   ']) {
+      const empty = invoicePreviewSchema.safeParse(input({ otherFee }));
+      expect(empty.success).toBe(false);
+      if (empty.success) throw new Error('Phụ phí rỗng phải bị từ chối');
       expect(empty.error.issues.map(issue => issue.path)).toEqual([['otherFee']]);
     }
+  });
+
+  it('INV-EP-001: middleware trả HTTP 422 khi gửi otherFee rỗng', async () => {
+    const app = express();
+    const handler = vi.fn((_req: express.Request, res: express.Response) => res.sendStatus(200));
+    app.get('/api/v1/invoices/preview', validate(invoicePreviewSchema, 'query'), handler);
+
+    const response = await request(app)
+      .get('/api/v1/invoices/preview')
+      .query({ ...input(), otherFee: '' });
+
+    expect(response.status).toBe(422);
+    expect(response.body).toEqual({
+      success: false,
+      message: 'Dữ liệu không hợp lệ',
+      errors: [{ field: 'otherFee', message: expect.any(String) }],
+    });
+    expect(handler).not.toHaveBeenCalled();
   });
 
   it('chấp nhận đúng 100 triệu và từ chối khi vượt trần hoặc sai định dạng', () => {

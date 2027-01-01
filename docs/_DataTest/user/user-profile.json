@@ -33,8 +33,8 @@
       "tenant_id": "data.id"
     },
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Lấy thông tin cá nhân thành công",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Lấy thông tin cá nhân thành công · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-PROFILE-002",
@@ -72,12 +72,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Cập nhật hồ sơ thành công",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Cập nhật hồ sơ thành công · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-PROFILE-003",
-    "description": "fullName 1 ký tự vi phạm min(2) (400)",
+    "description": "fullName 1 ký tự vi phạm min(2) (422)",
     "actor": "user",
     "preconditions": [
       "tenant_exists"
@@ -95,7 +95,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -108,12 +108,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = fullName · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-PROFILE-004",
-    "description": "bio vượt biên 201 ký tự vi phạm max(200) (400)",
+    "description": "bio vượt biên 201 ký tự vi phạm max(200) (422)",
     "actor": "user",
     "preconditions": [
       "tenant_exists"
@@ -135,7 +135,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -148,12 +148,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = bio · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-PROFILE-005",
-    "description": "Số điện thoại sai định dạng khi cập nhật hồ sơ (400)",
+    "description": "Số điện thoại sai định dạng khi cập nhật hồ sơ (422)",
     "actor": "user",
     "preconditions": [
       "tenant_exists"
@@ -171,7 +171,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -184,12 +184,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = phone · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-PROFILE-006",
-    "description": "Ngày sinh ở tương lai bị từ chối (400)",
+    "description": "Ngày sinh ở tương lai bị từ chối (422)",
     "actor": "user",
     "preconditions": [
       "tenant_exists"
@@ -207,7 +207,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -220,7 +220,7 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 400 — Dữ liệu không hợp lệ",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = dob · DataTest strict, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"HTTP 400 — Dữ liệu không hợp lệ\". Ghi chú lần chạy cũ: Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-profile.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   }
 ]

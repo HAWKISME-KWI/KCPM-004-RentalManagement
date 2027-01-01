@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { formatCurrency } from "@/lib/utils";
 import {
   Search,
@@ -257,19 +258,25 @@ export default function TenantHomePage() {
               {/* Social Proof Stack */}
               <div className="flex items-center gap-3 pt-2">
                 <div className="flex -space-x-2">
-                  <img
+                  <Image
                     src="/images/social-proof/avatar-1.webp"
                     alt="Thành viên 1"
+                    width={36}
+                    height={36}
                     className="size-9 rounded-full ring-2 ring-white object-cover bg-[#15594f]"
                   />
-                  <img
+                  <Image
                     src="/images/social-proof/avatar-2.jpg"
                     alt="Thành viên 2"
+                    width={36}
+                    height={36}
                     className="size-9 rounded-full ring-2 ring-white object-cover bg-[#203c37]"
                   />
-                  <img
+                  <Image
                     src="/images/social-proof/avatar-3.webp"
                     alt="Thành viên 3"
+                    width={36}
+                    height={36}
                     className="size-9 rounded-full ring-2 ring-white object-cover bg-[#075985]"
                   />
                 </div>
@@ -281,7 +288,19 @@ export default function TenantHomePage() {
 
             {/* Right Featured Room Hero Card */}
             <div className="lg:col-span-5 relative w-full h-[380px] sm:h-[420px] rounded-[16px] overflow-hidden border border-[#e2e7e1] shadow-lg group">
-              {featuredRooms[0] ? <img src={featuredRooms[0].image} alt={featuredRooms[0].title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <div className="w-full h-full bg-[#eaf2ed] flex items-center justify-center text-[#74817b]">Chưa có tin đăng nổi bật</div>}
+              {featuredRooms[0] ? (
+                <Image
+                  src={featuredRooms[0].image}
+                  alt={featuredRooms[0].title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 41.667vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              ) : (
+                <div className="w-full h-full bg-[#eaf2ed] flex items-center justify-center text-[#74817b]">
+                  Chưa có tin đăng nổi bật
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
               <div className="absolute top-4 left-4">
@@ -480,10 +499,12 @@ export default function TenantHomePage() {
                 >
                   {/* Room Thumbnail */}
                   <div className="relative w-full h-[220px] overflow-hidden bg-gray-100">
-                    <img
+                    <Image
                       src={room.image}
                       alt={room.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-3 left-3">
                       <Badge variant="success" size="sm">
@@ -588,10 +609,12 @@ export default function TenantHomePage() {
                   className="bg-white border border-[#e2e7e1] rounded-[14px] overflow-hidden shadow-xs hover:shadow-md hover:border-[#15594f]/50 transition-all flex flex-col group"
                 >
                   <div className="relative w-full h-[180px] overflow-hidden">
-                    <img
+                    <Image
                       src={n.image}
                       alt={n.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-3 right-3">
                       <span className="px-2.5 py-1 rounded-[100px] bg-white/90 text-[#15594f] text-[11px] font-semibold shadow-xs">
@@ -667,10 +690,12 @@ export default function TenantHomePage() {
         <div className="max-w-[1312px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Visual Candidate Preview Card */}
           <div className="lg:col-span-5 relative h-[360px] sm:h-[400px] rounded-[16px] overflow-hidden border border-[#e2e7e1] shadow-md">
-            <img
+            <Image
               src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80"
               alt="Bạn cùng phòng tương thích"
-              className="w-full h-full object-cover"
+              fill
+              sizes="(max-width: 1024px) 100vw, 41.667vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 

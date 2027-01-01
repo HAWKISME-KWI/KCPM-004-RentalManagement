@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Heart, MapPin, Calendar, ExternalLink, Info, Map, ImageOff } from "lucide-react";
 import { apiClient, resolveMediaUrl } from "@/lib/api";
 import { Favorite } from "@/types/models";
@@ -224,10 +225,12 @@ export default function TenantFavoritesPage() {
                 {/* Image Container with Badges & Un-favorite button */}
                 <div className="relative h-[180px] w-full overflow-hidden bg-[#f7f6f2]">
                   {primaryImg ? (
-                    <img
+                    <Image
                       src={primaryImg}
                       alt={post.title}
-                      className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
                     <div className="size-full flex flex-col items-center justify-center gap-1.5 text-[#74817b] bg-[#f2ede3]/70">

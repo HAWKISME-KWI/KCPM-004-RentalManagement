@@ -82,11 +82,12 @@ theo `Passed` / `Failed` / `Blocked`.
 
 Ba cột cuối được **điền sẵn từ JSON** (`executionStatus`, `actualResult`, `notes`)
 để kết quả kiểm chứng đi kèm case; case chưa có `executionStatus` hiển thị
-`Not Run`. Với workbook hiện tại: **257 case `Passed`**, **6 case `Failed`**
-(5 case `invoice-flow` + 1 case `occupancy-flow` — middleware `validate` trả 400
-thay vì 422 theo Jira), **0 case `Not Run`** (263/263 case đã chạy trên DB dev).
+`Not Run`. Với workbook hiện tại (K0H2-16): **263 case `Passed`**, **0 case `Failed`**,
+**0 case `Not Run`** theo trạng thái lưu trong JSON. Expected HTTP 400: 31 case;
+expected HTTP 422: 56 case. Kết quả tổng hợp từ các lần kiểm thử DB dev, Postman và
+kiểm thử lại trên DB test local. Review hồi quy đầy đủ theo K0H2-23.
 
-## Số liệu tại lần sinh gần nhất (25/12/2026)
+## Số liệu tại lần sinh gần nhất (29/12/2026)
 
 | Sheet | File JSON | Actor | Số case | 2xx/3xx | 4xx/5xx |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -104,13 +105,13 @@ thay vì 422 theo Jira), **0 case `Not Run`** (263/263 case đã chạy trên DB
 | `post-search-bva` | `public/post-search-bva.json` | public | 13 | 5 | 8 |
 | `post-search` | `public/post-search.json` | public | 11 | 5 | 6 |
 | `contract-lifecycle` | `user/contract-lifecycle.json` | user | 24 | 11 | 13 |
-| `invoice-flow` | `user/invoice-flow.json` | user | 16 | 8 | 8 |
+| `invoice-flow` | `user/invoice-flow.json` | user | 16 | 7 | 9 |
 | `kyc-flow` | `user/kyc-flow.json` | user | 23 | 5 | 18 |
 | `occupancy-flow` | `user/occupancy-flow.json` | user | 12 | 7 | 5 |
 | `post-lifecycle` | `user/post-lifecycle.json` | user | 11 | 4 | 7 |
 | `user-favorites` | `user/user-favorites.json` | user | 5 | 3 | 2 |
 | `user-profile` | `user/user-profile.json` | user | 6 | 2 | 4 |
-| **Tổng** | **20 file** | | **263** | **91** | **172** |
+| **Tổng** | **20 file** | | **263** | **90** | **173** |
 
 Không tính `_examples/example.json` (2 case minh hoạ định dạng, không chạy trực tiếp).
 Dòng `Generated:` trên sheet `INDEX` lấy theo ngày UTC nên có thể lệch 1 ngày so

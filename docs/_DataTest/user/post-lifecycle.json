@@ -96,7 +96,7 @@
   },
   {
     "case_id": "USER-POST-BVA-004",
-    "description": "title 2 ký tự vi phạm min(3) và description 9 ký tự vi phạm min(10) trả 400",
+    "description": "title 2 ký tự vi phạm min(3) và description 9 ký tự vi phạm min(10) trả 422",
     "actor": "user",
     "preconditions": ["landlord_exists"],
     "request": {
@@ -112,7 +112,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -123,8 +123,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "400 Bad Request - Trả validation errors cho title và description",
-    "notes": "Verified in post-moderation.rbac.test.ts"
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = title, description · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: \"400 Bad Request - Trả validation errors cho title và description\". Ghi chú lần chạy cũ: Verified in post-moderation.rbac.test.ts K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "USER-POST-RBAC-005",
