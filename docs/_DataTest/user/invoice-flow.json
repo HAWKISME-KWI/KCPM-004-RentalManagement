@@ -41,8 +41,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware, người thực hiện xác nhận 29/12/2026.",
-    "notes": "Lặp lại với month=13, mong đợi cùng mã 422 và lỗi month. [INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = month (month=0). Với month=13 cũng trả 400, lỗi month. · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
+    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware (29/12/2026); Nguyễn Thị Thanh Trúc xác nhận lại qua HTTP trên DB dev ngày 01/01/2027 sau merge K0H2-16 (month=0 & month=13 đều trả 422, errors[].field = month).",
+    "notes": "Lặp lại với month=13, mong đợi cùng mã 422 và lỗi month. [INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. K0H2-24 (01/01/2027, Nguyễn Thị Thanh Trúc): xác nhận độc lập trên DB dev (server/.env), Passed. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = month (month=0). Với month=13 cũng trả 400, lỗi month. · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
   },
   {
     "case_id": "METER-BVA-002",
@@ -86,8 +86,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware, người thực hiện xác nhận 29/12/2026.",
-    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = electricityStart · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
+    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware (29/12/2026); Nguyễn Thị Thanh Trúc xác nhận lại qua HTTP trên DB dev ngày 01/01/2027 sau merge K0H2-16 (HTTP 422, errors[].field = electricityStart).",
+    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. K0H2-24 (01/01/2027, Nguyễn Thị Thanh Trúc): xác nhận độc lập trên DB dev (server/.env), Passed. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = electricityStart · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
   },
   {
     "case_id": "METER-BVA-003",
@@ -131,8 +131,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware, người thực hiện xác nhận 29/12/2026.",
-    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = electricityEnd · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
+    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware (29/12/2026); Nguyễn Thị Thanh Trúc xác nhận lại qua HTTP trên DB dev ngày 01/01/2027 sau merge K0H2-16 (HTTP 422, errors[].field = electricityEnd).",
+    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. K0H2-24 (01/01/2027, Nguyễn Thị Thanh Trúc): xác nhận độc lập trên DB dev (server/.env), Passed. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = electricityEnd · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
   },
   {
     "case_id": "METER-AUTHZ-004",
@@ -386,8 +386,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = otherFee · API/Supertest trên DB test local, 29/12/2026.",
-    "notes": "K0H2-16 / BL-8.4: người thực hiện chọn coi otherFee rỗng là lỗi validation (HTTP 422). Bỏ hẳn tham số hoặc nhập 0 vẫn hợp lệ. Thay đổi đặc tả từ 200 sang 422; cần review quyết định nghiệp vụ cùng nhóm. Kết quả Postman cũ 24/12/2026: HTTP 400, field otherFee. Chờ kiểm thử lại. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = otherFee · API/Supertest trên DB test local (29/12/2026); Nguyễn Thị Thanh Trúc xác nhận lại qua HTTP trên DB dev ngày 01/01/2027 sau merge K0H2-16.",
+    "notes": "K0H2-16 / BL-8.4: người thực hiện chọn coi otherFee rỗng là lỗi validation (HTTP 422). Bỏ hẳn tham số hoặc nhập 0 vẫn hợp lệ. Thay đổi đặc tả từ 200 sang 422; cần review quyết định nghiệp vụ cùng nhóm. Kết quả Postman cũ 24/12/2026: HTTP 400, field otherFee. Chờ kiểm thử lại. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed. K0H2-24 (01/01/2027, Nguyễn Thị Thanh Trúc): xác nhận độc lập trên DB dev (server/.env), Passed."
   },
   {
     "case_id": "INV-EP-002",
@@ -426,8 +426,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware, người thực hiện xác nhận 29/12/2026.",
-    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = otherFee · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
+    "actualResult": "HTTP 422 Unprocessable Entity — kiểm thử lại trên Postman sau khi sửa middleware (29/12/2026); Nguyễn Thị Thanh Trúc xác nhận lại qua HTTP trên DB dev ngày 01/01/2027 sau merge K0H2-16 (HTTP 422, errors[].field = otherFee).",
+    "notes": "[INVOICE-FIX] server/src/middlewares/validate.middleware.ts:22 trả 400. Cần ánh xạ lỗi validation sang 422 theo K0H2-13. K0H2-16 / BL-8.1: đã xác nhận HTTP 422 trên Postman. K0H2-24 (01/01/2027, Nguyễn Thị Thanh Trúc): xác nhận độc lập trên DB dev (server/.env), Passed. Kết quả trước khi sửa: \"HTTP 400 · Dữ liệu không hợp lệ · errors[].field = otherFee · Mong đợi HTTP 422 theo Jira. · Postman, xác nhận ngày 24/12/2026.\""
   },
   {
     "case_id": "INV-PREVIEW-003",
