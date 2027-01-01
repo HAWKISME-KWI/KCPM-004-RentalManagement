@@ -226,8 +226,8 @@ node server/tests/services/rental-request-test.js
   đã tự động gọi `seed-appointment-fixtures.js` sau `prisma/seed.ts`. Trên CI
   (`backend-ci.yml`), bước `npm run db:appt:fixtures` được chạy tường minh ngay
   trước `npm test`.
-- Đăng nhập quá 3 lần/phút sẽ dính `authLimiter` (10 request / 15 phút / IP) — chạy
-  lại runner nhiều lần thì khởi động lại server dev để reset bộ đếm trong bộ nhớ.
+- Endpoint đăng nhập dùng `loginLimiter` (10 lần đăng nhập thất bại / 15 phút / IP).
+  Đăng nhập thành công không bị tính vào bộ đếm; limiter lưu bộ đếm trong bộ nhớ.
 - 23 case còn lại của 2 file JSON (không nằm trong script) đã chạy tay qua HTTP
   ngày 25/12/2026 và ghi kết quả vào `executionStatus` / `actualResult` / `notes`.
 
@@ -388,8 +388,9 @@ Biện pháp tăng tính độc lập:
 | Workflow | `npm run check` (= `coverage` + `sonar`) khi SonarQube local đang chạy | `backend-ci.yml` (test + publish GHCR) · `sonarqube.yml` (coverage + scan + quality gate) · `codeceptjs-e2e.yml` (E2E API) · `frontend-ci.yml` (lint/build/audit + publish) — 3 job chạm DB test dùng chung `concurrency: datatest-db` |
 | Thời gian chạy tham chiếu | `npm --prefix server test` ≈ 139–377 giây (70 file / 770 test) do DB remote 0.4–5 s/request; lần chạy đủ harness 26/12/2026: **268,8 giây** | tương đương, DB local (container) nhanh hơn |
 
-Ghi chú môi trường: `authLimiter` (10 request / 15 phút / IP) áp cho cả đăng nhập hợp lệ
-nên chạy script HTTP lặp lại dễ dính `429` — khởi động lại server dev để reset bộ đếm.
+Ghi chú môi trường: endpoint đăng nhập dùng `loginLimiter` (10 lần đăng nhập thất bại /
+15 phút / IP). Các request đăng nhập thành công được bỏ khỏi bộ đếm; limiter lưu bộ đếm
+trong bộ nhớ nên có thể reset khi khởi động lại server.
 
 Quyền `GITHUB_TOKEN`: cả 4 workflow khai báo `permissions: contents: read` ở **cấp workflow**
 (job `publish` khai báo thêm `packages: write`, job `sonar` thêm `pull-requests: read`) để đóng
