@@ -319,7 +319,7 @@ describe('K0H2-14 [STAFF-MEMBERSHIP] integration tests', () => {
         permissions: ['MAINTENANCE'],
       });
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(422);
     expect(response.body.success).toBe(false);
     expect(response.body.errors).toEqual(
       expect.arrayContaining([
@@ -337,7 +337,7 @@ describe('K0H2-14 [STAFF-MEMBERSHIP] integration tests', () => {
         permissions: ['INVALID_PERMISSION'],
       });
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(422);
     expect(response.body.success).toBe(false);
   });
 
@@ -347,6 +347,6 @@ describe('K0H2-14 [STAFF-MEMBERSHIP] integration tests', () => {
       .set(auth(tokens.landlord))
       .send({});
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(422);
   });
 });
