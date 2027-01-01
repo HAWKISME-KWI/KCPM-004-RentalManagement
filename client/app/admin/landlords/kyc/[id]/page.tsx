@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -277,10 +278,13 @@ function AdminKycDetailContent() {
                         onClick={() => setSelectedImage(kyc.frontIdUrl)}
                         className="group relative w-full h-48 rounded-lg overflow-hidden border border-[#e2e7e1] bg-gray-50 flex items-center justify-center cursor-zoom-in"
                       >
-                        <img
+                        <Image
                           src={kyc.frontIdUrl}
                           alt="CCCD Mặt trước"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          fill
+                          unoptimized
+                          sizes="(max-width: 640px) 100vw, 50vw"
+                          className="object-cover group-hover:scale-105 transition-transform"
                         />
                         <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
                           Bấm để xem ảnh phóng to
@@ -302,10 +306,13 @@ function AdminKycDetailContent() {
                         onClick={() => setSelectedImage(kyc.backIdUrl)}
                         className="group relative w-full h-48 rounded-lg overflow-hidden border border-[#e2e7e1] bg-gray-50 flex items-center justify-center cursor-zoom-in"
                       >
-                        <img
+                        <Image
                           src={kyc.backIdUrl}
                           alt="CCCD Mặt sau"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          fill
+                          unoptimized
+                          sizes="(max-width: 640px) 100vw, 50vw"
+                          className="object-cover group-hover:scale-105 transition-transform"
                         />
                         <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
                           Bấm để xem ảnh phóng to
@@ -392,11 +399,14 @@ function AdminKycDetailContent() {
           className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 cursor-zoom-out"
           onClick={() => setSelectedImage(null)}
         >
-          <div className="relative max-w-4xl max-h-[90vh]">
-            <img
+          <div className="relative w-full max-w-4xl h-[85vh]">
+            <Image
               src={selectedImage}
               alt="Ảnh phóng to"
-              className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
+              fill
+              unoptimized
+              sizes="(max-width: 768px) 100vw, 896px"
+              className="object-contain rounded-lg shadow-2xl"
             />
             <button
               type="button"

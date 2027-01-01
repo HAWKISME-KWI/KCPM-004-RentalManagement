@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   List,
   ArrowUpRight,
@@ -265,9 +266,12 @@ export default function RoomsMapPage() {
                   }`}
                 >
                   {/* Thumbnail */}
-                  <img
+                  <Image
                     src={room.image}
                     alt={room.title}
+                    width={80}
+                    height={80}
+                    sizes="80px"
                     className="size-20 rounded-[8px] object-cover shrink-0"
                     onError={(event) => {
                       event.currentTarget.src = "/images/default-room.svg";
@@ -424,10 +428,12 @@ export default function RoomsMapPage() {
           {selectedRoom && (
             <div className="absolute bottom-3 left-3 right-3 z-20 space-y-3 rounded-[14px] border border-[#e2e7e1] bg-white p-4 shadow-xl animate-in fade-in slide-in-from-bottom-3 duration-200 sm:bottom-6 sm:left-auto sm:right-6 sm:w-80">
               <div className="relative w-full h-36 rounded-[8px] overflow-hidden bg-gray-100">
-                <img
+                <Image
                   src={selectedRoom.image}
                   alt={selectedRoom.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="320px"
+                  className="object-cover"
                   onError={(event) => {
                     event.currentTarget.src = "/images/default-room.svg";
                   }}
