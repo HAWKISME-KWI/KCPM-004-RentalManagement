@@ -30,8 +30,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Đã lưu bài đăng",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Đã lưu bài đăng · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-FAV-002",
@@ -64,8 +64,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200 — Đã bỏ lưu bài đăng",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · Đã bỏ lưu bài đăng · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-FAV-003",
@@ -93,8 +93,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 200",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 200 · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-FAV-004",
@@ -127,8 +127,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 404 — Bài đăng không tồn tại",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 404 · Bài đăng không tồn tại · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   },
   {
     "case_id": "USER-FAV-GUARD-005",
@@ -160,7 +160,7 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "HTTP 401 — Bạn chưa đăng nhập",
-    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14."
+    "actualResult": "HTTP 401 · Bạn chưa đăng nhập · DataTest strict, 29/12/2026.",
+    "notes": "Chạy trên DB dev 22/12/2026 bằng server/tests/integration/user-favorites.integration.test.ts (DATATEST_HARNESS=1) — K0H2-14. K0H2-16 / BL-8.5: báo cáo harness strict xác nhận case Passed trên DB test local."
   }
 ]

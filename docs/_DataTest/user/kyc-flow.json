@@ -103,7 +103,7 @@
   },
   {
     "case_id": "KYC-SUBMIT-BVA-003",
-    "description": "[FR-USER-03][NFR-SEC-06] Số CCCD 8 ký tự vi phạm min(9) ở tầng validate (400, field idNumber)",
+    "description": "[FR-USER-03][NFR-SEC-06] Số CCCD 8 ký tự vi phạm min(9) ở tầng validate (422, field idNumber)",
     "actor": "user",
     "preconditions": [
       "tenant_kyc_none"
@@ -132,7 +132,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -147,8 +147,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = idNumber · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: chưa ghi chi tiết. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "KYC-SUBMIT-BVA-004",
@@ -296,7 +296,7 @@
   },
   {
     "case_id": "KYC-SUBMIT-BVA-007",
-    "description": "[FR-USER-03][NFR-SEC-06] Địa chỉ thường trú 4 ký tự vi phạm min(5) (400, field permanentAddress)",
+    "description": "[FR-USER-03][NFR-SEC-06] Địa chỉ thường trú 4 ký tự vi phạm min(5) (422, field permanentAddress)",
     "actor": "user",
     "preconditions": [
       "tenant_kyc_none"
@@ -328,7 +328,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -343,12 +343,12 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = permanentAddress · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: chưa ghi chi tiết. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "KYC-SUBMIT-BVA-008",
-    "description": "[FR-USER-03][NFR-SEC-06] Địa chỉ thường trú 301 ký tự vượt biên max(300) (400, field permanentAddress)",
+    "description": "[FR-USER-03][NFR-SEC-06] Địa chỉ thường trú 301 ký tự vượt biên max(300) (422, field permanentAddress)",
     "actor": "user",
     "preconditions": [
       "tenant_kyc_none"
@@ -384,7 +384,7 @@
       }
     },
     "expected": {
-      "status": 400,
+      "status": 422,
       "json_paths": {
         "success": false,
         "message": "Dữ liệu không hợp lệ"
@@ -399,8 +399,8 @@
     },
     "capture": {},
     "executionStatus": "Passed",
-    "actualResult": "",
-    "notes": ""
+    "actualResult": "HTTP 422 · Dữ liệu không hợp lệ · errors[].field = permanentAddress · API/Supertest trên DB test local, 29/12/2026.",
+    "notes": "K0H2-16 / BL-8.2: expected 400 → 422 vì lỗi Zod qua validate(). Chờ chạy lại BL-8.5. Actual trước khi sửa: chưa ghi chi tiết. K0H2-16 / BL-8.5: kiểm thử API trên DB Docker rental_test, so sánh HTTP status, json_paths, json_absent và validation_errors; Passed."
   },
   {
     "case_id": "KYC-SUBMIT-009",

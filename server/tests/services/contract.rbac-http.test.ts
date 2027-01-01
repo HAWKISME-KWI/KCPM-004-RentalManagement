@@ -92,7 +92,7 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-describe('Contract routes RBAC, Zod HTTP 400 & staff scope (DB-less)', () => {
+describe('Contract routes RBAC, Zod HTTP 422 & staff scope (DB-less)', () => {
   it('blocks TENANT and STAFF without APPOINTMENTS from POST /contracts (403)', async () => {
     mockUser('TENANT', 'tenant-1');
     const tenantRes = await request(app)
@@ -109,7 +109,7 @@ describe('Contract routes RBAC, Zod HTTP 400 & staff scope (DB-less)', () => {
     expect(staffRes.status).toBe(403);
   });
 
-  it('returns 400 (with errors[].field) for invalid contract body instead of SRS 422', async () => {
+  it('returns 422 (with errors[].field) for invalid contract body', async () => {
     mockUser('LANDLORD', 'landlord-1');
     const res = await request(app)
       .post('/api/v1/contracts')
@@ -123,7 +123,7 @@ describe('Contract routes RBAC, Zod HTTP 400 & staff scope (DB-less)', () => {
         monthlyRent: 5000000,
       });
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     expect(res.body.errors.map((e: { field: string }) => e.field)).toEqual(
       expect.arrayContaining(['endDate', 'depositPaid']),
     );
@@ -144,17 +144,17 @@ describe('Contract routes RBAC, Zod HTTP 400 & staff scope (DB-less)', () => {
     expect(statusRes.status).toBe(403);
   });
 
-  it('blocks SUSPENDED and invalid status values on PATCH /:id/status with 400', async () => {
+  it('blocks SUSPENDED and invalid status values on PATCH /:id/status with 422', async () => {
     mockUser('LANDLORD', 'landlord-1');
     const res = await request(app)
       .patch(`/api/v1/contracts/${CONTRACT_ID}/status`)
       .set('Authorization', 'Bearer token')
       .send({ status: 'SUSPENDED' });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     expect(res.body.errors[0].field).toBe('status');
   });
 
-  it('blocks LANDLORD from ADMIN review route (403) and rejects invalid query status (400)', async () => {
+  it('blocks LANDLORD from ADMIN review route (403) and rejects invalid query status (422)', async () => {
     mockUser('LANDLORD', 'landlord-1');
     const reviewRes = await request(app)
       .patch(`/api/v1/contracts/termination-requests/${REQ_ID}/review`)
@@ -165,7 +165,7 @@ describe('Contract routes RBAC, Zod HTTP 400 & staff scope (DB-less)', () => {
     const queryRes = await request(app)
       .get('/api/v1/contracts/renewal-requests?status=INVALID')
       .set('Authorization', 'Bearer token');
-    expect(queryRes.status).toBe(400);
+    expect(queryRes.status).toBe(422);
   });
 
   it('[BUG] confirmDepositRefund passes tenant staff id (not landlordId) when ?scope=landlord is omitted', async () => {

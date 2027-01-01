@@ -65,14 +65,14 @@ docs/_DataTest
 | `public/post-search-bva.json` | `public` | 13 | 5 | 8 | Biên `minPrice`/`maxPrice`/`minArea`/`maxArea`, toạ độ `lat`/`lng`, bán kính, `roomTypeId`, từ khoá kỳ lạ (BVA/RBVA). |
 | `public/post-search.json` | `public` | 11 | 5 | 6 | Danh sách tin, lọc `postType`, tìm kiếm + meta, tìm theo bản đồ, validate `page`/`limit`/`radius`/`roomTypeId`, chi tiết tin 200/404. |
 | `user/contract-lifecycle.json` | `user` | 24 | 11 | 13 | Tạo hợp đồng `PENDING` (phòng chuyển `RENTED`), ký 2 bên, biên `startDate`/`endDate`/`depositPaid`, gia hạn & yêu cầu chấm dứt, xác nhận hoàn cọc, `forceTerminate` của ADMIN, RBAC/IDOR hợp đồng. |
-| `user/invoice-flow.json` | `user` | 16 | 8 | 8 | Ghi chỉ số điện/nước theo kỳ (`month` 1–12, chỉ số đầu ≤ cuối), xem trước/sinh hoá đơn, xác nhận thanh toán `UNPAID → PAID`, RBAC & IDOR hoá đơn. |
+| `user/invoice-flow.json` | `user` | 16 | 7 | 9 | Ghi chỉ số điện/nước theo kỳ (`month` 1–12, chỉ số đầu ≤ cuối), xem trước/sinh hoá đơn, xác nhận thanh toán `UNPAID → PAID`, RBAC & IDOR hoá đơn. |
 | `user/kyc-flow.json` | `user` | 23 | 5 | 18 | Nộp KYC (CCCD 9–20 số, 2 ảnh), biên `idNumber`/`permanentAddress`, nộp lại hồ sơ `REJECTED`, trùng CCCD, xem KYC của mình, KYC gate, RBAC route admin KYC. |
 | `user/occupancy-flow.json` | `user` | 12 | 7 | 5 | Khai báo tạm trú của người thuê có hợp đồng `ACTIVE`, xác nhận/từ chối của chủ trọ, RBAC & chống khai báo thay người khác. |
 | `user/post-lifecycle.json` | `user` | 11 | 4 | 7 | Vòng đời tin `PENDING → APPROVED → CLOSED → APPROVED`, từ khoá cấm, RBAC tác giả, KYC gate khi đăng tin ở ghép. |
 | `user/user-favorites.json` | `user` | 5 | 3 | 2 | Lưu/bỏ lưu tin yêu thích, danh sách yêu thích, `postId` không tồn tại, guard khi thiếu token. |
 | `user/user-profile.json` | `user` | 6 | 2 | 4 | `/auth/me`, cập nhật hồ sơ hợp lệ, validate `fullName`/`bio`/`phone`/`dob`. |
 
-Tổng: **263 case** (91 case expected 2xx–3xx, 172 case expected 4xx–5xx), chưa tính
+Tổng: **263 case** (90 case expected 2xx–3xx, 173 case expected 4xx–5xx), chưa tính
 2 case mẫu trong `_examples/example.json`. Theo actor: `admin` 27, `auth` 32,
 `public` 33, `user` 94; riêng module lịch hẹn/yêu cầu thuê (K0H2-11) khai báo actor
 theo vai trò cụ thể: `tenant` 31, `landlord` 19, `tenant02` 11, `tenant_other` 4,
@@ -100,14 +100,15 @@ Xem mẫu đầy đủ tại [`_examples/example.json`](_examples/example.json).
 | `actualResult` | — | Tuỳ chọn. Kết quả thực tế quan sát được (HTTP code + message) khi chạy case. |
 | `notes` | — | Tuỳ chọn. Ghi chú kiểm chứng / bug ID / tên test file đã phủ case này. |
 
-Trong bộ dữ liệu hiện tại, **263/263 case đã chạy** trên DB dev: **257 `Passed`**,
-**6 `Failed`**, **0 case `Not Run`**; 232 case có `actualResult`, 192 case có
-`notes`. 6 case `Failed` còn lại đều là lỗi hợp đồng HTTP: `user/invoice-flow.json`
-(5 — `METER-BVA-001..003`, `INV-EP-001`, `INV-EP-002`) và `user/occupancy-flow.json`
-(1 — `OCC-EP-011`) — middleware `validate` trả **400** trong khi Jira đặc tả **422**;
-chưa sửa code nên để lại sprint sau. 6 case `public/post-search-bva.json`
-(`PUBLIC-POST-BVA-001/002/003/005/006/013`) từng `Failed` ngày 22/12 đã `Passed` khi
-chạy lại ngày 25/12 sau fix K0H2-10. Kết quả đến từ:
+Theo trạng thái lưu trong JSON sau K0H2-16 (29/12/2026), **263/263 case `Passed`**,
+**0 `Failed`**, **0 `Not Run`**; 235 case có `actualResult`, 209 case có `notes`.
+Số case kỳ vọng HTTP 400 giảm từ 81 xuống 31, số case kỳ vọng HTTP 422 tăng từ 5 lên 56.
+Năm case lệch mã validation đã được kiểm thử lại bằng Postman. INV-EP-001 đổi kỳ vọng
+từ 200 sang 422 theo lựa chọn xử lý phụ phí rỗng là lỗi validation. Harness strict
+kiểm thử 38 case, và 34 case validation còn chờ đã được kiểm thử qua HTTP trên DB test
+local. Kết quả 263 case là tổng hợp các lần chạy đã ghi nhận, cần review và xác nhận
+regression đầy đủ theo K0H2-23.
+Kết quả từ các đợt kiểm thử trước gồm:
 
 - 86 case của các commit K0H2-2…K0H2-6 (service/controller test + Postman tay);
 - 42 case `auth/auth-rbac.json` — `server/tests/integration/auth-rbac.integration.test.ts`;
