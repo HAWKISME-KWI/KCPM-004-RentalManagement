@@ -1,0 +1,349 @@
+[
+  {
+    "case_id": "FILE-ATT-001",
+    "description": "Tải chat attachment bằng HMAC token hợp lệ và đúng thành viên hội thoại",
+    "actor": "public",
+    "preconditions": [
+      "Có chat attachment tồn tại và viewer là thành viên hội thoại",
+      "Đã lấy HMAC token hợp lệ từ URL attachment"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/chat-attachments/{{chatAttachmentId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Blocked",
+    "actualResult": "Chưa chạy được: không tìm thấy API/socket tạo tin nhắn kèm tệp trong source hiện tại."
+  },
+  {
+    "case_id": "FILE-ATT-002",
+    "description": "Tải report attachment bằng token hợp lệ với vai trò người tạo báo cáo",
+    "actor": "public",
+    "preconditions": [
+      "Có report attachment tồn tại",
+      "Viewer là người tạo report",
+      "Đã lấy HMAC token hợp lệ từ URL attachment"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/report-attachments/{{reportAttachmentId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200; trả ảnh; header Cache-Control private, Referrer-Policy, nosniff đạt (3/3 test)."
+  },
+  {
+    "case_id": "FILE-ATT-003",
+    "description": "Tải contract termination attachment bằng token hợp lệ và có quan hệ với hợp đồng",
+    "actor": "public",
+    "preconditions": [
+      "Có contract termination attachment tồn tại",
+      "Viewer là người yêu cầu chấm dứt hợp đồng, tenant, landlord của property hoặc ADMIN",
+      "Đã lấy HMAC token hợp lệ từ URL attachment"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/contract-termination-attachments/{{terminationAttachmentId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 với tenant gửi yêu cầu."
+  },
+  {
+    "case_id": "FILE-ATT-004",
+    "description": "Tải maintenance issue image bằng token hợp lệ và đúng người có quyền",
+    "actor": "public",
+    "preconditions": [
+      "Có maintenance issue image tồn tại",
+      "Viewer là tenant hoặc landlord liên quan đến issue hoặc ADMIN",
+      "Đã lấy HMAC token hợp lệ với kind issue"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/maintenance-images/issue/{{maintenanceImageId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200; trả ảnh; header bảo mật đạt (3/3 test)."
+  },
+  {
+    "case_id": "FILE-ATT-005",
+    "description": "Tải maintenance task image bằng token hợp lệ và đúng người có quyền",
+    "actor": "public",
+    "preconditions": [
+      "Có maintenance task image tồn tại",
+      "Viewer là landlord liên quan, ADMIN, hoặc STAFF đáp ứng điều kiện phân quyền của task",
+      "Đã lấy HMAC token hợp lệ với kind task"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/maintenance-images/task/{{maintenanceTaskImageId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 200 với landlord; trả ảnh."
+  },
+  {
+    "case_id": "FILE-ATT-006",
+    "description": "Từ chối tải attachment khi thiếu HMAC token",
+    "actor": "public",
+    "preconditions": [
+      "Có chat attachment tồn tại"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/chat-attachments/{{chatAttachmentId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {}
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 ATTACHMENT_TOKEN_INVALID (chạy với ID giả; token được kiểm trước khi tra dữ liệu)."
+  },
+  {
+    "case_id": "FILE-ATT-007",
+    "description": "Từ chối tải attachment khi HMAC token không hợp lệ",
+    "actor": "public",
+    "preconditions": [
+      "Có chat attachment tồn tại"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/chat-attachments/{{chatAttachmentId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "invalid-hmac-token"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 ATTACHMENT_TOKEN_INVALID (chạy với ID giả)."
+  },
+  {
+    "case_id": "FILE-ATT-008",
+    "description": "Từ chối token được cấp cho report attachment khác",
+    "actor": "public",
+    "preconditions": [
+      "Có hai report attachment khác nhau",
+      "Đã lấy token hợp lệ cho report attachment thứ nhất"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/report-attachments/{{otherReportAttachmentId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 ATTACHMENT_TOKEN_INVALID. Đích là ID giả, không phải report attachment thứ hai; token report lấy trước đó."
+  },
+  {
+    "case_id": "FILE-ATT-009",
+    "description": "Từ chối tải contract termination attachment khi token đã hết hạn",
+    "actor": "public",
+    "preconditions": [
+      "Có contract termination attachment tồn tại",
+      "Đã lấy token hợp lệ và để token hết hạn quá 10 phút"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/contract-termination-attachments/{{terminationAttachmentId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{expiredAttachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 403 ATTACHMENT_TOKEN_INVALID."
+  },
+  {
+    "case_id": "FILE-ATT-010",
+    "description": "Từ chối STAFF không đủ điều kiện truy cập maintenance task image",
+    "actor": "public",
+    "preconditions": [
+      "Có maintenance task image tồn tại",
+      "Viewer là STAFF không được assign, không có application phù hợp và task không ở trạng thái OPEN",
+      "Viewer không có KYC APPROVED",
+      "Đã lấy token hợp lệ cho viewer và maintenance task"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/maintenance-images/task/{{maintenanceTaskImageId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 403,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "Chỉ kiểm ở mức unit test (maintenanceEvidence.service.test.ts, nằm trong lần chạy 41/41); không chạy trên Postman."
+  },
+  {
+    "case_id": "FILE-ATT-011",
+    "description": "Từ chối maintenance image với kind không hợp lệ",
+    "actor": "public",
+    "preconditions": [],
+    "request": {
+      "method": "GET",
+      "endpoint": "/api/v1/maintenance-images/abc/{{maintenanceImageId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "abc.invalid-signature"
+      }
+    },
+    "expected": {
+      "status": 404,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Passed",
+    "actualResult": "HTTP 404 EVIDENCE_NOT_FOUND."
+  },
+  {
+    "case_id": "FILE-ATT-012",
+    "description": "Token không xuất hiện trong access log khi đường dẫn viết hoa (FR-FILE-02)",
+    "actor": "public",
+    "preconditions": [
+      "Có token ảnh hợp lệ",
+      "Theo dõi log server local"
+    ],
+    "request": {
+      "method": "GET",
+      "endpoint": "/API/V1/maintenance-images/issue/{{maintenanceImageId}}",
+      "headers": {
+        "Accept": "image/*"
+      },
+      "query": {
+        "token": "{{attachmentToken}}"
+      }
+    },
+    "expected": {
+      "status": 200,
+      "json_paths": {},
+      "json_absent": [],
+      "validation_errors": [],
+      "database_change": "no_data_change"
+    },
+    "capture": {},
+    "executionStatus": "Failed",
+    "actualResult": "HTTP 200 nhưng access log ghi nguyên token. Bug P1 [FILE-FIX]; kiểm lại sau khi sửa app.ts trên môi trường local thì không còn token trong log, chờ review/merge."
+  }
+]
