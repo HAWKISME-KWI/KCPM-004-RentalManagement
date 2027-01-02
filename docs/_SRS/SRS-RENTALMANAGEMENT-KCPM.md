@@ -4,8 +4,8 @@
 
 | Thông tin | Giá trị |
 | --- | --- |
-| Phiên bản tài liệu | 1.1 |
-| Ngày cập nhật | 26/12/2026 |
+| Phiên bản tài liệu | 1.2 |
+| Ngày cập nhật | 02/01/2027 |
 | Phạm vi | Backend API (`server/`), Web client (`client/`), công cụ kiểm thử & tài liệu (`tests/`, `docs/`) |
 | Người đọc | Nhóm phát triển, QA, giảng viên/mentor, người triển khai |
 | Trạng thái | Baseline — phản ánh code hiện tại trong repository |
@@ -131,7 +131,7 @@ riêng trong `docs/images`.
   `NFR-<NHÓM>-<số>` và phải đo/kiểm được bằng ngưỡng hoặc bằng kiểm tra tĩnh — không phải
   bằng một luồng nghiệp vụ.
 
-**A. Yêu cầu chức năng — 116 yêu cầu / 20 module (§4.1–§4.20)**
+**A. Yêu cầu chức năng — 117 yêu cầu / 20 module (§4.1–§4.20)**
 
 | Vị trí | Module (API) | Mã | Số FR |
 | --- | --- | --- | ---: |
@@ -140,7 +140,7 @@ riêng trong `docs/images`.
 | §4.3 | Bất động sản và phòng (`/properties`, `/rooms`) | `FR-PROP-01..03`, `FR-ROOM-01..04` | 7 |
 | §4.4 | Tin đăng (`/posts`) | `FR-POST-01..07` | 7 |
 | §4.5 | Yêu cầu thuê (`/rental-requests`) | `FR-REQ-01..05` | 5 |
-| §4.6 | Lịch hẹn xem phòng (`/appointments`) | `FR-APPT-01..04` | 4 |
+| §4.6 | Lịch hẹn xem phòng (`/appointments`) | `FR-APPT-01..05` | 5 |
 | §4.7 | Hợp đồng (`/contracts`) | `FR-CTR-01..08` | 8 |
 | §4.8 | Điện nước và hoá đơn (`/meter-readings`, `/invoices`) | `FR-INV-01..05` | 5 |
 | §4.9 | Khai báo tạm trú (`/occupancy-declarations`) | `FR-OCC-01..05` | 5 |
@@ -155,7 +155,7 @@ riêng trong `docs/images`.
 | §4.18 | Thống kê (`/statistics`) | `FR-STAT-01..03` | 3 |
 | §4.19 | Quản trị (`/admin`) | `FR-ADM-01..09` | 9 |
 | §4.20 | Tệp và ảnh riêng tư | `FR-FILE-01..03` | 3 |
-| | **Tổng** | | **116** |
+| | **Tổng** | | **117** |
 
 **B. Yêu cầu phi chức năng — 34 yêu cầu / 7 nhóm (§5.1–§5.7)**
 
@@ -433,7 +433,7 @@ sequenceDiagram
 **Response lỗi:**
 
 ```json
-{ "success": false, "message": "Mô tả lỗi", "errors": [{ "path": "email", "message": "Email không hợp lệ" }] }
+{ "success": false, "message": "Mô tả lỗi", "errors": [{ "field": "email", "message": "Email không hợp lệ" }] }
 ```
 
 | Mã HTTP | Ý nghĩa sử dụng trong hệ thống |
@@ -451,13 +451,17 @@ sequenceDiagram
 
 **Quy ước khác:**
 
-- Validate đầu vào bằng **Zod** (`server/src/validations/*`), lỗi trả 422 kèm path.
+- Validate đầu vào bằng **Zod** (`server/src/validations/*`), lỗi trả **422** kèm danh sách
+  `errors: [{ field, message }]` (`validate.middleware.ts`).
 - Upload: tối đa **10 file/lần**, **5 MB/file**, chỉ `image/jpeg|png|webp`; kiểm
   tra magic bytes (`validateUploadedImages`).
 - Các route ảnh/tệp riêng tư (`/maintenance-images`, `/chat-attachments`,
   `/report-attachments`, `/contract-termination-attachments`) dùng `?token=`
   signed URL, có **rate limiter riêng** và **không ghi access log** (tránh lộ token).
 - Rate limit chung cho `/api/v1` (`express-rate-limit`), trả 429.
+- Rate limit đăng nhập: limiter riêng cho `POST /api/v1/auth/login` — tối đa **10 lần
+  đăng nhập thất bại / 15 phút / IP** (`loginLimiter`, `skipSuccessfulRequests: true` nên
+  đăng nhập **thành công không bị đếm**); vượt ngưỡng trả 429.
 
 ### 3.4 Xác thực và bảo mật
 
@@ -514,7 +518,7 @@ sequenceDiagram
 ## 4. Yêu cầu chức năng (FR)
 
 > Quy ước mã: `FR-<MODULE>-<số>`. Cột **Ưu tiên**: P1 = bắt buộc, P2 = quan
-> trọng, P3 = mở rộng. Tổng **116 FR / 20 module**; bảng phân loại FR ↔ NFR và cách phân
+> trọng, P3 = mở rộng. Tổng **117 FR / 20 module**; bảng phân loại FR ↔ NFR và cách phân
 > biệt ca dễ nhầm: §1.7.
 
 ### 4.1 Xác thực và tài khoản (`/auth`)
@@ -635,8 +639,9 @@ stateDiagram-v2
 | FR-APPT-02 | LANDLORD xác nhận/huỷ/hoàn tất lịch hẹn; trạng thái `PENDING/CONFIRMED/CANCELLED/COMPLETED`. | LANDLORD | P1 |
 | FR-APPT-03 | Gửi thông báo `APPOINTMENT` cho hai bên mỗi khi trạng thái đổi. | Hệ thống | P2 |
 | FR-APPT-04 | Chặn đặt lịch trùng khung giờ với lịch đã `CONFIRMED` của cùng phòng. | Hệ thống | P2 |
+| FR-APPT-05 | Không cho **tự đặt lịch với chính mình**: chủ trọ/người đăng tin không được đặt lịch xem phòng của mình (trả 400 `Bạn không thể tự đặt lịch xem phòng của chính mình`). | Hệ thống | P2 |
 
-**Sơ đồ 4.3 — Vòng đời lịch hẹn xem phòng (`AppointmentStatus`)** (nguồn: FR-APPT-01…04,
+**Sơ đồ 4.3 — Vòng đời lịch hẹn xem phòng (`AppointmentStatus`)** (nguồn: FR-APPT-01…05,
 `appointment.service.ts` — bảng `transitions`)
 
 ```mermaid
@@ -650,7 +655,8 @@ stateDiagram-v2
   COMPLETED --> [*]
   note right of PENDING
     Tin phải APPROVED và còn hiệu lực, phòng phải AVAILABLE;
-    chặn trùng khung giờ với lịch CONFIRMED cùng phòng (FR-APPT-04).
+    chặn trùng khung giờ với lịch CONFIRMED cùng phòng (FR-APPT-04);
+    chủ trọ/người đăng tin không được tự đặt lịch với chính mình (FR-APPT-05).
   end note
   note left of COMPLETED
     Mỗi lần đổi trạng thái gửi thông báo APPOINTMENT cho hai bên (FR-APPT-03).
@@ -891,7 +897,7 @@ stateDiagram-v2
 | NFR-SEC-04 | Ảnh KYC, ảnh bảo trì hiện trạng, tệp chat/tranh chấp là **private**, truy cập bằng signed URL có hạn. |
 | NFR-SEC-05 | Kiểm tra quyền ở mọi endpoint (role + ownership + staff permission); không tin dữ liệu client (id, role). |
 | NFR-SEC-06 | Chống injection qua Prisma parameterized; validate/whitelist input bằng Zod. |
-| NFR-SEC-07 | Rate limit theo IP cho `/api/v1`; limiter riêng cho route ảnh; giới hạn body 1 MB, upload 5 MB/file. |
+| NFR-SEC-07 | Rate limit theo IP cho `/api/v1`; limiter riêng cho route ảnh và cho `/auth/login` (**chỉ đếm lần đăng nhập thất bại**); giới hạn body 1 MB, upload 5 MB/file. |
 | NFR-SEC-08 | Header bảo mật qua Helmet; CORS chỉ cho origin trong `CORS_ORIGIN`. |
 | NFR-SEC-09 | Secret chỉ nằm trong `.env` (đã gitignore); repo chỉ chứa `.env.example` với placeholder. |
 | NFR-SEC-10 | Thao tác quản trị quan trọng ghi audit log kèm IP/user-agent. |
@@ -1150,7 +1156,7 @@ erDiagram
 | FR-PROP-01..03, FR-ROOM-01..04 | `/api/v1/properties`, `/api/v1/rooms` | `03. Properties & Rooms` | `property-room-post.integration.test.ts`, `property.validation.test.ts` |
 | FR-POST-01..07 | `/api/v1/posts` | `04. Posts` | `post.search-quick-filter.test.ts`, `post-write.validation.test.ts` |
 | FR-REQ-01..05 | `/api/v1/rental-requests` | `07. Rental requests` | `rental-request.*.test.ts` |
-| FR-APPT-01..04 | `/api/v1/appointments` | `06. Appointments` | `appointment.service.test.ts` |
+| FR-APPT-01..05 | `/api/v1/appointments` | `06. Appointments` | `appointment.service.test.ts`, `appointment.self-booking.test.ts` |
 | FR-CTR-01..08 | `/api/v1/contracts` | `05. Contracts` | `contract.signature.test.ts`, `contract.lifecycle-bugs.test.ts` |
 | FR-INV-01..05 | `/api/v1/meter-readings`, `/api/v1/invoices` | `08. Occupancy, meter readings & Invoices` | `invoice.service.test.ts`, `meterReading.service.test.ts` |
 | FR-OCC-01..05 | `/api/v1/occupancy-declarations` | `13. Occupancy declarations` | `occupancy.service.test.ts`, `occupancy.validation.test.ts` |
@@ -1331,7 +1337,7 @@ Chi tiết: [`../../server/docs/SEED-DATA.md`](../../server/docs/SEED-DATA.md).
 | Tài khoản bị ban | 403 | `Tài khoản đã bị khoá` + `banReason` |
 | KYC chưa duyệt | 403 | `Bạn cần xác minh danh tính (KYC) trước khi thực hiện` |
 | Trùng email/CCCD/blacklist | 409 | `Dữ liệu đã tồn tại` |
-| Validate sai | 422 | `errors: [{ path, message }]` |
+| Validate sai | 422 | `errors: [{ field, message }]` |
 | Thiếu cấu hình Cloudinary | 503 | `Cloudinary phải được cấu hình để upload ảnh.` |
 | Thiếu `OTP_PEPPER` | 503 | `Tính năng OTP chưa được cấu hình` |
 
@@ -1341,3 +1347,4 @@ Chi tiết: [`../../server/docs/SEED-DATA.md`](../../server/docs/SEED-DATA.md).
 | --- | --- | --- |
 | 1.0 | 13/12/2026 | Baseline SRS: 20 nhóm FR, 7 nhóm NFR, mô hình dữ liệu, ma trận truy vết, 5 use case chi tiết. |
 | 1.1 | 26/12/2026 | Bổ sung 12 sơ đồ Mermaid (2.1 actors, 3.1 kiến trúc, 3.2 luồng request, 3.3 xác thực, 4.1–4.6 vòng đời trạng thái, 6.1 ERD, 8.1 use case) và mục §1.6 *Danh mục sơ đồ*; đối chiếu lại trạng thái/quyền với code hiện tại (`post.service`, `appointment.service`, `contract.service`, `contractLifecycle.service`, `maintenanceWorkflow.service`); bỏ role `AGENT` khỏi toàn tài liệu (còn **4 role** `ADMIN`/`LANDLORD`/`TENANT`/`STAFF` — sửa §1.2, §2.3 + sơ đồ 2.1, BR-04, FR-CHAT-01, ERD 6.1, enum §6.2, kèm ghi chú cột legacy `agent_id` chờ migration); bổ sung §1.7 *Phân loại yêu cầu: chức năng (FR) và phi chức năng (NFR)* — 116 FR / 20 module, 34 NFR / 7 nhóm, bảng nội dung không phải FR/NFR và bảng ca dễ nhầm. |
+| 1.2 | 02/01/2027 | Chốt Sprint-03 (tag `v1.2.0-sprint03`) — nhịp phiên bản theo tuần: bổ sung **`FR-APPT-05`** *không cho tự đặt lịch với chính mình* (`appointment.service.ts`, trả 400) → **117 FR / 20 module** (sửa §1.7, §4.6 + sơ đồ 4.3, §7); mô tả `loginLimiter` — limiter riêng cho `POST /auth/login`, **chỉ đếm lần đăng nhập thất bại** (10 lần / 15 phút / IP, `skipSuccessfulRequests`) — ở §3.3 và `NFR-SEC-07` (đóng `BL-13`, `K0H2-22`); sửa ví dụ response lỗi validate cho khớp code: `errors: [{ field, message }]` (422, `K0H2-16`). Không đổi NFR (34), không đổi mô hình dữ liệu, không đổi mã FR/NFR cũ. |

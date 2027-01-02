@@ -5,7 +5,7 @@ dự án RENTALMANAGEMENT-KCPM.
 
 | File | Nội dung |
 | --- | --- |
-| [`SRS-RENTALMANAGEMENT-KCPM.md`](SRS-RENTALMANAGEMENT-KCPM.md) | Đặc tả đầy đủ: giới thiệu, actors, kiến trúc, 20 nhóm yêu cầu chức năng (FR), yêu cầu phi chức năng (NFR), mô hình dữ liệu, ma trận truy vết, use case, phụ lục cấu hình — kèm **12 sơ đồ Mermaid** (phiên bản tài liệu 1.1, 26/12/2026). |
+| [`SRS-RENTALMANAGEMENT-KCPM.md`](SRS-RENTALMANAGEMENT-KCPM.md) | Đặc tả đầy đủ: giới thiệu, actors, kiến trúc, 20 nhóm yêu cầu chức năng (FR), yêu cầu phi chức năng (NFR), mô hình dữ liệu, ma trận truy vết, use case, phụ lục cấu hình — kèm **12 sơ đồ Mermaid** (phiên bản tài liệu **1.2**, 02/01/2027). |
 
 ## Cách đọc
 
