@@ -111,7 +111,7 @@ tuần 3) nên **không nhảy số**. Bảng xếp **đúng thứ tự mã**: a
   `npm --prefix server test` (**80 file / 913 test**) · `npm --prefix server run test:datatest:strict` (**38**) ·
   `npm --prefix client test` (**14**) · `npm run test:scripts` (**32**) · đối chiếu **302 case** `_DataTest`;
   ghi bảng vào `Week_4_Report.md` **§5.6**; **commit file log rút gọn** `docs/Report/_logs/Sprint-03_regression_2027-01-02.md`
-  (tạo thư mục `docs/Report/_logs/`).
+  (thư mục `docs/Report/_logs/` **đã có** khung 6 file log + `README.md` — chỉ việc điền số).
 - **Tiêu chí Done:** ghi rõ số file/test + **pass / fail / skip / `expected fail`**; kết luận **`0` test Sprint-03 hỏng mới**;
   ca hỏng có nguyên nhân + mã `BL-*`; **file log đã commit** (link trong PR).
 - **Lưu ý:** 6 `expected fail` KYC là **nợ cũ** (`BL-17`), không tính hỏng mới; nếu gặp lỗi mạng tạm thời của pooler
@@ -270,11 +270,11 @@ tuần 3) nên **không nhảy số**. Bảng xếp **đúng thứ tự mã**: a
 | Phần ([`README.md`](./README.md)) | Dự kiến cho Sprint 04 |
 | --- | --- |
 | 5.1 Mục đích & tiêu chí | Mục đích: đóng bug P1 `FILE-ATT-012`, mở khoá case `Blocked` `FILE-ATT-001`, quyết dứt điểm nợ `it.fails` KYC, **có bằng chứng L4 E2E**, và **không hồi quy**. Tiêu chí vào: baseline §2 tái lập được (913 test / 302 case / 24 sheet). Tiêu chí ra: `M1`–`M6` §1 đạt |
-| 5.2 Mức độ L1–L5 | **L1**: 80 file / 913 test (+ test của `K0H2-29`, `K0H2-31`, `K0H2-33`, `K0H2-35`, `K0H2-37`) · **L2**: harness 38 test · **L3**: 302 → **308 case** `_DataTest` (`K0H2-32` thêm 6), mong đợi **308 `Passed`** · **L4**: **4 scenario CodeceptJS** chạy thật (`K0H2-39`) — điểm khác Sprint-03 · **L5**: `typecheck` 0 lỗi, `client lint` 0/0, baseline `<img>` = 0, SonarQube |
-| 5.3 Độc lập thiết kế test | Case/sửa đặc tả do người **khác** người sửa code (`K0H2-29` Khánh sửa → `K0H2-30` Huy chạy; `K0H2-35` Huy làm → `K0H2-36` Trúc chạy) → **Bán độc lập (grey-box)**, nâng dần lên **Cao (black-box)** ở `K0H2-34` (rà độc lập 302 case ↔ Excel) |
+| 5.2 Mức độ L1–L5 | **L1**: 80 file / 913 test (+ test của `K0H2-29`, `K0H2-31`, `K0H2-33`, `K0H2-35`, `K0H2-37`) · **L2**: harness 38 test · **L3**: **6 luồng backend / 174 endpoint / 6 chủ luồng** (§8.1 — 36 · 36 · 24 · 20 · 8 · 50 endpoint, **117 FR**) **+** bộ **302 → 308 case** `_DataTest` (`K0H2-32` thêm 6) vẫn chạy nguyên trạng, mong đợi **308 `Passed`** (bộ JSON **không** dùng để chia luồng) · **L4**: **4 scenario CodeceptJS** chạy thật (`K0H2-39`) — điểm khác Sprint-03, phủ **luồng F1** · **L5**: `typecheck` 0 lỗi, `client lint` 0/0, baseline `<img>` = 0, SonarQube |
+| 5.3 Độc lập thiết kế test | Case/sửa đặc tả do người **khác** người sửa code (`K0H2-29` Khánh sửa → `K0H2-30` Huy chạy; `K0H2-35` Huy làm → `K0H2-36` Trúc chạy) → **Bán độc lập (grey-box)**, nâng dần lên **Cao (black-box)** ở `K0H2-34` (rà độc lập 302 case ↔ Excel). Chủ luồng tự chạy luồng của mình (§8.1) ⇒ mức **Bán độc lập**; **2 chỗ chạy chéo luồng** — `K0H2-31`/`K0H2-32` (KYC, thuộc **F1**) do **Tùng** (chủ F2) làm và `K0H2-39` (E2E auth, **F1**) do **Hùng** (chủ F5) chạy ⇒ đạt **Cao** |
 | 5.4 Môi trường kiểm thử | Local Windows 11 + Node 24.14.0; DB test riêng Supabase (`cfmitdwalbqolhjjtxle`, session pooler IPv4) cho harness; CI `ubuntu-latest` + `postgres:16` (`rental_test`); E2E container riêng; 4 workflow: `backend-ci.yml`, `frontend-ci.yml`, `sonarqube.yml`, `codeceptjs-e2e.yml`; chi tiết [`../TESTING.md`](../TESTING.md) §6 |
-| 5.5 Quá trình test | Nhật ký theo ngày (02/01 → 08/01) + **file log trong `docs/Report/_logs/`** (`K0H2-28`, `K0H2-39`) |
-| 5.6 Regression Sprint-03 | **`K0H2-28`** (ngày đầu) + **`K0H2-40`** (cuối sprint): 80 file / 913 test + harness 38 + client 14 + script 32 + 302 case → kết luận **`0` test Sprint-03 hỏng mới** |
+| 5.5 Quá trình test | Nhật ký theo ngày (02/01 → 08/01) + **file log trong `docs/Report/_logs/`** (`K0H2-28`, `K0H2-39`, và **6 file theo luồng** `F1_xac-thuc-ho-so-kyc_*` · `F2_dang-tin-kiem-duyet-tim-kiem_*` · `F3_yeu-cau-thue-phong_*` · `F4_hop-dong-va-cu-tru_*` · `F5_dien-nuoc-va-hoa-don_*` · `F6_bao-tri-bao-cao-khieu-nai_*` — khung đã tạo, xem [`_logs/README.md`](./_logs/README.md)) |
+| 5.6 Regression Sprint-03 | **`K0H2-28`** (ngày đầu) + **`K0H2-40`** (cuối sprint): 80 file / 913 test + harness 38 + client 14 + script 32 + 302 case → kết luận **`0` test Sprint-03 hỏng mới**. Song song, **mỗi chủ luồng chạy lại luồng của mình theo endpoint** (6 luồng / 174 endpoint, mỗi người 1 file log — §8.1); bộ **302 case** vẫn chạy nguyên trạng, **không** chia theo luồng |
 | 5.7 Kết quả tổng hợp | Điền khi chạy: mỗi dòng gắn nhãn L1–L5, kèm trạng thái `Blocked`/`Not Run` = 0 |
 
 > Nếu `K0H2-33` đổi mã lỗi 400 → 422 ở một số route, ghi rõ đó là **thay đổi có chủ đích** (cùng cách ghi ở
@@ -295,15 +295,76 @@ tuần 3) nên **không nhảy số**. Bảng xếp **đúng thứ tự mã**: a
 
 ## 8. Phân bổ theo người (tuần 4 — ai cũng có TEST + FIX)
 
-| Thành viên | Task | Ước lượng | Ghi chú |
-| --- | --- | ---: | --- |
-| Lê Nam Khánh (leader) | `K0H2-27` (INFRA), `K0H2-29` (**FIX**), `K0H2-40` (**TEST**) | 5 h | P0 mở sprint (merge + tag + nhánh, chặn mọi PR); P1 fix `FILE-ATT-012`; chốt regression lần 2 + release; review PR cả nhóm |
-| Nguyễn Thị Thanh Trúc | `K0H2-28` (**TEST**), `K0H2-36` (**TEST**), `K0H2-37` (**FIX**) | 6 h | Regression ngày đầu + **file log trong repo**; chạy `FILE-ATT-001`; thêm `--strict` cho `excel:generate` |
-| Nguyễn Quang Huy | `K0H2-30` (**TEST**), `K0H2-35` (**FIX**) | 6 h | Chạy lại 12 case sau fix; mở tiền điều kiện tạo chat attachment |
-| Lê Văn Tùng | `K0H2-31` (**FIX**), `K0H2-32` (**TEST**) | 7 h | Dứt điểm nợ `it.fails` KYC (4 h) + 6 case `_DataTest` KYC |
-| Lê Đăng Khoa | `K0H2-33` (**FIX**), `K0H2-34` (**TEST**) | 5 h | Hậu kiểm 422 sau `K0H2-16`; rà 302 case ↔ Excel ↔ nhãn Jira |
-| Phan Quốc Hùng | `K0H2-38` (**FIX**), `K0H2-39` (**TEST**) | 6 h | Fixture cho E2E trên **DB sạch**; chạy L4 CodeceptJS có bằng chứng |
-| | **Tổng** | **35 h** | Mỗi người **≥ 1 TEST** và **≥ 1 FIX** (yêu cầu của leader) |
+| Thành viên | Task | Luồng chính (chủ luồng) | Endpoint trong luồng | Ước lượng | Ghi chú |
+| --- | --- | --- | ---: | ---: | --- |
+| Lê Nam Khánh (leader) | `K0H2-27` (INFRA), `K0H2-29` (**FIX**), `K0H2-40` (**TEST**) | **F1** Xác thực–Hồ sơ–KYC | 36 | 5 h | P0 mở sprint (merge + tag + nhánh, chặn mọi PR); P1 fix `FILE-ATT-012`; chốt regression lần 2 + release; review PR cả nhóm |
+| Nguyễn Thị Thanh Trúc | `K0H2-28` (**TEST**), `K0H2-36` (**TEST**), `K0H2-37` (**FIX**) | **F3** Yêu cầu thuê phòng | 24 | 6 h | Regression ngày đầu + **file log trong repo**; chạy `FILE-ATT-001`; thêm `--strict` cho `excel:generate` |
+| Nguyễn Quang Huy | `K0H2-30` (**TEST**), `K0H2-35` (**FIX**) | **F6** Bảo trì–báo cáo–khiếu nại | 50 | 6 h | Chạy lại 12 case sau fix; mở tiền điều kiện tạo chat attachment |
+| Lê Văn Tùng | `K0H2-31` (**FIX**), `K0H2-32` (**TEST**) | **F2** Đăng tin–kiểm duyệt–tìm kiếm | 36 | 7 h | Dứt điểm nợ `it.fails` KYC (4 h — **F1**) + 6 case `_DataTest` KYC |
+| Lê Đăng Khoa | `K0H2-33` (**FIX**), `K0H2-34` (**TEST**) | **F4** Hợp đồng & cư trú | 20 | 5 h | Hậu kiểm 422 sau `K0H2-16`; rà 302 case ↔ Excel ↔ nhãn Jira |
+| Phan Quốc Hùng | `K0H2-38` (**FIX**), `K0H2-39` (**TEST**) | **F5** Điện nước & hoá đơn | 8 | 6 h | Fixture cho E2E trên **DB sạch**; chạy L4 CodeceptJS có bằng chứng |
+| | **Tổng** | **6 luồng / 6 người** | **174** | **35 h** | Mỗi người **≥ 1 TEST** và **≥ 1 FIX** (yêu cầu của leader) |
+
+### 8.1 Chia việc kiểm thử theo **6 luồng chính** (chốt lại 02/01/2027 — theo backend thật)
+
+Căn cứ chia là **code backend**: `server/src/routes/*.route.ts` (**29 file · 174 endpoint**),
+`middlewares/auth.middleware.ts` (`authorize`, `authorizeStaff`, `authorizeStaffOr`, `authorizeStaffAny`),
+`services/kycGate.service.ts` — **không** căn cứ vào bộ JSON `_DataTest`. Mỗi luồng sở hữu trọn một
+nhóm namespace nghiệp vụ; `admin.route.ts` (24 endpoint) là **ngoại lệ duy nhất**, chia theo module
+(9 → F1, 15 → F2). Chi tiết: [`../_DataTest/MAIN_FLOWS.md`](../_DataTest/MAIN_FLOWS.md) và 6 file
+[`../_DataTest/flows/`](../_DataTest/flows).
+
+| Luồng | Chủ luồng | Namespace backend (số endpoint) | Tổng | FR | Log |
+| --- | --- | --- | ---: | ---: | --- |
+| **F1** Xác thực–Hồ sơ–KYC | Lê Nam Khánh | `/auth` 13 · `/users` 4 · `/notifications` 5 · `/staff` 5 · `/admin` (kyc · users · blacklist · audit-logs) 9 | **36** | 29 | `_logs/F1_xac-thuc-ho-so-kyc_*` |
+| **F2** Đăng tin–kiểm duyệt–tìm kiếm | Lê Văn Tùng | `/properties` 4 · `/rooms` 7 · `/posts` 8 · `/favorites` 2 · `/admin` (posts · content-filter · amenities · room-types · lifestyle-questions) 15 | **36** | 19 | `_logs/F2_dang-tin-kiem-duyet-tim-kiem_*` |
+| **F3** Yêu cầu thuê phòng | Nguyễn Thị Thanh Trúc | `/matching` 9 · `/roommate-invitations` 3 · `/appointments` 3 · `/rental-requests` 3 · `/chats` 5 · `/chat-attachments` 1 | **24** | 20 | `_logs/F3_yeu-cau-thue-phong_*` |
+| **F4** Hợp đồng & cư trú | Lê Đăng Khoa | `/contracts` 13 · `/contract-termination-attachments` 1 · `/occupancy-declarations` 6 | **20** | 13 | `_logs/F4_hop-dong-va-cu-tru_*` |
+| **F5** Điện nước & hoá đơn | Phan Quốc Hùng | `/meter-readings` 2 · `/invoices` 4 · `/statistics` 2 | **8** | 9 | `_logs/F5_dien-nuoc-va-hoa-don_*` |
+| **F6** Bảo trì–báo cáo–khiếu nại | Nguyễn Quang Huy | `/maintenance` 6 · `/maintenance-tasks` 22 · `/maintenance-images` 1 · `/staff-marketplace` 6 · `/reviews` 4 · `/reports` 4 · `/report-attachments` 1 · `/support` 6 | **50** | 24 | `_logs/F6_bao-tri-bao-cao-khieu-nai_*` |
+| | **6 người** | **29 route file** | **174** | **117** | **6 file log** |
+
+Số FR: 114 FR riêng từng luồng + **3 `FR-FILE-01…03`** (tệp riêng tư dùng HMAC token) kiểm trên
+route tệp của chính luồng đó ⇒ **117/117 FR** của SRS §1.7.
+
+**Vì sao khối lượng endpoint không đều mà vẫn cân giờ:** F6 = 50 endpoint nhưng 22 endpoint
+`/maintenance-tasks` chạy theo **một** chuỗi (browse → apply → offer → start → completion) và dùng
+chung một khối service; F5 chỉ 8 endpoint nhưng mỗi endpoint mang mã lỗi nghiệp vụ nặng
+(`ROOM_NOT_RENTED`, `READING_FUTURE_DATE`, thiếu tạm trú `VERIFIED`); F1 = 36 endpoint kèm **29 FR**
+(auth + KYC + nhân sự + quản trị tài khoản). Cân theo **giờ** (§8): **5 – 7 h/người**, lệch ≤ 2 h.
+
+**Vì sao KHÔNG chia theo bộ JSON:** 23 file / 302 case được gom theo *module lịch sử* (`auth-rbac.json`
+42 case trải trên nhiều luồng, `protected-attachments.json` trải 4 route tệp) ⇒ chia theo JSON phải
+tách file, làm loạn `case_id` prefix + 24 sheet Excel. Vì vậy: **chia luồng theo endpoint**, bộ JSON
+giữ nguyên và chỉ dùng khi muốn chạy lại nhanh.
+
+**Chạy chéo luồng (giữ nguyên assignee Jira — không đổi người):** `K0H2-31`/`K0H2-32` (sửa + chạy
+**KYC — F1**) do **Tùng** (chủ F2) thực hiện, **Khánh** review; `K0H2-39` (4 scenario E2E auth — **F1**)
+do **Hùng** (chủ F5) thực hiện, **Khánh** review ⇒ người chạy **≠** chủ luồng, tăng mức độ độc lập (§6 – 5.3).
+
+**Phân biệt hai vai (ghi rõ trong báo cáo):** *flow owner* = người chịu trách nhiệm chạy hết endpoint
+của luồng, giữ log + bằng chứng của **cả luồng**; *case author* = người viết case/đặc tả (23 file
+`_DataTest` do nhiều đợt `K0H2-2…K0H2-26` viết, lịch sử git đều là cùng một author nên **không** dùng
+`git blame` để phân công).
+
+### 8.2 Quy tắc vận hành khi 6 người chạy song song
+
+1. **1 người = 1 luồng** — chỉ chủ luồng ghi bằng chứng của luồng mình (file log `F{n}_*`); nếu có sửa bộ
+   JSON (thêm case ở `K0H2-32`/`K0H2-36`) thì **1 file JSON = 1 người viết** ⇒ **không conflict git**, và
+   phải chạy `npm run excel:generate` + `npm run test:scripts`.
+2. **Mỗi người một DB test riêng** (`npm --prefix server run db:test:env -- --db-url "…"` → `npm --prefix
+   server run db:test:init` = schema + seed + fixture `appointment/*`). Case dùng **tài khoản seed cố định**
+   (`tenant`, `tenant02`, `tenant_other`, `landlord_other`, `staff`, `admin`) nên **không thể** cấp tài khoản
+   riêng cho từng người — cách ly bằng DB là bắt buộc. Chỉ có 1 DB test dùng chung ⇒ chạy **so le** theo thứ
+   tự **F1 → F2 → F3 → F4 → F5 → F6** (F4/F5 **destructive**: hợp đồng, hoá đơn, chấm dứt, xoá phòng, chỉ số
+   điện–nước theo **kỳ tháng hiện tại**).
+3. **Mỗi chủ luồng 1 file log** trong `docs/Report/_logs/` (`F{n}_*`, khung đã tạo sẵn — xem
+   [`_logs/README.md`](./_logs/README.md)); chưa chạy thì **để nguyên khung**, không điền số ước lượng.
+4. **2 case đang lệch thuộc 2 luồng khác nhau**: `FILE-ATT-012` (`Failed`, chờ `K0H2-29` → `K0H2-30`) —
+   route `maintenance-images` ⇒ **F6**; `FILE-ATT-001` (`Blocked`, chờ `K0H2-35` → `K0H2-36`) — route
+   `chat-attachments` ⇒ **F3**; không được tự đánh `Passed` (R4).
+5. **Không** thêm key Jira cho việc chia luồng: `K0H2-28` (regression) và `K0H2-34` (rà 302 case ↔ Excel)
+   được mô tả lại để bao việc này (xem [`Sprint_4_Jira_Tasks.md`](./Sprint_4_Jira_Tasks.md)).
 
 ## 9. Rủi ro & đối sách
 
@@ -317,6 +378,9 @@ tuần 3) nên **không nhảy số**. Bảng xếp **đúng thứ tự mã**: a
 | **R6** — L4 E2E đỏ vì thiếu fixture trên DB sạch | Trung bình | `K0H2-38` làm **trước** `K0H2-39`; chạy local trước khi mở PR; commit log |
 | **R7** — pooler Supabase chập chờn khi chạy harness | Thấp | Chạy lại file hỏng, ghi rõ trong log (tiền lệ 30/12/2026 — `Week_3_Report.md` §5.6.1) |
 | **R8** — thành viên không có commit/PR (bài học Huy tuần 2) | Thấp | Mỗi người có sẵn **≥ 1 TEST + ≥ 1 FIX** (§3, §8); điểm danh PR ở họp 05/01 |
+| **R9** — khối lượng **endpoint/FR không đều** giữa 6 luồng (F6 = 50 endpoint / 24 FR, F5 = 8 endpoint / 9 FR) | Trung bình | Cân theo **giờ** chứ không theo số endpoint: F6 tuy 50 endpoint nhưng 22 endpoint `maintenance-tasks` đi theo **1 chuỗi**; F5 chỉ 8 endpoint nhưng mỗi endpoint mang mã lỗi nghiệp vụ nặng ⇒ **5–7 h/người** (§8); F6 có case phải chờ fix (`K0H2-29` → `K0H2-30`) nên chạy muộn nhất |
+| **R10** — 6 người chạy song song trên **1 DB** ⇒ đè dữ liệu (OTP khoá sau 5 lần sai, refresh token xoay vòng, `idNumberHash` unique, `BR-05` 1 task/phòng, phòng `RENTED`) | Trung bình | **Mỗi người 1 DB test riêng** (`db:test:env` → `db:test:init`); nếu dùng chung thì chạy **so le** F1→F6 (§8.2 mục 2) |
+| **R11** — “flow test” bị hiểu là chạy **tuần tự end-to-end** cả 6 luồng | Trung bình | Chốt với giảng viên: *flow owner* = người chịu trách nhiệm **chạy hết endpoint + ghi log** của luồng (không bắt viết mới E2E); bằng chứng L4 thật giữ ở **1 luồng mẫu F1** (4 scenario `K0H2-39`); cách dựng dữ liệu nền tách bạch ghi ở [`MAIN_FLOWS.md`](../_DataTest/MAIN_FLOWS.md) §4–§5 |
 
 ## 10. Definition of Done của Sprint 04
 
@@ -324,6 +388,7 @@ tuần 3) nên **không nhảy số**. Bảng xếp **đúng thứ tự mã**: a
 - [ ] `FILE-ATT-012` → `Passed`; `_DataTest` **0 `Failed`, 0 `Blocked`, 0 `Not Run`** (`308/308` `Passed` sau `K0H2-32`/`K0H2-36`)
 - [ ] **0 `it.fails`** còn trong `server/tests` (đã sửa → `it` và pass, hoặc có quyết định + Backlog)
 - [ ] L4 E2E: **4/4 scenario** pass, log/artifact **trong repo** (`docs/Report/_logs/`)
+- [ ] **6/6 luồng** có file log `docs/Report/_logs/F{n}_<slug>_<YYYY-MM-DD>.md`, phủ **174/174 endpoint**, không còn `Not Run` (thiếu điều kiện ⇒ `Blocked` + lý do)
 - [ ] `npm --prefix server test` (≥ 913 test, 0 failed, 0 skipped) · harness **38/38** · client **14/14** · `npm run test:scripts` (≥ 32)
 - [ ] Excel **24 sheet** khớp JSON **0 lệch**; `excel:generate --strict` pass
 - [ ] `K0H2-28`: regression ngày đầu, kết luận **`0` test Sprint-03 hỏng mới**, **file log đã commit**
@@ -352,7 +417,7 @@ git log --oneline -1 main                      # fadb455 → chưa có commit Sp
 git log --oneline fadb455..origin/Sprint-03    # 9 commit → 8cbaa29 (PR #44 K0H2-24)
 git tag --list                                 # chỉ v1.1.0-sprint02 → chưa có v1.2.0-sprint03 (K0H2-27)
 git branch -a --list 'Sprint-04'               # rỗng → nhánh Sprint-04 chưa tồn tại (K0H2-27)
-Test-Path docs\Report\_logs                    # False → chưa có thư mục log kiểm thử (K0H2-28)
+Test-Path docs\Report\_logs                    # True → khung 6 file log + README đã có; K0H2-28 chỉ việc điền số
 Select-String server\src\app.ts -Pattern 'startsWith'                     # 3 prefix, so khớp phân biệt hoa/thường (K0H2-29)
 Get-ChildItem server\src -Recurse -Filter *.ts | Select-String 'status\(400\)'   # 3 chỗ (K0H2-33)
 Get-ChildItem server\tests -Recurse -Filter *.ts | Select-String 'it\.fails' | Measure-Object   # 6 (K0H2-31)
@@ -372,6 +437,17 @@ Get-ChildItem docs\_DataTest -Recurse -Filter *.json | Where-Object { $_.FullNam
 "Passed=$p  Failed=$f  Blocked=$b  NotRun=$n"   # 300 / 1 / 1 / 0
 ```
 
+Đếm lại 6 luồng: số endpoint mỗi file luồng (§8.1) và tổng theo route file:
+
+```powershell
+# mỗi file luồng phải liệt kê đúng số endpoint của nó: 36 / 36 / 24 / 20 / 8 / 50
+Get-ChildItem docs\_DataTest\flows -Filter F*.md |
+  ForEach-Object { "{0,-40} {1,3}" -f $_.Name, (Select-String -LiteralPath $_.FullName -Pattern '^\| \d+ \| (GET|POST|PUT|PATCH|DELETE) ' | Measure-Object).Count }
+Get-ChildItem server\src\routes -File | ForEach-Object {
+  "{0,-44} {1,3}" -f $_.Name, (Select-String -LiteralPath $_.FullName -Pattern 'router\.(get|post|put|patch|delete)\s*\(' | Measure-Object).Count
+}   # tổng 174 endpoint / 29 file (script đối chiếu theo luồng: ../_DataTest/MAIN_FLOWS.md §7)
+```
+
 ## Liên kết
 
 - Báo cáo Sprint-03 (nguồn của kế hoạch này): [`Week_3_Report.md`](./Week_3_Report.md) §6.2, §9, §11
@@ -380,5 +456,6 @@ Get-ChildItem docs\_DataTest -Recurse -Filter *.json | Where-Object { $_.FullNam
 - Chuẩn báo cáo + luật hồi quy: [`README.md`](./README.md)
 - Mức độ kiểm thử / độc lập / môi trường: [`../TESTING.md`](../TESTING.md) §4–§6
 - Đặc tả kiểm thử: [`../_DataTest/README.md`](../_DataTest/README.md) · [`../_Excel/README.md`](../_Excel/README.md)
+- Chia 6 luồng theo backend (36 · 36 · 24 · 20 · 8 · 50 = 174 endpoint): [`../_DataTest/MAIN_FLOWS.md`](../_DataTest/MAIN_FLOWS.md) · [`../_DataTest/flows/`](../_DataTest/flows) · chỉ mục [`../_DataTest/E2E_FLOWS.md`](../_DataTest/E2E_FLOWS.md)
 - SRS (phân loại FR/NFR): [`../_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](../_SRS/SRS-RENTALMANAGEMENT-KCPM.md) §1.7
 

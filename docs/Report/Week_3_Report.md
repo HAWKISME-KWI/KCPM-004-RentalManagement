@@ -544,6 +544,26 @@ và tag `v1.2.0-sprint03`, ghi rõ `pass / fail / skip / expected fail`, và **c
 > Dải mã **`K0H2-27` … `K0H2-40`** — 14 task liền số, nhận tiếp ngay sau `K0H2-26`; **mỗi người có ≥ 1 task TEST + ≥ 1 task FIX**
 > (kể cả leader).
 
+**Cách chia việc kiểm thử (chốt 02/01/2027 — theo backend thật, không theo bộ JSON):** cả 6 người mỗi
+người phụ trách **trọn một luồng chính** của backend — **29 route file / 174 endpoint / 117 FR**, mỗi
+người tự dựng dữ liệu nền → tự chạy → tự ghi log (chi tiết
+[`Sprint_4_Plan.md`](./Sprint_4_Plan.md) §8.1):
+
+| Luồng | Chủ luồng | Namespace backend | Endpoint |
+| --- | --- | --- | ---: |
+| **F1** Xác thực–Hồ sơ–KYC | Lê Nam Khánh | `/auth` · `/users` · `/notifications` · `/staff` · `/admin` (kyc · users · blacklist · audit-logs) | 36 |
+| **F2** Đăng tin–kiểm duyệt–tìm kiếm | Lê Văn Tùng | `/properties` · `/rooms` · `/posts` · `/favorites` · `/admin` (posts · content-filter · amenities · room-types · lifestyle-questions) | 36 |
+| **F3** Yêu cầu thuê phòng | Nguyễn Thị Thanh Trúc | `/matching` · `/roommate-invitations` · `/appointments` · `/rental-requests` · `/chats` · `/chat-attachments` | 24 |
+| **F4** Hợp đồng & cư trú | Lê Đăng Khoa | `/contracts` · `/contract-termination-attachments` · `/occupancy-declarations` | 20 |
+| **F5** Điện nước & hoá đơn | Phan Quốc Hùng | `/meter-readings` · `/invoices` · `/statistics` | 8 |
+| **F6** Bảo trì–báo cáo–khiếu nại | Nguyễn Quang Huy | `/maintenance` · `/maintenance-tasks` · `/maintenance-images` · `/staff-marketplace` · `/reviews` · `/reports` · `/report-attachments` · `/support` | 50 |
+| | **6 người** | **29 route file** | **174** |
+
+Nguồn: [`../_DataTest/MAIN_FLOWS.md`](../_DataTest/MAIN_FLOWS.md) (bản đồ route file + cổng chặn) ·
+6 file luồng [`../_DataTest/flows/`](../_DataTest/flows) · chỉ mục [`../_DataTest/E2E_FLOWS.md`](../_DataTest/E2E_FLOWS.md) ·
+khung log [`_logs/README.md`](./_logs/README.md). Bộ JSON `_DataTest` (23 file / 302 case) **giữ nguyên** và
+**không** dùng để chia luồng; nhánh `admin.route.ts` (24 endpoint) chia theo module: 9 → F1, 15 → F2.
+
 | Mã | Loại | Nội dung | Ưu tiên | Người | Ước lượng | Phụ thuộc / nguồn |
 | --- | --- | --- | --- | --- | ---: | --- |
 | `K0H2-27` | [INFRA] | Mốc xuất phát + release Sprint-03: merge `Sprint-03` → `main` + tag `v1.2.0-sprint03` + tách nhánh `Sprint-04` | **P0** | Khánh | 1 h | chặn **mọi** PR; §9.2 |
@@ -570,7 +590,8 @@ và tag `v1.2.0-sprint03`, ghi rõ `pass / fail / skip / expected fail`, và **c
 - Case không chạy được thì để **`Blocked`/`Not Run`** và mở Backlog ngay, không đánh `Passed` (R4).
 
 **Điều kiện chốt Sprint 04 (DoD dự kiến):** regression Sprint-03 **0 test hỏng mới** · `_DataTest` **0 `Not Run`, 0 `Blocked`**,
-**1 bug P1 (`FILE-ATT-012`) đã `Passed`** · Excel sinh lại khớp JSON 0 lệch · `typecheck` 0 lỗi, `client lint` 0/0,
+**1 bug P1 (`FILE-ATT-012`) đã `Passed`** · **6/6 luồng có file log trong `docs/Report/_logs/`** (phủ 174/174 endpoint) ·
+Excel sinh lại khớp JSON 0 lệch · `typecheck` 0 lỗi, `client lint` 0/0,
 `audit:client-img --strict` 0 `<img>` · CI xanh · merge `Sprint-04` → `main` + tag `v1.3.0-sprint04`.
 
 **Phân bổ dự kiến:** 6 người · **35 h** (P0: 4 h · P1: 6 h · P2: 19 h · P3: 6 h) — Khánh **5 h** (`27` INFRA · **`29` FIX** ·

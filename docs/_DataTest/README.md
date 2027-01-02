@@ -13,6 +13,19 @@ một nhóm test case (thường là một module/endpoint) để:
 > (`server/tests/`, `client/tests/`, `tests/e2e/`), còn `docs/_DataTest` chỉ chứa
 > **dữ liệu**. Không đặt file `.test.ts`/`_test.ts` ở đây.
 
+Các tài liệu **phân công & cách chạy** (không phải dữ liệu case, **không** tính vào 23 file / 302 case):
+
+- [`MAIN_FLOWS.md`](./MAIN_FLOWS.md) — **chia 6 luồng chính theo backend thật**: 29 route file /
+  **174 endpoint**, 6 người / 6 luồng (36 · 36 · 24 · 20 · 8 · 50), 117 FR + bản đồ route file,
+  cổng chặn (KYC gate, `authorizeStaff`, …), cách dựng dữ liệu nền và kiểm chứng số endpoint.
+- [`flows/`](./flows) — **6 file luồng** (F1…F6): endpoint + guard, chuỗi chạy chính, dữ liệu nền,
+  mã lỗi phải kiểm, lệnh chạy và checklist độc lập.
+- [`E2E_FLOWS.md`](./E2E_FLOWS.md) — chỉ mục lớp 2: bảng 6 luồng ↔ người ↔ file ↔ số bước chính
+  ↔ file log.
+
+> Bộ JSON trong thư mục này **không** tham gia vào cách chia luồng (không có bảng “case ↔ luồng”);
+> nó vẫn giữ nguyên giá trị dùng cho harness/suite và cho `docs/_Excel`.
+
 ## Cấu trúc
 
 ```text
