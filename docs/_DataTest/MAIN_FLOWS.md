@@ -12,6 +12,10 @@ bộ JSON test case nào. Bộ JSON trong thư mục này vẫn giữ nguyên gi
 `appointment/`, `auth/`, `public/`, `user/`, `_examples/`), nhưng **không** tham gia vào cách
 chia luồng: không có bảng “case ↔ luồng”, không tách file JSON.
 
+Chia luồng **chỉ để chia task** cho 6 người — **cách viết test không đổi**: case vẫn bỏ vào file
+`.json` ở đúng thư mục actor (`admin/` · `appointment/` · `auth/` · `public/` · `user/`), test vẫn
+là file `.ts`/`.js` trong thư mục test của project (`server/tests/**`, `tests/e2e/api/**`).
+
 | Nguyên tắc chia | Nội dung |
 | --- | --- |
 | **1 luồng = 1 nhóm namespace nghiệp vụ của backend** | Mỗi luồng sở hữu trọn một nhóm `*.route.ts` (và controller/service tương ứng). Không endpoint nào thuộc 2 luồng. |
@@ -257,10 +261,61 @@ $map.Keys | Sort-Object | ForEach-Object {
 }   # F3 24 · F4 20 · F5 8 · F6 50; F1 27 + 9 (admin) = 36 · F2 21 + 15 (admin) = 36
 ```
 
+## 8. Bộ JSON test case vẫn ở đây nguyên vẹn (23 file · 302 case)
+
+Chia luồng **không** thay thế bộ JSON: `docs/_DataTest/**/*.json` vẫn là **nơi lưu test case
+chính thức** (23 file / 302 case + 2 case mẫu trong `_examples/example.json`), vẫn dùng cho
+harness `test:datatest:strict`, `docs/_Excel` và Postman. Khi chạy một luồng thì **tra case theo
+module** ở bảng dưới — bảng này là *chỉ dẫn tra cứu theo endpoint*, không phải bảng “case ↔ luồng”
+và không dùng làm căn cứ chia luồng (§ đầu tài liệu).
+
+| File JSON | Case | Endpoint trong file | Tra khi chạy |
+| --- | ---: | --- | --- |
+| `auth/auth-login.json` | 5 | `/auth/login` | F1 |
+| `auth/auth-register.json` | 5 | `/auth/register` | F1 |
+| `auth/auth-verify.json` | 14 | `/auth/verify-email`, `/auth/password/set`, `/auth/register` | F1 |
+| `auth/auth-refresh-logout.json` | 8 | `/auth/refresh`, `/auth/logout` | F1 |
+| `auth/auth-rbac.json` | 42 | 17 endpoint: `/admin/users`, `/staff`, `/staff-marketplace*`, `/statistics/*`, `/support/*`, `/reports*`, `/appointments*`, `/rental-requests`, `/posts/:id`, `/properties/:id`, `/properties/my`, `/rooms` | **dùng chung F1–F6** (RBAC/IDOR) |
+| `user/user-profile.json` | 6 | `/auth/me`, `/users/profile` | F1 |
+| `user/kyc-flow.json` | 23 | `/users/kyc`, `/admin/kyc*`, `/rental-requests` (KYC gate) | F1 (chạm F3) |
+| `admin/kyc-approval.json` | 9 | `/admin/kyc`, `/admin/kyc/:id`, `/admin/kyc/:id/status` | F1 |
+| `user/staff-membership.json` | 20 | `/staff`, `/staff/:id`, `/staff/membership/me` + `/invoices/generate`, `/maintenance/:id/status` | F1 (chạm F5, F6) |
+| `public/access-guard.json` | 3 | `/auth/me`, `/posts/my-posts`, `/users/kyc` | F1 |
+| `public/kyc-guard.json` | 2 | `/users/kyc`, `/admin/kyc` | F1 |
+| `public/post-search.json` | 11 | `/posts`, `/posts/:id`, `/posts/search` | F2 |
+| `public/post-search-bva.json` | 13 | `/posts/search` (biên BVA/RBVA) | F2 |
+| `user/post-lifecycle.json` | 11 | `/posts`, `/posts/:id` + `/contracts`, `/contracts/:id/status` | F2 (chạm F4) |
+| `admin/post-moderation.json` | 9 | `/admin/posts/pending`, `/admin/posts/:id/status`, `/admin/content-filter` | F2 |
+| `user/user-favorites.json` | 5 | `/favorites`, `/favorites/:postId` | F2 |
+| `appointment/appointment.json` | 24 | `/appointments`, `/appointments/:id/status`, `/appointments/my` | F3 |
+| `appointment/appointment-self-booking.json` | 7 | `/appointments` + unit `appointmentService.createAppointment` | F3 |
+| `appointment/rental-request.json` | 21 | `/rental-requests`, `/rental-requests/:id/status`, `/rental-requests/my` | F3 |
+| `user/contract-lifecycle.json` | 24 | 11 endpoint `/contracts*` (ký, trạng thái, gia hạn, chấm dứt, hoàn cọc) | F4 |
+| `user/occupancy-flow.json` | 12 | `/occupancy-declarations*` (tạo, `/my`, `/room/:roomId`, verify, reject) | F4 |
+| `user/invoice-flow.json` | 16 | `/meter-readings`, `/meter-readings/latest`, `/invoices/preview`, `/invoices/generate`, `/invoices/my`, `/invoices/:id/pay` | F5 |
+| `public/protected-attachments.json` | 12 | `/chat-attachments/*`, `/contract-termination-attachments/*`, `/maintenance-images/*`, `/report-attachments/*` (HMAC token) | **F3 · F4 · F6** |
+| `_examples/example.json` | 2 mẫu | `/posts/search` | mẫu định dạng, không chạy |
+
+### 8.1 Chỗ bộ JSON còn thiếu so với endpoint từng luồng (để chủ luồng bổ sung)
+
+| Luồng | Chưa có file JSON nào cho |
+| --- | --- |
+| F1 | `/notifications` (5 endpoint), `/admin/blacklist`, `/admin/audit-logs` |
+| F2 | `/properties` (4), `/rooms` (7) — chỉ có case RBAC trong `auth-rbac.json`; `/admin/amenities`, `/admin/room-types`, `/admin/lifestyle-questions` |
+| F3 | `/matching` (9), `/roommate-invitations` (3), `/chats` (5) |
+| F5 | `/statistics/landlord`, `/statistics/admin` (chỉ có case RBAC trong `auth-rbac.json`) |
+| F6 | `/maintenance` (6), `/maintenance-tasks` (22), `/reviews` (4) — `/staff-marketplace` mới chỉ có case RBAC |
+
+Thêm case mới **đúng thư mục actor + đúng quy tắc** ở [`README.md`](./README.md) (mục *Quy tắc khi
+thêm case mới*: `case_id` duy nhất toàn repo, không secret, ghi `executionStatus`/`actualResult`/`notes`
+vào chính case). **Không** bỏ JSON vào `flows/` — `flows/` chỉ là đặc tả để chia task; file JSON
+luôn nằm ở `docs/_DataTest/<actor>/` (`admin/` · `appointment/` · `auth/` · `public/` · `user/`)
+như trước giờ, và test vẫn là file `.ts`/`.js` trong thư mục test của project.
+
 ## Liên kết
 
 - 6 file luồng: [`flows/`](./flows) · chỉ mục nhanh: [`E2E_FLOWS.md`](./E2E_FLOWS.md)
-- Bộ dữ liệu case JSON + định dạng: [`README.md`](./README.md) (không dùng để chia luồng)
+- Bộ dữ liệu case JSON + định dạng: [`README.md`](./README.md) (nơi lưu case chính thức — không dùng để chia luồng)
 - Quy ước log kiểm thử: [`../Report/_logs/README.md`](../Report/_logs/README.md)
 - Kế hoạch Sprint 04: [`../Report/Sprint_4_Plan.md`](../Report/Sprint_4_Plan.md) §8.1 · task Jira: [`../Report/Sprint_4_Jira_Tasks.md`](../Report/Sprint_4_Jira_Tasks.md)
 - Mức độ kiểm thử L1–L5, độc lập thiết kế test, môi trường DB test: [`../TESTING.md`](../TESTING.md) §4–§6

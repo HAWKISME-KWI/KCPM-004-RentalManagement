@@ -20,6 +20,10 @@ dán vào bình luận PR. Thư mục này là nơi chứa các file log đó.
   chủ luồng **thêm `_<YYYY-MM-DD>.md`** vào cuối tên file rồi điền số liệu.
 - **Chưa chạy thì để nguyên khung** — không điền số ước lượng, không đánh `Passed` khi chưa chạy (R4 của
   `Sprint_4_Plan.md` §9).
+- **Mỗi luồng để lại 3 thứ** (không đổi cách viết test): (1) case → **file `.json`** bỏ vào **đúng thư mục
+  actor** trong `docs/_DataTest/` (`admin/` · `appointment/` · `auth/` · `public/` · `user/` — **không**
+  bỏ vào `flows/`, vì `flows/` chỉ là đặc tả chia task); (2) test tự động → **file `.ts`** trong
+  `server/tests/**` hoặc `tests/e2e/api/**`; (3) **file log** trong thư mục này.
 
 ## Nội dung bắt buộc của một file log (mẫu BL-19)
 

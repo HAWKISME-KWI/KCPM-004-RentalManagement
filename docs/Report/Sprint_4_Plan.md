@@ -271,7 +271,7 @@ tuần 3) nên **không nhảy số**. Bảng xếp **đúng thứ tự mã**: a
 | --- | --- |
 | 5.1 Mục đích & tiêu chí | Mục đích: đóng bug P1 `FILE-ATT-012`, mở khoá case `Blocked` `FILE-ATT-001`, quyết dứt điểm nợ `it.fails` KYC, **có bằng chứng L4 E2E**, và **không hồi quy**. Tiêu chí vào: baseline §2 tái lập được (913 test / 302 case / 24 sheet). Tiêu chí ra: `M1`–`M6` §1 đạt |
 | 5.2 Mức độ L1–L5 | **L1**: 80 file / 913 test (+ test của `K0H2-29`, `K0H2-31`, `K0H2-33`, `K0H2-35`, `K0H2-37`) · **L2**: harness 38 test · **L3**: **6 luồng backend / 174 endpoint / 6 chủ luồng** (§8.1 — 36 · 36 · 24 · 20 · 8 · 50 endpoint, **117 FR**) **+** bộ **302 → 308 case** `_DataTest` (`K0H2-32` thêm 6) vẫn chạy nguyên trạng, mong đợi **308 `Passed`** (bộ JSON **không** dùng để chia luồng) · **L4**: **4 scenario CodeceptJS** chạy thật (`K0H2-39`) — điểm khác Sprint-03, phủ **luồng F1** · **L5**: `typecheck` 0 lỗi, `client lint` 0/0, baseline `<img>` = 0, SonarQube |
-| 5.3 Độc lập thiết kế test | Case/sửa đặc tả do người **khác** người sửa code (`K0H2-29` Khánh sửa → `K0H2-30` Huy chạy; `K0H2-35` Huy làm → `K0H2-36` Trúc chạy) → **Bán độc lập (grey-box)**, nâng dần lên **Cao (black-box)** ở `K0H2-34` (rà độc lập 302 case ↔ Excel). Chủ luồng tự chạy luồng của mình (§8.1) ⇒ mức **Bán độc lập**; **2 chỗ chạy chéo luồng** — `K0H2-31`/`K0H2-32` (KYC, thuộc **F1**) do **Tùng** (chủ F2) làm và `K0H2-39` (E2E auth, **F1**) do **Hùng** (chủ F5) chạy ⇒ đạt **Cao** |
+| 5.3 Độc lập thiết kế test | Case/sửa đặc tả do người **khác** người sửa code (`K0H2-29` Khánh sửa → `K0H2-30` Huy chạy; `K0H2-35` Huy làm → `K0H2-36` Trúc chạy) → **Bán độc lập (grey-box)**, nâng dần lên **Cao (black-box)** ở `K0H2-34` (rà độc lập 302 case ↔ Excel). Chủ luồng tự chạy luồng của mình (§8.1) ⇒ mức **Bán độc lập**; thêm `K0H2-31`/`K0H2-32` (KYC) và `K0H2-39` (E2E auth) do người **khác** chủ luồng F1 thực hiện theo phân công §3 ⇒ đạt **Cao** |
 | 5.4 Môi trường kiểm thử | Local Windows 11 + Node 24.14.0; DB test riêng Supabase (`cfmitdwalbqolhjjtxle`, session pooler IPv4) cho harness; CI `ubuntu-latest` + `postgres:16` (`rental_test`); E2E container riêng; 4 workflow: `backend-ci.yml`, `frontend-ci.yml`, `sonarqube.yml`, `codeceptjs-e2e.yml`; chi tiết [`../TESTING.md`](../TESTING.md) §6 |
 | 5.5 Quá trình test | Nhật ký theo ngày (02/01 → 08/01) + **file log trong `docs/Report/_logs/`** (`K0H2-28`, `K0H2-39`, và **6 file theo luồng** `F1_xac-thuc-ho-so-kyc_*` · `F2_dang-tin-kiem-duyet-tim-kiem_*` · `F3_yeu-cau-thue-phong_*` · `F4_hop-dong-va-cu-tru_*` · `F5_dien-nuoc-va-hoa-don_*` · `F6_bao-tri-bao-cao-khieu-nai_*` — khung đã tạo, xem [`_logs/README.md`](./_logs/README.md)) |
 | 5.6 Regression Sprint-03 | **`K0H2-28`** (ngày đầu) + **`K0H2-40`** (cuối sprint): 80 file / 913 test + harness 38 + client 14 + script 32 + 302 case → kết luận **`0` test Sprint-03 hỏng mới**. Song song, **mỗi chủ luồng chạy lại luồng của mình theo endpoint** (6 luồng / 174 endpoint, mỗi người 1 file log — §8.1); bộ **302 case** vẫn chạy nguyên trạng, **không** chia theo luồng |
@@ -338,9 +338,12 @@ chung một khối service; F5 chỉ 8 endpoint nhưng mỗi endpoint mang mã l
 tách file, làm loạn `case_id` prefix + 24 sheet Excel. Vì vậy: **chia luồng theo endpoint**, bộ JSON
 giữ nguyên và chỉ dùng khi muốn chạy lại nhanh.
 
-**Chạy chéo luồng (giữ nguyên assignee Jira — không đổi người):** `K0H2-31`/`K0H2-32` (sửa + chạy
-**KYC — F1**) do **Tùng** (chủ F2) thực hiện, **Khánh** review; `K0H2-39` (4 scenario E2E auth — **F1**)
-do **Hùng** (chủ F5) thực hiện, **Khánh** review ⇒ người chạy **≠** chủ luồng, tăng mức độ độc lập (§6 – 5.3).
+**Đầu ra kiểm thử của mỗi luồng (bắt buộc, không đổi cách viết test):** chủ luồng chạy hết endpoint của
+luồng mình rồi để lại **3 thứ**: (1) case viết thành **file `.json`** bỏ vào **đúng thư mục actor** trong
+`docs/_DataTest/` (`admin/` · `appointment/` · `auth/` · `public/` · `user/` — **không** bỏ vào `flows/`,
+`flows/` chỉ là đặc tả chia task); (2) test tự động **file `.ts`** trong `server/tests/**` hoặc
+`tests/e2e/api/**`; (3) **file log** `docs/Report/_logs/F{n}_<slug>_<ngày>.md`. Luồng nào chưa có case cho
+module nào thì xem chỗ trống ở [`../_DataTest/MAIN_FLOWS.md`](../_DataTest/MAIN_FLOWS.md) §8.1.
 
 **Phân biệt hai vai (ghi rõ trong báo cáo):** *flow owner* = người chịu trách nhiệm chạy hết endpoint
 của luồng, giữ log + bằng chứng của **cả luồng**; *case author* = người viết case/đặc tả (23 file

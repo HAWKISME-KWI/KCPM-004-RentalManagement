@@ -34,7 +34,10 @@ Số **bước chính** = số dòng trong bảng “Chuỗi chạy chính” (�
 - Mỗi người **tự dựng dữ liệu nền** bằng API thật (KYC `APPROVED`, tin `APPROVED`, hợp đồng `ACTIVE`, …) —
   không chờ luồng khác, không dùng chung dữ liệu với người khác.
 - Cùng một DB test: chạy **so le** theo thứ tự **F1 → F2 → F3 → F4 → F5 → F6**.
-- Bảng “case JSON ↔ luồng” **không** tồn tại (bộ JSON không phải căn cứ chia luồng).
+- Bảng “case JSON ↔ luồng” **không** tồn tại (bộ JSON không phải căn cứ chia luồng) — chỉ có bảng
+  *tra file JSON theo module* ở [`MAIN_FLOWS.md`](./MAIN_FLOWS.md) §8 khi cần chạy lại nhanh; case mới
+  vẫn bỏ vào **đúng thư mục actor** (`admin/` · `appointment/` · `auth/` · `public/` · `user/`), test
+  vẫn là file `.ts`/`.js` trong thư mục test của project.
 
 ## Liên kết
 
