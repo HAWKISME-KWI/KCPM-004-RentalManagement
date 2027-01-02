@@ -35,6 +35,12 @@ Mỗi tuần (một sprint) tài liệu được đánh **một phiên bản tà
   Mermaid** (actors, kiến trúc, luồng request, xác thực, 6 vòng đời trạng thái, ERD,
   use case) và mục `1.6 Danh mục sơ đồ`. Các sơ đồ được thêm trên nhánh `K0H2-15`
   sau khi Sprint-02 chốt ngày 25/12 nên **không** đổi số phiên bản tài liệu của tuần 2.
+- **SRS `v1.2` (02/01/2027) — nhịp phiên bản theo tuần 3:** bổ sung `FR-APPT-05`
+  (không cho tự đặt lịch với chính mình → **117 FR** / 20 module), mô tả `loginLimiter`
+  chỉ đếm lần đăng nhập thất bại (10 lần / 15 phút / IP, `K0H2-22`) ở §3.3 + `NFR-SEC-07`,
+  và sửa ví dụ response lỗi validate cho khớp code: `errors: [{ field, message }]` (422,
+  `K0H2-16`); NFR giữ **34**, không đổi mô hình dữ liệu. Chi tiết ở
+  [`../_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](../_SRS/SRS-RENTALMANAGEMENT-KCPM.md) mục `10.4`.
 - **Mã task `K0H2-17`:** bị đổi thành `K0H2-15` ngày 26/12/2026 (commit `5d10bc9`, khi task hạ tầng
   còn gộp chung), sau đó **dùng lại** cho phần **chưa làm** của hạ tầng — tag `v1.1.0-sprint02` +
   tách nhánh `Sprint-03` (xem [`Sprint_3_Plan.md`](Sprint_3_Plan.md) §3, §4). `K0H2-14` gộp vào

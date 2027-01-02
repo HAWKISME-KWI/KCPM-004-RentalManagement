@@ -3,7 +3,7 @@
 Thư mục chứa **hình ảnh dùng trong tài liệu** (không phải ảnh runtime của ứng
 dụng — ảnh tin đăng/KYC do người dùng tải lên được lưu trên Cloudinary).
 
-> **Trạng thái hiện tại (SRS v1.1, 26/12/2026):** toàn bộ sơ đồ kiến trúc, actors,
+> **Trạng thái hiện tại (SRS v1.2, 02/01/2027):** toàn bộ sơ đồ kiến trúc, actors,
 > luồng xử lý, vòng đời trạng thái, ERD và use case đã được viết bằng **Mermaid
 > inline** ngay trong [`../_SRS/SRS-RENTALMANAGEMENT-KCPM.md`](../_SRS/SRS-RENTALMANAGEMENT-KCPM.md)
 > (danh mục ở §1.6) và trong [`../../README.md`](../../README.md) (sơ đồ 2.1, 2.2, 3.1).
